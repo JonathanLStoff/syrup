@@ -2,7 +2,7 @@ CARGO ?= cargo
 
 ifndef PYTHON
 ifeq ($(OS),Windows_NT)
-PYTHON := $(if $(shell py -3 -c "print(1)" 2>NUL),py -3,python)
+PYTHON := $(if $(shell py -3 -c "print(1)"),py -3,python)
 else
 PYTHON := $(shell command -v python3 2>/dev/null || command -v python 2>/dev/null || echo python3)
 endif
