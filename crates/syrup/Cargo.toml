@@ -1,0 +1,9 @@
+[package]
+name = "syrup"
+description = "Signal Yielding Rust Universal Plugin — a Rust framework for building cross-platform audio plugins."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]

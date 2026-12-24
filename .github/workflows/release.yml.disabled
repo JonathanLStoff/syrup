@@ -1,0 +1,129 @@
+# DISABLED WORKFLOW TEMPLATE
+# GitHub Actions ignores files without a .yml / .yaml extension.
+# Rename this file to `.github/workflows/release.yml` when ready to enable CI & rel-* releases.
+#
+#   push to main / PR   -> fast Rust check + clippy
+#   push to rel-*       -> cross-OS build (Linux, macOS, Windows) + GitHub Release
+#   workflow_dispatch   -> run `stage: all` or any single stage standalone
+
+name: CI & Release
+
+on:
+  push:
+    branches:
+      - main
+      - 'rel-*'
+      - '!dependabot/**'
+    tags:
+      - 'rel-*'
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: 'Stage to run ("all" for full pipeline, or one stage standalone)'
+        required: true
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - ci
+          - build
+          - release
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-release-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref_name, 'rel-') }}
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  ci:
+    name: Rust Check & Clippy
+    if: >-
+      github.event_name != 'workflow_dispatch' ||
+      inputs.stage == 'all' ||
+      inputs.stage == 'ci'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - run: cargo fmt --all -- --check
+      - run: cargo check --workspace --all-targets
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+
+  build:
+    name: Build (${{ matrix.target }})
+    needs: [ci]
+    if: >-
+      always() && (
+        (github.event_name == 'push' && startsWith(github.ref_name, 'rel-') && needs.ci.result == 'success') ||
+        (github.event_name == 'workflow_dispatch' && inputs.stage == 'all' && needs.ci.result == 'success') ||
+        (github.event_name == 'workflow_dispatch' && inputs.stage == 'build')
+      )
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux-x86_64
+            os: ubuntu-latest
+          - target: macos-arm64
+            os: macos-latest
+          - target: windows-x86_64
+            os: windows-latest
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build workspace (release)
+        shell: bash
+        run: |
+          cargo build --workspace --release
+          mkdir -p dist
+          echo "Built syrup for ${{ matrix.target }} ($(git rev-parse --short HEAD))" > "dist/syrup-${{ matrix.target }}.txt"
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: syrup-${{ matrix.target }}
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: [build]
+    if: >-
+      always() && (
+        (github.event_name == 'push' && startsWith(github.ref_name, 'rel-') && needs.build.result == 'success') ||
+        (github.event_name == 'workflow_dispatch' && inputs.stage == 'all' && needs.build.result == 'success') ||
+        (github.event_name == 'workflow_dispatch' && inputs.stage == 'release')
+      )
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-artifacts
+          merge-multiple: true
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if [[ "$TAG" == rel-* ]]; then
+            TAG="v${TAG#rel-}"
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-artifacts/* --clobber
+          else
+            gh release create "$TAG" release-artifacts/* --title "$TAG" --generate-notes
+          fi

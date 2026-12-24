@@ -1,0 +1,16 @@
+{
+  "issuectl-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "edit_file|write_file|replace_file_content|multi_replace_file_content|write_to_file|Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python ./hooks/issuectl_guard.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
