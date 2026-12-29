@@ -141,7 +141,7 @@ pub(super) fn read<'a>(
         CLAP_EVENT_MIDI2 if holds(size_of::<clap_event_midi2>()) => {
             // SAFETY: the type and size say this is a MIDI 2.0 event.
             let event = unsafe { *header.cast::<clap_event_midi2>() };
-            Incoming::Midi((1..=4).find_map(|length| Ump::new(&event.data[..length]).ok())?)
+            Incoming::Midi(Ump::first_of(&event.data)?)
         }
         _ => return None,
     };
@@ -231,7 +231,20 @@ pub(super) fn send_edits(list: *const clap_output_events, params: &ParamStore) {
     }
 }
 
-pub(super) fn send_all(list: *const clap_output_events, outgoing: Outgoing<'_>) {
+fn expression_of(expression: Expression) -> (clap_note_expression, f64) {
+    match expression {
+        Expression::Volume(value) => (CLAP_NOTE_EXPRESSION_VOLUME, value),
+        Expression::Pan(value) => (CLAP_NOTE_EXPRESSION_PAN, value),
+        Expression::Tuning(value) => (CLAP_NOTE_EXPRESSION_TUNING, value),
+        Expression::Vibrato(value) => (CLAP_NOTE_EXPRESSION_VIBRATO, value),
+        Expression::Loudness(value) => (CLAP_NOTE_EXPRESSION_EXPRESSION, value),
+        Expression::Brightness(value) => (CLAP_NOTE_EXPRESSION_BRIGHTNESS, value),
+        Expression::Pressure(value) => (CLAP_NOTE_EXPRESSION_PRESSURE, value),
+    }
+}
+
+/// `takes_midi2` says that the host reads MIDI 2.0, so that nothing needs to lose resolution.
+pub(super) fn send_all(list: *const clap_output_events, outgoing: Outgoing<'_>, takes_midi2: bool) {
     let mut ended = outgoing.ended.iter().peekable();
     let mut send_ended = |before: u32| {
         while let Some((frame, note)) = ended.next_if(|(frame, _)| *frame < before) {
@@ -263,6 +276,23 @@ pub(super) fn send_all(list: *const clap_output_events, outgoing: Outgoing<'_>) 
                 _ => 0.0,
             },
         };
+        if let Some((channel, key, expression)) = Expression::read(&event.packet) {
+            let (expression_id, value) = expression_of(expression);
+            send(
+                list,
+                &clap_event_note_expression {
+                    header: header::<clap_event_note_expression>(time, CLAP_EVENT_NOTE_EXPRESSION),
+                    expression_id,
+                    note_id: -1,
+                    port_index: 0,
+                    channel: i16::from(channel),
+                    key: i16::from(key),
+                    value,
+                },
+            );
+            continue;
+        }
+        let keeps_resolution = event.packet.is_midi2() && takes_midi2;
         match event.midi1() {
             Some(MidiMessage::NoteOn {
                 channel, note: key, ..
@@ -274,7 +304,7 @@ pub(super) fn send_all(list: *const clap_output_events, outgoing: Outgoing<'_>) 
             }) => {
                 send(list, &note(CLAP_EVENT_NOTE_OFF, channel, key));
             }
-            Some(message) => send(
+            Some(message) if !keeps_resolution => send(
                 list,
                 &clap_event_midi {
                     header: header::<clap_event_midi>(time, CLAP_EVENT_MIDI),
@@ -295,7 +325,7 @@ pub(super) fn send_all(list: *const clap_output_events, outgoing: Outgoing<'_>) 
                     );
                 }
             }
-            None => {
+            _ => {
                 let mut data = [0; 4];
                 let words = event.packet.words();
                 data[..words.len()].copy_from_slice(words);

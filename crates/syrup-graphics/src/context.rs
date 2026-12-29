@@ -3,7 +3,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use vello_common::kurbo::{Affine, BezPath, Diagonal2, Point, Rect, Size, Stroke};
-use vello_common::peniko::{self, BlendMode, Color, Fill, Gradient};
+use vello_common::peniko::{self, BlendMode, Color, Fill, Gradient, ImageAlphaType};
 use vello_common::pixmap::{PixelMetadata, Pixmap};
 
 #[cfg(feature = "gpu")]
@@ -104,7 +104,8 @@ impl Image {
             return Err(GraphicsError::Image);
         }
         let bytes = bytes.into_boxed_slice().into_vec();
-        let pixels = Pixmap::from_parts(bytes, width, height, PixelMetadata::default());
+        let alpha = PixelMetadata::new(ImageAlphaType::Alpha, true);
+        let pixels = Pixmap::from_parts(bytes, width, height, alpha);
         Ok(Self {
             #[cfg(feature = "gpu")]
             id: next_id(),

@@ -2,6 +2,7 @@ use std::ffi::{c_char, c_void};
 use std::ptr;
 
 use syrup_audio_basics::ChannelSet;
+use syrup_audio_processors_headless::host_presets::vst3_class_number;
 use syrup_audio_processors_headless::{Plugin, PluginDescriptor, PluginKind};
 use syrup_core::json::json;
 use vst3::Steinberg::Vst::{ComponentFlags_, SDKVersionString};
@@ -67,7 +68,7 @@ pub unsafe fn module_info(
             .iter()
             .map(|plugin| {
                 json!({
-                    "CID": format!("{:032X}", id_number(&plugin.id)),
+                    "CID": format!("{:032X}", vst3_class_number(&plugin.id)),
                     "Category": CATEGORY,
                     "Name": plugin.name,
                     "Vendor": plugin.vendor,
@@ -104,21 +105,12 @@ pub unsafe fn module_info(
 
 /// The class id of a plugin, made from its permanent text id.
 fn class_id(id: &str) -> TUID {
-    let number = id_number(id);
+    let number = vst3_class_number(id);
     vst3::uid(
         (number >> 96) as u32,
         (number >> 64) as u32,
         (number >> 32) as u32,
         number as u32,
-    )
-}
-
-fn id_number(id: &str) -> u128 {
-    id.bytes().fold(
-        0x6C62_272E_07BB_0142_62B8_2175_6295_C58D_u128,
-        |hash, byte| {
-            (hash ^ u128::from(byte)).wrapping_mul(0x0000_0000_0100_0000_0000_0000_0000_013B)
-        },
     )
 }
 

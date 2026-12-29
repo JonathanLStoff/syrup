@@ -5,6 +5,7 @@ mod extensions;
 mod factory;
 mod gui;
 mod instance;
+mod presets;
 
 pub use clap_sys::entry::clap_plugin_entry;
 pub use clap_sys::version::CLAP_VERSION;

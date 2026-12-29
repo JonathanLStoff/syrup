@@ -22,15 +22,15 @@ pub(crate) enum Expression {
     Vibrato(f64),
     Loudness(f64),
     Brightness(f64),
-    #[cfg(feature = "format-clap")]
+    #[cfg(any(feature = "format-vst3", feature = "format-clap"))]
     Pressure(f64),
 }
 
-fn wide(value: f64) -> u32 {
+pub(crate) fn wide(value: f64) -> u32 {
     (value.clamp(0.0, 1.0) * f64::from(u32::MAX)).round() as u32
 }
 
-fn wide_with_middle(value: f64) -> u32 {
+pub(crate) fn wide_with_middle(value: f64) -> u32 {
     let offset = (value.clamp(0.0, 1.0) - 0.5) * 2.0;
     let half = if offset > 0.0 {
         2_147_483_647.0
@@ -40,7 +40,53 @@ fn wide_with_middle(value: f64) -> u32 {
     (offset * half + 2_147_483_648.0).round() as u32
 }
 
+fn narrow(value: u32) -> f64 {
+    f64::from(value) / f64::from(u32::MAX)
+}
+
+fn narrow_with_middle(value: u32) -> f64 {
+    let offset = f64::from(value) - 2_147_483_648.0;
+    let half = if offset > 0.0 {
+        2_147_483_647.0
+    } else {
+        2_147_483_648.0
+    };
+    offset / half / 2.0 + 0.5
+}
+
 impl Expression {
+    /// The channel, key and change of a packet that is for one note.
+    #[cfg(any(feature = "format-vst3", feature = "format-clap"))]
+    pub(crate) fn read(packet: &Ump) -> Option<(u8, u8, Self)> {
+        let &[word, value] = packet.words() else {
+            return None;
+        };
+        let key = (word >> 8 & 0x7F) as u8;
+        let expression = match (packet.is_midi2(), word >> 20 & 0xF, word as u8) {
+            (true, 0, number) if number == NoteController::Volume as u8 => {
+                Self::Volume((narrow_with_middle(value) * 2.0).powi(2))
+            }
+            (true, 0, number) if number == NoteController::Pan as u8 => {
+                Self::Pan(narrow_with_middle(value))
+            }
+            (true, 0, number) if number == NoteController::Pitch as u8 => {
+                Self::Tuning(f64::from(value) / f64::from(1 << 25) - f64::from(key))
+            }
+            (true, 0, number) if number == NoteController::Vibrato as u8 => {
+                Self::Vibrato(narrow(value))
+            }
+            (true, 0, number) if number == NoteController::Expression as u8 => {
+                Self::Loudness(narrow(value))
+            }
+            (true, 0, number) if number == NoteController::Brightness as u8 => {
+                Self::Brightness(narrow(value))
+            }
+            (true, 0xA, _) => Self::Pressure(narrow(value)),
+            _ => return None,
+        };
+        Some(((word >> 16 & 0xF) as u8, key, expression))
+    }
+
     fn packet(self, channel: u8, key: u8) -> Ump {
         let (controller, value) = match self {
             Self::Volume(gain) => (
@@ -55,7 +101,7 @@ impl Expression {
             Self::Vibrato(value) => (NoteController::Vibrato, wide(value)),
             Self::Loudness(value) => (NoteController::Expression, wide(value)),
             Self::Brightness(value) => (NoteController::Brightness, wide(value)),
-            #[cfg(feature = "format-clap")]
+            #[cfg(any(feature = "format-vst3", feature = "format-clap"))]
             Self::Pressure(value) => return Ump::poly_pressure(0, channel, key, wide(value)),
         };
         Ump::per_note_controller(0, channel, key, controller, value)

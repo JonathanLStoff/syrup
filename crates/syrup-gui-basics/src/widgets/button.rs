@@ -1,7 +1,7 @@
 use syrup_graphics::Fonts;
 use syrup_graphics::geometry::{Point, Size};
 
-use super::{is_enter, text_size};
+use super::{control_size, is_enter};
 use crate::{
     AccessAction, Component, Context, Description, Event, Paint, PointerButton, Role, Theme, Value,
 };
@@ -63,7 +63,7 @@ impl Component for Button {
     }
 
     fn measure(&self, fonts: &mut Fonts, theme: &Theme, _width: Option<f64>) -> Size {
-        let size = text_size(fonts, &self.text, &theme.text);
+        let size = control_size(fonts, &self.text, theme);
         Size::new(size.width + 24.0, size.height)
     }
 
@@ -94,6 +94,10 @@ impl Component for Button {
             click(context);
         }
         true
+    }
+
+    fn drags(&self) -> bool {
+        false
     }
 
     fn accepts_focus(&self) -> bool {
@@ -164,7 +168,7 @@ impl Component for Toggle {
     }
 
     fn measure(&self, fonts: &mut Fonts, theme: &Theme, _width: Option<f64>) -> Size {
-        let size = text_size(fonts, &self.text, &theme.text);
+        let size = control_size(fonts, &self.text, theme);
         let switch = (f64::from(theme.text.size) + 4.0) * 1.8;
         Size::new(size.width + switch + 10.0, size.height)
     }
@@ -210,6 +214,10 @@ impl Component for Toggle {
             self.flip(context);
         }
         *action == AccessAction::Press
+    }
+
+    fn drags(&self) -> bool {
+        false
     }
 
     fn accepts_focus(&self) -> bool {

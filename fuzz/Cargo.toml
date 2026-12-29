@@ -1,0 +1,114 @@
+[package]
+name = "syrup-fuzz"
+description = "Feeds random data to the readers of SYRUP."
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[workspace]
+
+[dependencies]
+libfuzzer-sys = "0.4"
+syrup-audio-basics = { path = "../crates/syrup-audio-basics" }
+syrup-audio-formats = { path = "../crates/syrup-audio-formats", features = ["opus", "vorbis"] }
+syrup-audio-processors-headless = { path = "../crates/syrup-audio-processors-headless" }
+syrup-core = { path = "../crates/syrup-core", features = ["archive"] }
+syrup-cryptography = { path = "../crates/syrup-cryptography", features = ["legacy-crypto"] }
+syrup-data-structures = { path = "../crates/syrup-data-structures" }
+syrup-graphics = { path = "../crates/syrup-graphics", default-features = false, features = ["codecs"] }
+syrup-osc = { path = "../crates/syrup-osc" }
+
+[lib]
+path = "src/lib.rs"
+test = false
+doctest = false
+
+[lints.clippy]
+undocumented_unsafe_blocks = "deny"
+
+[[bin]]
+name = "seeds"
+path = "src/seeds.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "archive"
+path = "fuzz_targets/archive.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "audio"
+path = "fuzz_targets/audio.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "image"
+path = "fuzz_targets/image.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "json"
+path = "fuzz_targets/json.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "keys"
+path = "fuzz_targets/keys.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "midi"
+path = "fuzz_targets/midi.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "osc"
+path = "fuzz_targets/osc.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "preset"
+path = "fuzz_targets/preset.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "state"
+path = "fuzz_targets/state.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "tree"
+path = "fuzz_targets/tree.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "xml"
+path = "fuzz_targets/xml.rs"
+test = false
+doc = false
+bench = false

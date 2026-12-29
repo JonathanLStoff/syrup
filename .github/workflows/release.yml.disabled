@@ -114,6 +114,12 @@ jobs:
         with:
           path: release-artifacts
           merge-multiple: true
+      - name: List what the release contains
+        run: |
+          rustup toolchain install stable --profile minimal && rustup default stable
+          cargo install --locked cargo-cyclonedx
+          make sbom
+          cp target/sbom/syrup.cdx.json release-artifacts/
       - name: Create or update GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}

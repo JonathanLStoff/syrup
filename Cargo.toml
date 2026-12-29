@@ -27,11 +27,13 @@ muda = { version = "0.22", default-features = false }
 winit = "0.30"
 midir = "0.11"
 alsa = "0.11"
+objc2-audio-toolbox = { version = "0.3", default-features = false }
+objc2-core-audio-types = { version = "0.3", default-features = false }
 objc2-core-audio = { version = "0.3", default-features = false }
 windows = "0.62"
 syrup-audio-utils = { path = "crates/syrup-audio-utils", version = "0.1.0" }
 syrup-audio-devices = { path = "crates/syrup-audio-devices", version = "0.1.0" }
-atome = { version = "0.8.25", features = ["import"] }
+atome = "0.8.26"
 lofty = "0.24"
 ogg = "0.9"
 opusic-c = "1.6"
@@ -48,9 +50,17 @@ flate2 = { version = "1", default-features = false, features = ["rust_backend"] 
 editpe = { version = "0.2", default-features = false, features = ["std"] }
 libloading = "0.8"
 machine-uid = "0.5"
-quick-xml = "0.38"
-serde_json = "1"
-sha2 = "0.10"
+quick-xml = "0.41"
+serde_json = { version = "1", features = ["float_roundtrip"] }
+image = { version = "0.25.10", default-features = false, features = ["gif", "jpeg", "png"] }
+sha1 = "0.11"
+sha2 = "0.11"
+blowfish = "0.10"
+cbc = { version = "0.2", features = ["alloc", "block-padding"] }
+ed25519-dalek = "3"
+getrandom = { version = "0.4", features = ["sys_rng"] }
+md-5 = "0.11"
+rsa = { version = "0.10", features = ["pkcs1v15"] }
 thread-priority = "3"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "json"] }
@@ -64,6 +74,7 @@ realfft = "3.5"
 rosc = { version = "0.11", default-features = false }
 rubato = { version = "4", default-features = false }
 audioadapter-buffers = "4"
+syrup-cryptography = { path = "crates/syrup-cryptography", version = "0.1.0" }
 syrup-osc = { path = "crates/syrup-osc", version = "0.1.0" }
 rustfft = "6.4"
 ringbuf = "0.4"
@@ -82,8 +93,13 @@ toml = "0.8"
 vst3 = "0.3"
 windows-sys = "0.61"
 x11rb = "0.13"
+block2 = "0.6"
 objc2 = "0.6"
 objc2-app-kit = { version = "0.3", default-features = false }
+objc2-avf-audio = { version = "0.3", default-features = false }
+objc2-foundation = { version = "0.3", default-features = false }
+objc2-quartz-core = { version = "0.3", default-features = false }
+objc2-ui-kit = { version = "0.3", default-features = false }
 accesskit = "0.25"
 accesskit_macos = "0.27"
 accesskit_unix = "0.24"
@@ -107,6 +123,7 @@ wgpu = "30"
 pollster = "1"
 softbuffer = "0.4"
 syrup-graphics = { path = "crates/syrup-graphics", version = "0.1.0" }
+webview2-com = "0.39"
 wry = ">=0.57, <0.59"
 
 [workspace.lints.rust]

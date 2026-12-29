@@ -42,16 +42,28 @@ pub use visuals::{Goniometer, Meter, Scope, SpectrumView, WaveformView};
 use syrup_graphics::geometry::Size;
 use syrup_graphics::{Fonts, TextStyle};
 
-use crate::{Key, KeyPress, NamedKey};
+use crate::{Key, KeyPress, NamedKey, Theme};
 
 /// How high a line with a frame around it is.
-fn line_height(style: &TextStyle) -> f64 {
+/// How high a control with one line of text is.
+fn line_height(theme: &Theme) -> f64 {
+    let lines = if theme.is_touch { 2.6 } else { 2.0 };
+    (f64::from(theme.text.size) * lines).round()
+}
+
+fn text_height(style: &TextStyle) -> f64 {
     (f64::from(style.size) * 2.0).round()
+}
+
+/// The size of a control around its text.
+fn control_size(fonts: &mut Fonts, text: &str, theme: &Theme) -> Size {
+    let width = text_size(fonts, text, &theme.text).width;
+    Size::new(width, line_height(theme))
 }
 
 fn text_size(fonts: &mut Fonts, text: &str, style: &TextStyle) -> Size {
     let width = fonts.text(text, style, None).size().width;
-    Size::new(width.ceil(), line_height(style))
+    Size::new(width.ceil(), text_height(style))
 }
 
 fn is_enter(press: &KeyPress) -> bool {

@@ -1,8 +1,8 @@
 ---
 created: 2026-12-28
-updated: 2026-12-28
+updated: 2026-12-29
 type: feature
-status: open
+status: testing
 priority: normal
 epic: example-plugins-showcase
 labels: [dsp, rt-safety]
@@ -18,8 +18,8 @@ blocked_by: ['@example-workspace-scaffold', '@dsp-dynamics-delay', '@dsp-filters
 
 Part of `example-stereo-delay`, which holds the full goal and references.
 
-- [ ] **DSP**: Dual interpolated delay lines (fractional delay via `syrup-audio-basics` interpolators), host-tempo sync (note divisions + dotted/triplet) or free ms mode, stereo/ping-pong routing, tape saturation & wow/flutter modulation in the feedback path, HP/LP feedback filters, and input-driven ducking.
-- [ ] State save and restore, smoothed parameters, and no allocation or locks while processing
+- [x] **DSP**: Dual interpolated delay lines (fractional delay via `syrup-audio-basics` interpolators), host-tempo sync (note divisions + dotted/triplet) or free ms mode, stereo/ping-pong routing, tape saturation & wow/flutter modulation in the feedback path, HP/LP feedback filters, and input-driven ducking.
+- [x] State save and restore, smoothed parameters, and no allocation or locks while processing
 - [ ] Runs in a DAW with the generic editor
 
 ## Design questions
@@ -38,3 +38,9 @@ Part of `example-stereo-delay`, which holds the full goal and references.
 
 - 2026-12-28, Q1: yes, the recommended answer.
 - 2026-12-28, Q2: yes, the recommended answer.
+
+## Comments
+
+### 2026-12-29T06:44:23Z · @claude
+
+Built as examples/plugins/stereo-delay with the generic editor. Measured with a test program: echo times within 1 sample, ping-pong order, the same sound at every block size, 110% feedback stays bounded, time changes and switches without clicks, 12 dB of ducking gives 12 dB, no memory use while processing. macOS: clap-validator, pluginval level 10 and auval pass, and it builds as AAX. Not tried in a DAW.

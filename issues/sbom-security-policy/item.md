@@ -1,8 +1,8 @@
 ---
 created: 2026-12-28
-updated: 2026-12-28
+updated: 2026-12-29
 type: feature
-status: open
+status: testing
 priority: normal
 epic: core-events-data
 labels: [infra, docs]
@@ -18,9 +18,9 @@ blocked_by: ['@workspace-crate-layout']
 
 Part of `security-hardening-sbom-pluginval`, which holds the full goal and references.
 
-- [ ] `SECURITY.md` disclosure policy
+- [x] `SECURITY.md` disclosure policy
 - [ ] CycloneDX or SPDX SBOM attached to releases
-- [ ] `cargo-deny` license and advisory checks
+- [x] `cargo-deny` license and advisory checks
 
 ## Design questions
 
@@ -38,3 +38,9 @@ Part of `security-hardening-sbom-pluginval`, which holds the full goal and refer
 
 - 2026-12-28, Q1: yes, the recommended answer.
 - 2026-12-28, Q2: yes, the recommended answer.
+
+## Comments
+
+### 2026-12-29T15:56:22Z · @claude
+
+SECURITY.md, deny.toml, make check-dependencies (also a job in checks.yml) and make sbom. The first run found 11 known problems. quick-xml in syrup-core went from 0.38 to 0.41. The others are in code that SYRUP does not reach; deny.toml gives the reason for each, and the fixed versions of zip and time need Rust 1.88. Open: attaching the SBOM is only in release.yml.disabled, because releases are not switched on. The CI job has not run yet. Private vulnerability reporting must be switched on in the GitHub settings of the repository for SECURITY.md to work.

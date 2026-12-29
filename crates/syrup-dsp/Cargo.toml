@@ -13,16 +13,20 @@ workspace = true
 [features]
 default = ["snap-to-zero"]
 snap-to-zero = []
+# The built-in effects of atome.
+effects = ["dep:atome"]
 # These use an installed library in place of rustfft. FFTW is under the GPL unless you buy a licence.
 fft-fftw-shared = []
 fft-fftw-static = []
 fft-intel-mkl = []
 
 [dependencies]
+atome = { workspace = true, optional = true }
 audioadapter-buffers.workspace = true
 realfft.workspace = true
 rubato.workspace = true
 rustfft.workspace = true
 syrup-audio-basics.workspace = true
+syrup-dsp-simd.workspace = true
 syrup-rt.workspace = true
 thiserror.workspace = true

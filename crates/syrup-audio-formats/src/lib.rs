@@ -17,8 +17,12 @@
 
 mod aiff;
 mod chunks;
+#[cfg(any(target_os = "macos", target_os = "ios"))]
+mod core_audio;
 #[cfg(feature = "flac")]
 mod flac;
+#[cfg(feature = "legacy-lame")]
+mod lame;
 mod manager;
 #[cfg(any(feature = "opus", feature = "vorbis"))]
 mod movable;
@@ -36,6 +40,10 @@ use std::io::{Read, Seek, Write};
 
 use syrup_audio_basics::{AudioBuffer, ChannelSet, Channels, ChannelsMut};
 
+#[cfg(any(target_os = "macos", target_os = "ios"))]
+pub use core_audio::CoreAudioFormat;
+#[cfg(feature = "legacy-lame")]
+pub use lame::LameFormat;
 pub use manager::AudioFormatManager;
 pub use standard::StandardFormat;
 
@@ -189,12 +197,12 @@ pub struct WriteOptions {
     pub channels: ChannelSet,
     /// Ignored by formats that lose detail to save space.
     pub samples: SampleKind,
-    /// For Vorbis and Opus, from 0 for small files to 1 for the best sound.
+    /// For Vorbis, Opus and AAC, from 0 for small files to 1 for the best sound.
     pub quality: f32,
 }
 
 impl WriteOptions {
-    /// 24-bit audio, or medium quality for Vorbis and Opus.
+    /// 24-bit audio, or medium quality for Vorbis, Opus and AAC.
     pub fn new(sample_rate: u32, channels: ChannelSet) -> Self {
         Self {
             sample_rate,

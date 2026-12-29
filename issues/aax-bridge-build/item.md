@@ -1,6 +1,6 @@
 ---
 created: 2026-12-28
-updated: 2026-12-28
+updated: 2026-12-29
 type: feature
 status: testing
 priority: normal
@@ -52,3 +52,9 @@ Part of `aax-native-bridge-audiosuite`, which holds the full goal and references
 - 2026-12-28, Q1: yes, the recommended answer.
 - 2026-12-28, Q2: yes, the recommended answer, chosen by the agent under the owner's standing approval.
 - 2026-12-28, Q3: yes, the recommended answer, chosen by the agent under the owner's standing approval.
+
+## Comments
+
+### 2026-12-29T06:44:32Z · @claude
+
+macOS: all ten examples that existed before today build as AAX with SDK 2.10.0, as debug and as universal release bundles, without warnings. The Compressor also builds with SDK 2.9.0, and make lint passes with the SDK set. Not run: Avid's validator for Mac (DigiShell, 2022) is unsigned and macOS does not let it start, and Pro Tools is not installed.

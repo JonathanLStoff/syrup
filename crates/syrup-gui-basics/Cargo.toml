@@ -24,6 +24,9 @@ window = [
     "dep:objc2",
     "dep:objc2-app-kit",
     "dep:objc2-core-foundation",
+    "dep:objc2-foundation",
+    "dep:objc2-quartz-core",
+    "dep:objc2-ui-kit",
     "dep:raw-window-handle",
     "dep:syrup-events",
     "dep:windows-sys",
@@ -71,6 +74,40 @@ objc2-app-kit = { workspace = true, optional = true, features = [
     "NSScreen",
     "NSView",
     "NSWindow",
+] }
+
+[target.'cfg(target_os = "ios")'.dependencies]
+objc2 = { workspace = true, optional = true }
+objc2-core-foundation = { workspace = true, optional = true, features = ["CFCGTypes", "objc2"] }
+objc2-foundation = { workspace = true, optional = true, features = [
+    "NSDictionary",
+    "NSEnumerator",
+    "NSNotification",
+    "NSObjCRuntime",
+    "NSRunLoop",
+    "NSSet",
+    "NSString",
+    "NSValue",
+] }
+objc2-quartz-core = { workspace = true, optional = true, features = ["CADisplayLink", "objc2-core-foundation"] }
+objc2-ui-kit = { workspace = true, optional = true, features = [
+    "objc2-core-foundation",
+    "UIColor",
+    "UICommand",
+    "UIEvent",
+    "UIKey",
+    "UIKeyConstants",
+    "UIPasteboard",
+    "UIPress",
+    "UIPressesEvent",
+    "UIResponder",
+    "UIScreen",
+    "UITextInput",
+    "UITextInputTraits",
+    "UITouch",
+    "UITraitCollection",
+    "UIView",
+    "UIWindow",
 ] }
 
 [target.'cfg(target_os = "linux")'.dependencies]

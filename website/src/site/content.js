@@ -19,12 +19,13 @@ const EXAMPLES = [
   ["Waveshaper and crusher", "waveshaper-crusher", "Breaks a smooth wave into steps.", RED, points(160, (x) => 0.5 - 0.34 * Math.round(wave(Math.floor(x * 24) / 24, 2) * 3) / 3)],
 ];
 const STATUS = [
-  ["CLAP, VST3 and LV2", "Works", "Windows and Linux. The macOS version compiles but hasn’t been run on a Mac yet."],
+  ["CLAP, VST3 and LV2", "Works", "Windows, Linux and macOS. The macOS version passes the usual validators, but hasn’t been tried in a DAW yet."],
   ["AAX", "Halfway", "Passes Avid’s validator on Windows. Not tried in Pro Tools yet."],
   ["Web windows", "Works", "Parameters, automation, meters, scopes and spectra."],
-  ["Audio files", "Works", "Reads WAV, AIFF, FLAC, MP3, Ogg Vorbis, Opus, ALAC and CAF. Writes WAV, AIFF, FLAC, Vorbis and Opus."],
-  ["AU and AUv3", "Planned", "Not available yet."],
-  ["iOS and Android", "Planned", "Not available yet."],
+  ["Audio files", "Works", "Reads WAV, AIFF, FLAC, MP3, AAC, Ogg Vorbis, Opus, ALAC and CAF. Writes WAV, AIFF, FLAC, Vorbis and Opus, and AAC and CAF on Apple devices."],
+  ["AU", "Works", "macOS. Passes Apple’s validator, but hasn’t been tried in a DAW yet."],
+  ["AUv3 for iPhone and iPad", "Halfway", "Works in the iPhone simulator. Not tried on real devices or in a DAW yet."],
+  ["Android", "Planned", "Not available yet."],
 ];
 
 /** A slab seen from the same corner as the 3D plugin. */

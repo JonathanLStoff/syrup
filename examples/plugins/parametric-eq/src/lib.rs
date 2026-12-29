@@ -15,8 +15,8 @@ use syrup::dsp::analysis::Spectrum;
 use syrup::dsp::math::gain_to_decibels;
 use syrup::gui_extra::WebEditor;
 use syrup::processors::{
-    AaxCategory, AaxIds, AaxLayoutIds, BusLayout, Editor, ParamSpec, ParamStore, Params, Plugin,
-    PluginDescriptor, PresetManager,
+    AaxCategory, AaxIds, AaxLayoutIds, AuIds, BusLayout, Editor, ParamSpec, ParamStore, Params,
+    Plugin, PluginDescriptor, PresetManager,
 };
 
 use controls::BANDS;
@@ -102,6 +102,7 @@ fn spectrum(link: Arc<Link>, tap: usize) -> impl FnMut(&mut Vec<f32>) {
 impl Plugin for ParametricEq {
     type Processor = EqProcessor;
 
+    const AU: Option<AuIds> = Some(AuIds::new(b"Syrp", b"SyEQ"));
     const AAX: Option<AaxIds> = Some(
         AaxIds::new(b"Syrp", b"SyEQ", b"SyQ1")
             .other_layouts(&[AaxLayoutIds::new(b"SyQ2")])
@@ -138,6 +139,7 @@ impl Plugin for ParametricEq {
         let editor = WebEditor::new(VENDOR, NAME, ui::FILES)
             .size(900, 520)
             .resizable((720, 440), (1600, 1000))
+            .phone((300, 240))
             .telemetry(
                 "curves",
                 curves(Controls::attach(&self.params), Arc::clone(&self.link)),
@@ -150,11 +152,16 @@ impl Plugin for ParametricEq {
                     solo.set_solo(u32::try_from(band).unwrap_or(0));
                 }
             });
-        let editor = match PresetManager::new(VENDOR, NAME, ID) {
-            Ok(presets) => editor.presets(Rc::new(RefCell::new(presets.factory(presets::FILES)))),
-            Err(_) => editor,
+        let editor = match self.presets() {
+            Some(presets) => editor.presets(Rc::new(RefCell::new(presets))),
+            None => editor,
         };
         Some(Box::new(editor))
+    }
+
+    fn presets(&self) -> Option<PresetManager> {
+        let presets = PresetManager::new(VENDOR, NAME, ID).ok()?;
+        Some(presets.factory(presets::FILES))
     }
 }
 

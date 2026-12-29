@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
     <title>Plugin</title>
     <script src="/syrup-ui.js"></script>
     <style>
@@ -32,6 +32,34 @@
         flex-wrap: wrap;
         gap: 16px 20px;
         align-items: start;
+      }
+      @media (pointer: coarse) {
+        body {
+          --syrup-knob-size: 58px;
+          padding: 12px 14px 20px;
+        }
+        h1 {
+          display: none;
+        }
+        h2 {
+          font-size: 14px;
+        }
+        section {
+          display: grid;
+          grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+          grid-auto-flow: dense;
+          gap: 18px 6px;
+          align-items: center;
+          justify-items: center;
+        }
+        syrup-select {
+          grid-column: span 2;
+          align-self: end;
+          width: 100%;
+        }
+        syrup-keyboard {
+          height: 120px;
+        }
       }
     </style>
   </head>

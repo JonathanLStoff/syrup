@@ -2,7 +2,7 @@ use syrup_graphics::Fonts;
 use syrup_graphics::geometry::{Point, Rect, Size, Vec2};
 
 use super::button::in_window;
-use super::{is_enter, line_height};
+use super::{is_enter, line_height, text_height};
 use crate::{
     AccessAction, AccessNumber, Component, Context, CursorIcon, Description, Event, Handle, Key,
     KeyPress, Modifiers, NamedKey, Paint, Pointer, PointerButton, Role, SliderShape, SliderState,
@@ -10,6 +10,7 @@ use crate::{
 };
 
 /// How far a knob is dragged from one end to the other, in points.
+const KNOB: f64 = 56.0;
 const KNOB_TRAVEL: f64 = 200.0;
 const FINE: f64 = 0.1;
 const WHEEL_STEP: f64 = 0.02;
@@ -108,7 +109,7 @@ impl Slider {
                 split,
             );
         }
-        split.y0 = (bounds.y1 - line_height(&theme.text) * 0.8).max(0.0);
+        split.y0 = (bounds.y1 - text_height(&theme.text) * 0.8).max(0.0);
         (
             Rect {
                 y1: split.y0,
@@ -292,6 +293,7 @@ impl Slider {
         let text = self.value.text(self.value.position());
         let field = TextField::new(text)
             .centered()
+            .numbers()
             .on_finish(move |text, context| {
                 let text = text.map(str::to_owned);
                 context.tree.update(slider, |slider, context| {
@@ -346,10 +348,15 @@ impl Component for Slider {
     }
 
     fn measure(&self, _fonts: &mut Fonts, theme: &Theme, width: Option<f64>) -> Size {
-        let line = line_height(&theme.text);
-        let readout = if self.has_readout { line * 0.8 } else { 0.0 };
+        let line = line_height(theme);
+        let readout = if self.has_readout {
+            text_height(&theme.text) * 0.8
+        } else {
+            0.0
+        };
+        let knob = (line * 1.7).max(KNOB);
         match self.shape {
-            SliderShape::Knob => Size::new(66.0, 56.0 + readout),
+            SliderShape::Knob => Size::new(knob + 10.0, knob + readout),
             SliderShape::Horizontal => Size::new(width.unwrap_or(180.0), line),
             SliderShape::Vertical => Size::new(44.0, 160.0),
         }

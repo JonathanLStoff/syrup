@@ -173,7 +173,7 @@ impl Component for MenuBar {
     fn measure(&self, fonts: &mut Fonts, theme: &Theme, _width: Option<f64>) -> Size {
         let titles = self.menus.iter();
         let widths = titles.map(|(title, _)| text_size(fonts, title, &theme.text).width + 20.0);
-        Size::new(widths.sum(), line_height(&theme.text))
+        Size::new(widths.sum(), line_height(theme))
     }
 
     fn describe(&self, _size: Size, _theme: &Theme) -> Option<Description> {

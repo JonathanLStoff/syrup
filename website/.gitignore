@@ -1,5 +1,6 @@
 /dist
 /.astro
 /public/sound.wasm
+/public/controls.js
 /sound/target
 /src/content/docs/docs

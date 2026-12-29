@@ -8,7 +8,7 @@ SYRUP supports both **building** plugins (`syrup-audio-plugin-client` + `syrup-c
 | --- | --- | --- | --- | --- |
 | **CLAP** | Tier 1 | Yes | Yes | First-class open plugin ABI across Windows, macOS, and Linux |
 | **VST3** | Tier 1 | Yes | Yes | Primary cross-platform format; optional custom SDK path override (`SYRUP_CUSTOM_VST3_SDK`) |
-| **AU** | Tier 1 | Yes | Yes | macOS Audio Unit v2 |
+| **AU** | Tier 1 | Yes | Yes | macOS Audio Unit v2. See [Audio Units](#audio-units) |
 | **AUv3** | Tier 1 | Yes | Yes | macOS & iOS App Extension format (`.appex`) |
 | **LV2** | Tier 1 | Yes | Yes | Native cross-platform open plugin standard. See [LV2 plugins](#lv2-plugins) |
 | **Standalone** | Tier 1 | Yes | N/A | Self-contained executable (`StandaloneFilterWindow`, `StandalonePluginHolder`) with Tauri v2 or native GUI across Desktop, iOS, and Android |
@@ -19,6 +19,36 @@ SYRUP supports both **building** plugins (`syrup-audio-plugin-client` + `syrup-c
 | **LADSPA** | Tier 2 (Opt-in) | No | Yes | Linux/cross-platform host support with optional custom LADSPA include path |
 
 The [hosting guide](./hosting.md) shows how to find, open and play plugins.
+
+## Audio Units
+
+Give the plugin its permanent codes, and `cargo syrup bundle --format au` makes a `.component` on a Mac:
+
+```rust
+const AU: Option<AuIds> = Some(AuIds::new(b"Manu", b"Prod"));
+```
+
+- **Codes:** the manufacturer needs a capital letter, and each of your plugins needs its own second code. Projects save both, so never change them. A plugin without codes is not exported as an Audio Unit
+- **Kind:** instruments become `aumu`, note effects `aumi`, effects with MIDI input `aumf`, and other effects `aufx`. Projects save this too
+- **Check:** `cargo syrup validate` runs Apple's `auval`. It sees only installed plugins, so this copies a debug build to `~/Library/Audio/Plug-Ins/Components` and leaves it there
+- **Window:** the host must open the window in the same process as the plugin
+
+## AUv3 on iPhone, iPad and Mac
+
+An AUv3 plugin is an extension inside an app. SYRUP uses your plugin's Standalone app for this, so people can also play the plugin without a host. It uses the same codes as the Audio Unit above.
+
+| Command | Result |
+| --- | --- |
+| `cargo syrup bundle --target aarch64-apple-ios` | `target/bundled/ios/<Name>.app` for devices |
+| `cargo syrup bundle --target aarch64-apple-ios-sim` | `target/bundled/ios-simulator/<Name>.app` for the simulator |
+| `cargo syrup bundle --format auv3` | `target/bundled/macos/<Name>.app` for this Mac |
+
+- **Systems:** iOS 15 and macOS 11, or newer
+- **Try it in the simulator:** `xcrun simctl install <device> "target/bundled/ios-simulator/<Name>.app"`
+- **On a real iPhone:** sign the extension and then the app with your own Apple certificate and provisioning profiles. SYRUP signs without naming a developer, which iPhones refuse
+- **Window:** a window without a phone layout is shown smaller until it fits. To fill the screen instead, make a [phone layout](./platforms.md#phones-and-tablets)
+
+Tested in the iPhone simulator with our own host. Not yet tested on a real device or in a DAW.
 
 ## LV2 Plugins
 

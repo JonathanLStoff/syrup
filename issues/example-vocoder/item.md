@@ -1,12 +1,12 @@
 ---
 created: 2026-12-28
-updated: 2026-12-28
+updated: 2026-12-29
 type: feature
-status: open
+status: testing
 priority: normal
 epic: example-plugins-showcase
 related: ['@example-tape-saturator']
-labels: [dsp,gui,clap,vst3]
+labels: [dsp, gui, clap, vst3]
 ---
 
 # Build a vocoder example plugin modelled on iZotope VocalSynth
@@ -31,7 +31,7 @@ Requested by the owner on 2026-12-28: "build a sample plugin that is a copy of a
 - **Sound**: matching filter banks for voice and synth, a level follower for each band, three modes, Shift, Scale (how fast the bands follow the voice), volume and pan for each band, level and dry/wet mix.
 - **Real-time rules**: no allocation or locks on the audio thread, and smoothed controls.
 - **Window**: `@syrup/ui` controls and a live row of bars, one for each band, that move with the voice and can be dragged to set volume or pan.
-- **Presets**: five, made for this plugin.
+- **Presets**: seven, made for this plugin.
 
 ## Design questions
 
@@ -78,12 +78,26 @@ Requested by the owner on 2026-12-28: "build a sample plugin that is a copy of a
 - 2026-12-28, Q5: yes, the recommended answer.
 - 2026-12-28, Q6: yes, the recommended answer.
 
+- 2026-12-29, by the owner: the vocoder gets every feature vocoders have, including harmonies that stay in the scale, such as a third up. This replaces the part of Q4 that left following the pitch of the voice for later.
+
 ## Acceptance Criteria
 
-- [ ] Speech stays understandable through the default preset.
-- [ ] The synth plays from MIDI, and a sidechain input can replace it.
-- [ ] Every control changes the sound, can be automated and is saved with the project.
-- [ ] With the mix fully dry, the output equals the input after the reported latency.
-- [ ] The real-time safety checks pass while every control moves.
-- [ ] The CLAP and VST3 builds pass the same validators as the other examples.
-- [ ] The window shows live bands, all controls and the presets.
+- [x] Speech stays understandable through the default preset.
+- [x] The synth plays from MIDI, and a sidechain input can replace it.
+- [x] Every control changes the sound, can be automated and is saved with the project.
+- [x] With the mix fully dry, the output equals the input after the reported latency.
+- [x] The real-time safety checks pass while every control moves.
+- [x] The CLAP and VST3 builds pass the same validators as the other examples.
+- [x] The window shows live bands, all controls and the presets.
+- [x] The synth can follow the pitch of the voice.
+- [x] Harmonies count in steps of a scale, so a third up is major or minor as the scale needs.
+
+## Comments
+
+### 2026-12-29T07:29:51Z · @claude
+
+Built as Sweet Talk in examples/plugins/vocoder, with CLAP, VST3 and also AU. Smooth has 24 bands, Vintage 16 and Hard 10; the first bands of the list are used in the smaller modes. Tested with 7.7 s of speech from the macOS voice: band loudness follows the voice with 0.73 to 0.77 in a short-time measure like STOI (noise gives 0.44, the voice itself 1.00); all three modes are as loud as the voice; mix 0 and bypass equal the input exactly with no latency; all 61 controls change the sound; no allocation while they all move; no clicks from 11 kinds of jumps; identical output at any block size; 8 to 192 kHz, mono and stereo; 3% of one core. auval and pluginval at level 10 pass. clap-validator passes except the two preset-discovery tests that hang for every plugin with several presets (its issue 54). The window was tried in a browser with a stand-in host. Open: a person has to say whether the speech is understandable, and it has not run in a DAW.
+
+### 2026-12-29T14:32:41Z · @claude
+
+The owner heard the three modes on 2026-12-29 and said they work. Added since: a pitch tracker (PitchTracker in syrup-dsp), notes from the keys, the voice, both or automatically, 12 keys and 15 scales with tuning and glide, four harmonies from two octaves down to two octaves up, 4 to 24 bands, the range of the bands, separate rise and fall, depth, enhance, spread, freeze, a gate, voice gain, sibilance, which voice band each band follows, the voice itself as carrier, sine and noise waves, pulse width, sub, vibrato, drive and ensemble. That makes 120 controls. Scale changed its meaning: the old Scale is now Rise and Fall. Tested: ten melodies in seven scales give the right harmony notes within 6 cents, also from a singer up to 35 cents off; keys get harmonies as well; every control changes the sound; no clicks from 27 kinds of jumps; no allocation; 3 to 5% of one core, 8% with eight keys and four harmonies. The pitch follows the voice about 30 ms late. auval, pluginval and clap-validator as before. Missing: a scale made of freely chosen notes, finding the key by itself, more than 24 bands. Not tried in a DAW or with a real singer.

@@ -7,20 +7,25 @@ use syrup::gui::graphics::geometry::{BezPath, Rect, Size};
 use syrup::gui::graphics::{Color, Fill, Fonts};
 use syrup::gui::{
     Align, Colors, Component, ComponentId, Context, Description, Event, Item, Label, Meter, Paint,
-    Panel, Role, Theme,
+    Panel, Role, ScrollView, Theme, Track,
 };
-use syrup::processors::PresetManager;
 
-use crate::{ID, NAME, Readers, VENDOR, presets};
+use crate::{Readers, all_presets};
 
 const TRACE_SECONDS: f64 = 5.0;
+/// Below this width, the parts of the window stand below each other.
+const NARROW: f64 = 640.0;
+/// Below this width, there is no room for everything in one row.
+const MEDIUM: f64 = 780.0;
 const TRACE_RANGE: f64 = 24.0;
 
+pub(crate) const BACKGROUND: Color = Color::from_rgb8(17, 22, 28);
+
 fn theme() -> Theme {
-    let dark = Theme::dark();
+    let dark = Theme::dark().for_touch();
     Theme {
         colors: Colors {
-            background: Color::from_rgb8(17, 22, 28),
+            background: BACKGROUND,
             surface: Color::from_rgb8(25, 32, 41),
             control: Color::from_rgb8(45, 56, 69),
             accent: Color::from_rgb8(64, 196, 170),
@@ -55,7 +60,11 @@ impl Window {
     }
 
     fn knobs(&self, title: &str, switch: &str, ids: &[&str]) -> Panel {
-        let mut row = Panel::row().gap(10.0).align(Align::End);
+        let columns = [Track::Share(1.0); 3];
+        let mut row = Panel::row()
+            .gap(10.0)
+            .align(Align::End)
+            .narrow(MEDIUM, Panel::grid(&columns).gap(8.0));
         for id in ids {
             row = row.with(self.link.control(id), Item::new().grow(1.0));
         }
@@ -77,8 +86,8 @@ impl Component for Window {
         context.tree.set_theme(me, theme());
         let reduction = self.readers.reduction.clone();
         let mut whole = Panel::column().padding(16.0).gap(14.0);
-        if let Ok(manager) = PresetManager::new(VENDOR, NAME, ID) {
-            let bar = PresetBar::new(&self.link, manager.factory(presets::FILES));
+        if let Some(presets) = all_presets() {
+            let bar = PresetBar::new(&self.link, presets);
             whole = whole.with(bar, Item::new().rigid());
         }
         let levels = Panel::row()
@@ -102,18 +111,19 @@ impl Component for Window {
         ];
         let controls = Panel::row()
             .gap(28.0)
+            .narrow(NARROW, Panel::column().gap(16.0))
             .with(
                 self.knobs("Noise gate", "gate", &gate),
-                Item::new().grow(6.0),
+                Item::new().grow(6.0).narrow(MEDIUM, Item::new().grow(1.0)),
             )
             .with(
                 self.knobs("Limiter", "live", &["drive", "ceiling", "release"]),
-                Item::new().grow(3.0),
+                Item::new().grow(3.0).narrow(MEDIUM, Item::new().grow(1.0)),
             );
         let whole = whole
-            .with(levels, Item::new().grow(1.0).min_size(0.0, 80.0))
+            .with(levels, Item::new().grow(1.0).min_size(0.0, 90.0))
             .with(controls, Item::new().rigid());
-        self.content = Some(context.add(whole).id());
+        self.content = Some(context.add(ScrollView::vertical(whole)).id());
     }
 
     fn content(&self) -> Option<ComponentId> {
@@ -170,7 +180,7 @@ impl Component for Trace {
     }
 
     fn measure(&self, _fonts: &mut Fonts, _theme: &Theme, width: Option<f64>) -> Size {
-        Size::new(width.unwrap_or(300.0), 120.0)
+        Size::new(width.unwrap_or(300.0), 100.0)
     }
 
     fn describe(&self, _size: Size, _theme: &Theme) -> Option<Description> {

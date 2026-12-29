@@ -124,6 +124,10 @@ impl Project {
         let Some((folder, build)) = &self.frontend else {
             return Ok(());
         };
+        let npm = if cfg!(windows) { "npm.cmd" } else { "npm" };
+        if build.starts_with("npm ") && Command::new(npm).arg("--version").output().is_err() {
+            return Err("the window of this plugin needs Node.js: https://nodejs.org".into());
+        }
         if folder.join("package.json").exists() && !folder.join("node_modules").exists() {
             run_shell("npm install", folder)?;
         }

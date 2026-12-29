@@ -7,6 +7,8 @@ mod convolution;
 mod delay;
 pub mod design;
 mod dynamics;
+#[cfg(feature = "effects")]
+pub mod effects;
 mod envelope;
 pub mod fft;
 mod fir;
@@ -14,8 +16,11 @@ mod loudness;
 pub mod math;
 mod oscillator;
 mod oversample;
+mod pitch;
 mod process;
 mod resample;
+pub mod sampler;
+mod stretch;
 mod svf;
 pub mod synth;
 
@@ -30,6 +35,10 @@ pub use fir::{Fir, design_low_pass};
 pub use loudness::LoudnessMeter;
 pub use oscillator::{Oscillator, Phaser, PhaserSettings, Sweep, Waveform, Waveshaper, Wavetable};
 pub use oversample::{Oversampled, OversamplingFilter};
+pub use pitch::PitchTracker;
 pub use process::{DspError, ProcessContext, ProcessSpec, Processor};
 pub use resample::{ResampleQuality, ResamplerSample, SincResampler, resample};
+pub use stretch::{StretchSettings, Stretcher, stretch};
 pub use svf::{FilterMode, LadderFilter, StateVariableFilter, SvfOutputs};
+/// Calculates with several numbers at once.
+pub use syrup_dsp_simd as simd;

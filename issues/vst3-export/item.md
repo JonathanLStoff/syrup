@@ -1,6 +1,6 @@
 ---
 created: 2026-12-28
-updated: 2026-12-28
+updated: 2026-12-29
 type: feature
 status: testing
 priority: high
@@ -64,3 +64,11 @@ Component and controller are one object, as VST3 allows. Steinberg's validator p
 ### 2026-12-28T18:05:31Z · @claude
 
 moduleinfo.json, SysEx, 64-bit audio, note expressions and the host menu are in. Steinberg's validator passes 376 of 376 on Windows x64, and moduleinfotool accepts the file. Builds are checked for Windows ARM64, macOS ARM64 and Linux. Not yet run on macOS or in a DAW.
+
+### 2026-12-29T03:31:38Z · @claude
+
+macOS 27.2 on Apple silicon, debug build, checked in a small test host built on SYRUP's own hosting: the Compressor and Poly Synth load, give finite sound for 200 blocks, follow a parameter change, restore saved state, and open and close their web editors, also with CLAP, VST3 and LV2 copies loaded in one process. Not run: Steinberg's validator and pluginval (not installed here), a real DAW.
+
+### 2026-12-29T05:57:05Z · @claude
+
+macOS: pluginval 1.0.4 at strictness 10 passes for all ten example plugins, as debug builds and as universal release builds, on Apple silicon and as Intel code through Rosetta.

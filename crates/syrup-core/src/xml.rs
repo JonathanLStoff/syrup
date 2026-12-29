@@ -1,6 +1,6 @@
-use quick_xml::Reader;
 use quick_xml::escape::{escape, resolve_predefined_entity};
 use quick_xml::events::{BytesStart, Event};
+use quick_xml::{Reader, XmlVersion};
 
 pub use crate::json::Limits;
 
@@ -96,7 +96,9 @@ impl Element {
         for attribute in start.attributes() {
             let attribute = attribute.map_err(malformed)?;
             let key = std::str::from_utf8(attribute.key.as_ref()).map_err(malformed)?;
-            let value = attribute.unescape_value().map_err(malformed)?;
+            let value = attribute
+                .normalized_value(XmlVersion::Implicit1_0)
+                .map_err(malformed)?;
             if !value.chars().all(is_allowed) {
                 return Err(XmlError::InvalidCharacter);
             }
@@ -205,7 +207,9 @@ pub fn parse(text: &str, limits: Limits) -> Result<Element, XmlError> {
             }
             Event::End(_) => open.pop(),
             Event::Text(text) => {
-                let text = text.xml_content().map_err(malformed)?;
+                let text = text
+                    .xml_content(XmlVersion::Implicit1_0)
+                    .map_err(malformed)?;
                 match open.last_mut() {
                     Some(element) => element.push_text(&text)?,
                     None if text.trim().is_empty() || text.trim() == "\u{FEFF}" => {}

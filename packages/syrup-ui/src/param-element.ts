@@ -12,6 +12,7 @@ export const baseStyle = `
     align-items: center;
     gap: 4px;
     font: 12px/1.3 system-ui, sans-serif;
+    text-align: center;
     color: var(--_text);
     user-select: none;
     -webkit-user-select: none;

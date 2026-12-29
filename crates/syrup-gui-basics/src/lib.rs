@@ -32,6 +32,9 @@ mod widgets;
     any(windows, target_os = "macos", target_os = "linux")
 ))]
 mod window;
+#[cfg(all(feature = "window", target_os = "ios"))]
+#[path = "window_ios.rs"]
+mod window;
 
 pub use access::{AccessAction, AccessNode, AccessNumber, AccessPart, Description, Role};
 pub use component::{Component, Context, Paint};
@@ -54,4 +57,9 @@ pub use widgets::{
     feature = "window",
     any(windows, target_os = "macos", target_os = "linux")
 ))]
-pub use window::{AppWindow, ChildWindow, WindowError, WindowOptions};
+pub use window::AppWindow;
+#[cfg(all(
+    feature = "window",
+    any(windows, target_os = "ios", target_os = "macos", target_os = "linux")
+))]
+pub use window::{ChildWindow, WindowError, WindowOptions};

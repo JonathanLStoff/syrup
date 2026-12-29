@@ -11,6 +11,7 @@ mod manager;
 mod midi;
 mod settings;
 pub mod volume;
+mod workgroup;
 
 pub use callback::{AudioCallback, StreamInfo};
 pub use list::{DeviceInfo, inputs, outputs, systems};

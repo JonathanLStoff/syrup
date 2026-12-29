@@ -4,24 +4,31 @@ use std::rc::Rc;
 use syrup::audio_processors::{EditorLink, PresetBar};
 use syrup::gui::graphics::Color;
 use syrup::gui::{
-    Align, Colors, Component, ComponentId, Context, Item, Paint, Panel, SpectrumView, Theme,
+    Align, Colors, Component, ComponentId, Context, Item, Paint, Panel, ScrollView, SpectrumView,
+    Theme, Track,
 };
-use syrup::processors::{Params, PresetManager};
+use syrup::processors::Params;
 
 use crate::engine::{Places, settings};
-use crate::{Controls, ID, NAME, VENDOR, presets};
+use crate::{Controls, all_presets};
 
+/// Below this width, the controls stand in two rows.
+const NARROW: f64 = 640.0;
+/// Below this width, there is no room for everything in one row.
+const MEDIUM: f64 = 820.0;
 const LOW: f64 = 20.0;
 const HIGH: f64 = 20_000.0;
 const RANGE: f64 = 24.0;
 /// How much of the way to the latest value the display moves in each picture.
 const GLIDE: f64 = 0.35;
 
+pub(crate) const BACKGROUND: Color = Color::from_rgb8(24, 18, 32);
+
 fn theme() -> Theme {
-    let dark = Theme::dark();
+    let dark = Theme::dark().for_touch();
     Theme {
         colors: Colors {
-            background: Color::from_rgb8(24, 18, 32),
+            background: BACKGROUND,
             surface: Color::from_rgb8(35, 27, 46),
             control: Color::from_rgb8(66, 52, 84),
             accent: Color::from_rgb8(196, 140, 255),
@@ -73,7 +80,14 @@ impl Window {
     }
 
     fn controls(&self, ids: &[&str]) -> Panel {
-        let mut row = Panel::row().gap(14.0).align(Align::Center);
+        let columns = [Track::Share(1.0); 2];
+        let mut row = Panel::row().gap(14.0).align(Align::Center).narrow(
+            MEDIUM,
+            Panel::row()
+                .gap(4.0)
+                .align(Align::Center)
+                .narrow(NARROW, Panel::grid(&columns).gap(14.0).align(Align::Center)),
+        );
         for id in ids {
             row = row.with(self.link.control(id), Item::new().grow(1.0));
         }
@@ -89,17 +103,17 @@ impl Component for Window {
             .response(RANGE, self.response(0))
             .response(RANGE, self.response(1));
         let mut whole = Panel::column().padding(16.0).gap(14.0);
-        if let Ok(manager) = PresetManager::new(VENDOR, NAME, ID) {
-            let bar = PresetBar::new(&self.link, manager.factory(presets::FILES));
+        if let Some(presets) = all_presets() {
+            let bar = PresetBar::new(&self.link, presets);
             whole = whole.with(bar, Item::new().rigid());
         }
         let ids = [
             "stages", "shape", "rate", "centre", "range", "stereo", "feedback", "mix",
         ];
         let whole = whole
-            .with(view, Item::new().grow(1.0).min_size(0.0, 80.0))
+            .with(view, Item::new().grow(1.0).min_size(0.0, 110.0))
             .with(self.controls(&ids), Item::new().rigid());
-        self.content = Some(context.add(whole).id());
+        self.content = Some(context.add(ScrollView::vertical(whole)).id());
     }
 
     fn content(&self) -> Option<ComponentId> {

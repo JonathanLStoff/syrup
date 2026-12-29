@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
     <title>SYRUP Chorus Flanger</title>
     <script src="/syrup-ui.js"></script>
     <style>
@@ -43,6 +44,38 @@
       .row { justify-content: space-between; align-items: end; }
       .modes { justify-content: flex-start; gap: 36px; }
       [hidden] { display: none; }
+      @media (max-width: 700px), (max-height: 460px) {
+        body {
+          --syrup-knob-size: 58px;
+          --syrup-preset-list-height: 260px;
+          grid-template: none / minmax(0, 1fr) auto;
+          align-content: start;
+          gap: 16px 14px;
+          height: auto;
+          min-height: 100dvh;
+          padding: 0 14px 18px;
+          overflow: visible;
+        }
+        header { position: sticky; top: 0; z-index: 2; grid-column: 1 / -1; gap: 14px; padding: 10px 0; background: #10201f; }
+        h1 { display: none; }
+        syrup-preset-bar { flex: 1; min-width: 0; }
+        canvas { grid-column: 1 / -1; height: 34dvh; min-height: 150px; }
+        .row { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 6px; align-items: end; justify-items: center; }
+        .row > syrup-select { grid-column: span 2; order: -1; width: 100%; }
+        .row > syrup-select:only-of-type { grid-column: 1 / -1; }
+        .row > syrup-toggle { order: 1; align-self: center; }
+        #scopes { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; height: 64px; }
+      }
+      @media (max-height: 460px) and (min-width: 560px) {
+        body { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
+        canvas { position: sticky; top: 72px; grid-row: 2 / span 2; height: calc(100dvh - 90px); min-height: 0; }
+        canvas { grid-column: 1; }
+        .row { grid-column: 2; }
+        canvas { height: calc(100dvh - 160px); grid-row: 2; }
+        #scopes { grid-column: 1; grid-row: 3; position: sticky; top: calc(100dvh - 78px); height: 60px; }
+        .modes { grid-row: 2 / span 1; }
+        .modes + .row { grid-row: 3 / span 2; }
+      }
     </style>
   </head>
   <body>

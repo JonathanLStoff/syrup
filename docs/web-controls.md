@@ -7,7 +7,13 @@ SYRUP puts these controls into every plugin window. Load them with one line, wit
 <syrup-knob param="gain"></syrup-knob>
 ```
 
-React, Svelte and Vue projects can import `@syrup/ui` from `packages/syrup-ui` instead.
+A React project from `cargo syrup new` has the controls already, with types and hooks:
+
+```tsx
+<syrup-knob param="gain" />
+```
+
+They are in `ui/src/syrup-ui.js`, so they also work with the development server. Other Svelte, Vue and React projects can copy that file or import `@syrup/ui` from `packages/syrup-ui`. It is not on npm.
 
 ## Controls
 
@@ -45,6 +51,8 @@ body {
 ```
 
 The colors are `--syrup-accent`, `--syrup-track`, `--syrup-surface`, `--syrup-text` and `--syrup-muted`. The sizes are `--syrup-knob-size`, `--syrup-slider-length`, `--syrup-pad-width`, `--syrup-pad-height` and `--syrup-adsr-width`. For anything else, style the parts, for example `syrup-knob::part(label)`.
+
+The controls are larger on touch screens. The page itself needs a [phone layout](./platforms.md#phones-and-tablets).
 
 ## Your own controls
 

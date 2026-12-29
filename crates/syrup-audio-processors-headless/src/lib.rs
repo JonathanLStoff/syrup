@@ -2,6 +2,7 @@
 
 mod editor;
 mod graph;
+pub mod host_presets;
 #[cfg(any(
     feature = "hosting-clap",
     feature = "hosting-lv2",
@@ -33,12 +34,13 @@ pub use params::{
     RESERVED_HOST_IDS, stable_param_id,
 };
 pub use plugin::{
-    AaxCategory, AaxIds, AaxLayoutIds, AudioProcessor, BusLayout, DoubleProcessor, Plugin,
+    AaxCategory, AaxIds, AaxLayoutIds, AuIds, AudioProcessor, BusLayout, DoubleProcessor, Plugin,
     PluginDescriptor, PluginError, PluginKind, ProcessBlock, ProcessSetup, Tail, Transport,
     Workers,
 };
 pub use presets::{
-    Preset, PresetEntry, PresetError, PresetFilter, PresetInfo, PresetManager, Slot,
+    PRESET_EXTENSION, Preset, PresetEntry, PresetError, PresetFilter, PresetInfo, PresetManager,
+    Slot,
 };
 pub use state::{StateError, load_state, save_state};
 #[cfg(feature = "derive")]

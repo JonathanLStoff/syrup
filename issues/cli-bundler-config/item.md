@@ -1,6 +1,6 @@
 ---
 created: 2026-12-28
-updated: 2026-12-28
+updated: 2026-12-29
 type: feature
 status: in-progress
 priority: high
@@ -57,3 +57,15 @@ Part of `platforms-cli-ci`, which holds the full goal and references.
 ### 2026-12-28T14:45:08Z · @claude
 
 bundle creates CLAP and VST3 and was run on Windows (x64 with ARM64) and Ubuntu. --install was run on Ubuntu only. macOS bundles were not run. Missing: every format that has no exporter yet, and the Tauri packaging.
+
+### 2026-12-29T03:31:38Z · @claude
+
+macOS bundles were run on Apple silicon: cargo syrup bundle --debug makes CLAP, LV2 and VST3 for the Compressor and Poly Synth, and a test host loads them. Not run on macOS: --install, two processors in one bundle, release builds.
+
+### 2026-12-29T05:57:05Z · @claude
+
+macOS: all ten examples build as universal release bundles (AU, CLAP, LV2, VST3 and app). The CLI now signs each finished bundle ad hoc, because the signatures did not cover the bundle and the Intel half of LV2 libraries had none. 'cargo syrup new' makes a project that builds. Not checked: AAX, which needs the SDK.
+
+### 2026-12-29T06:44:32Z · @claude
+
+macOS: all ten examples that existed before today build as AAX with SDK 2.10.0, as debug and as universal release bundles, without warnings. The Compressor also builds with SDK 2.9.0, and make lint passes with the SDK set. Not run: Avid's validator for Mac (DigiShell, 2022) is unsigned and macOS does not let it start, and Pro Tools is not installed.

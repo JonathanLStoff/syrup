@@ -62,6 +62,11 @@ impl SmoothedValue {
         self.current
     }
 
+    /// The value now, without moving on.
+    pub fn value(&self) -> f64 {
+        self.current
+    }
+
     pub fn is_moving(&self) -> bool {
         self.remaining > 0
     }
@@ -135,6 +140,11 @@ impl Adsr {
     pub fn reset(&mut self) {
         self.stage = Stage::Idle;
         self.level = 0.0;
+    }
+
+    /// The level now, from 0 to 1, without moving on.
+    pub fn level(&self) -> f64 {
+        self.level
     }
 
     pub fn is_active(&self) -> bool {

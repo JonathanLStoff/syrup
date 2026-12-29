@@ -3,7 +3,7 @@ use syrup_graphics::geometry::Size;
 
 use super::button::in_window;
 use super::menu::{Menu, MenuItem};
-use super::{is_enter, text_size};
+use super::{control_size, is_enter};
 use crate::{
     AccessAction, Component, Context, Description, Event, Key, NamedKey, Paint, PointerButton,
     Role, Theme, Value,
@@ -106,7 +106,7 @@ impl Component for ComboBox {
 
     fn measure(&self, fonts: &mut Fonts, theme: &Theme, _width: Option<f64>) -> Size {
         let choices = (0..=self.last() as usize).map(|index| self.text(index));
-        let sizes = choices.map(|text| text_size(fonts, &text, &theme.text));
+        let sizes = choices.map(|text| control_size(fonts, &text, theme));
         let size = sizes.fold(Size::ZERO, Size::max);
         Size::new(size.width + 34.0, size.height)
     }
@@ -173,6 +173,10 @@ impl Component for ComboBox {
             _ => return false,
         }
         true
+    }
+
+    fn drags(&self) -> bool {
+        false
     }
 
     fn accepts_focus(&self) -> bool {

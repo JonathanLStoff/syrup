@@ -1,8 +1,8 @@
 ---
 created: 2026-12-28
-updated: 2026-12-28
+updated: 2026-12-29
 type: feature
-status: open
+status: testing
 priority: normal
 epic: audio-devices-midi
 labels: [rt-safety]
@@ -18,9 +18,9 @@ blocked_by: ['@audio-processor-trait', '@rt-lockfree-primitives']
 
 Part of `midi2-ump-plugins-ci`, which holds the full goal and references.
 
-- [ ] Apple `AudioWorkgroup` joining
-- [ ] `AudioPlayHead` with transport, tempo and time signature
-- [ ] `AudioProcessLoadMeasurer` and `ScheduledEventQueue`
+- [x] Apple `AudioWorkgroup` joining
+- [x] `AudioPlayHead` with transport, tempo and time signature
+- [x] `AudioProcessLoadMeasurer` and `ScheduledEventQueue`
 
 ## Facts
 
@@ -41,3 +41,7 @@ Part of `midi2-ump-plugins-ci`, which holds the full goal and references.
 ### 2026-12-29T03:10:43Z · @claude
 
 The tempo, position, time signature and loop are already in ProcessBlock::transport, each as an Option. Examples no longer wait for this ticket.
+
+### 2026-12-29T06:55:59Z · @claude
+
+Added to syrup-rt: Workgroup (macOS 11 and iOS 14, looked up while running so older systems still load the plugin), LoadMeasurer and ScheduledEventQueue. ProcessBlock::workgroup gives the workgroup of the host in Audio Units, through the render context observer, and of the audio device in standalone apps. AudioDeviceManager::load now uses LoadMeasurer. Checked on macOS with the built-in speakers: a helper thread joins, cannot join twice, leaves and joins again; an Audio Unit test plugin sees the workgroup come, change and go, and the observer is safe after the plugin closes. Not checked: a DAW, iOS, AUv3. The playhead is ProcessBlock::transport.

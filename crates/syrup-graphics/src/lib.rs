@@ -4,6 +4,8 @@
 //! there is one and with the processor when there is none, and both look the same up to small
 //! differences at smooth edges.
 
+#[cfg(feature = "codecs")]
+mod codec;
 mod context;
 #[cfg(feature = "gpu")]
 mod gpu;
@@ -14,6 +16,8 @@ mod text;
 #[cfg(feature = "window")]
 mod window;
 
+#[cfg(feature = "codecs")]
+pub use codec::{DecodeLimits, ImageFormat};
 pub use context::{Brush, GraphicsContext, Image};
 #[cfg(feature = "gpu")]
 pub use gpu::Gpu;
@@ -33,6 +37,15 @@ pub use window::WindowRenderer;
 pub enum GraphicsError {
     #[error("an image is empty, too large, or has the wrong number of bytes")]
     Image,
+    #[cfg(feature = "codecs")]
+    #[error("the picture is larger than the limit")]
+    ImageLimit,
+    #[cfg(feature = "codecs")]
+    #[error("the picture file cannot be read: {0}")]
+    Decode(String),
+    #[cfg(feature = "codecs")]
+    #[error("the picture cannot be written: {0}")]
+    Encode(String),
     #[error("this is not a font file")]
     Font,
     #[error("no graphics card can draw this: {0}")]

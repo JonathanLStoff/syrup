@@ -13,14 +13,20 @@ workspace = true
 [features]
 default = ["flac"]
 flac = ["atome/export"]
+# Writes MP3 with a LAME program that the user installs.
+legacy-lame = []
 opus = ["dep:ogg", "dep:opusic-c"]
 vorbis = ["dep:vorbis_rs"]
 
 [dependencies]
-atome.workspace = true
+atome = { workspace = true, features = ["import"] }
 lofty.workspace = true
 ogg = { workspace = true, optional = true }
 opusic-c = { workspace = true, optional = true }
 syrup-audio-basics.workspace = true
 thiserror.workspace = true
 vorbis_rs = { workspace = true, optional = true }
+
+[target.'cfg(any(target_os = "macos", target_os = "ios"))'.dependencies]
+objc2-audio-toolbox = { workspace = true, features = ["AudioConverter", "AudioFile", "AudioFormat", "ExtendedAudioFile", "bitflags", "objc2-core-audio-types", "std"] }
+objc2-core-audio-types = { workspace = true, features = ["CoreAudioBaseTypes", "bitflags", "std"] }

@@ -1,8 +1,8 @@
 ---
 created: 2026-12-28
-updated: 2026-12-28
+updated: 2026-12-29
 type: feature
-status: in-progress
+status: testing
 priority: high
 epic: tauri-webview-ui-kit
 labels: [gui]
@@ -19,7 +19,7 @@ Part of `tauri-webview-ui-kit`, which holds the full goal and references.
 
 - [x] `<syrup-knob>`, `<syrup-slider>`, `<syrup-toggle>`, `<syrup-select>`, `<syrup-xy-pad>`, `<syrup-adsr>`, `<syrup-keyboard>`, `<syrup-preset-bar>`
 - [x] `param="..."` binding, drag, reset and fine adjustment, keyboard and ARIA support
-- [ ] Live previews in the docs site
+- [x] Live previews in the docs site
 
 ## Design questions
 
@@ -65,3 +65,7 @@ preset-bar shipped with preset-browser-ui. Missing: xy-pad, adsr, keyboard and d
 ### 2026-12-28T18:37:17Z · @claude
 
 xy-pad, adsr and keyboard shipped, with docs/web-controls.md. Left: live previews, which need docs-site-generator.
+
+### 2026-12-29T06:45:37Z · @claude
+
+Live previews are on the Web Controls page of the docs site: preset bar, knobs, slider, toggle, select, xy-pad, adsr, meter, scope, spectrum and keyboard. Knob keys, typed values and presets were tried in a browser. The new page is not published.

@@ -130,7 +130,7 @@ impl AudioDeviceManager {
 
     /// The part of the time that the callback needs. Above 1 the sound breaks up.
     pub fn load(&self) -> f32 {
-        self.shared.load()
+        self.shared.load.load()
     }
 
     /// How often audio was lost since the manager was made.
@@ -200,6 +200,7 @@ impl AudioDeviceManager {
                 .map_or(0, |plan| plan.config.channels.into()),
             input_name: input.as_ref().map(|plan| name_of(&plan.device)),
             output_name: output.as_ref().map(|plan| name_of(&plan.device)),
+            workgroup: crate::workgroup::of(&main.device),
         };
         if let Some(callback) = &mut *self.shared.callback() {
             callback.prepare(&info);

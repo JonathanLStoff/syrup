@@ -238,6 +238,10 @@ impl Ump {
         voice2(group, 0x6, channel, u32::from(note & 0x7F) << 8, value)
     }
 
+    pub fn channel_pressure(group: u8, channel: u8, value: u32) -> Self {
+        voice2(group, 0xD, channel, 0, value)
+    }
+
     pub fn poly_pressure(group: u8, channel: u8, note: u8, value: u32) -> Self {
         voice2(group, 0xA, channel, u32::from(note & 0x7F) << 8, value)
     }
@@ -292,6 +296,17 @@ impl Ump {
                 0,
             ],
         }
+    }
+
+    /// The first packet of a list of words, or `None` if they end too early.
+    pub fn first_of(words: &[u32]) -> Option<Self> {
+        let count = words_for(words.first()? >> 28);
+        Self::new(words.get(..count)?).ok()
+    }
+
+    /// Whether this is a channel message with the resolution of MIDI 2.0.
+    pub fn is_midi2(&self) -> bool {
+        self.message_type() == TYPE_MIDI2
     }
 
     /// Raises a MIDI 1.0 voice packet to MIDI 2.0 resolution. Other packets are unchanged.

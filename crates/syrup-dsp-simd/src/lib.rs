@@ -1,4 +1,8 @@
+mod register;
+
 use core::marker::PhantomData;
+
+pub use register::{Kernel, Level, Register};
 
 #[cfg(target_arch = "x86_64")]
 mod control {

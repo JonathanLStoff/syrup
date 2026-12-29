@@ -29,3 +29,5 @@ syrup = { workspace = true, features = ["gui"] }
 
 [build-dependencies]
 syrup-build.workspace = true
+
+[lints]

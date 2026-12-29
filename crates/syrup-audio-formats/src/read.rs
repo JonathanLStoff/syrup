@@ -63,6 +63,14 @@ fn tags(source: &mut dyn Source) -> Option<Metadata> {
     })
 }
 
+/// Reads the tags and returns to the start. Damaged tags count as none.
+pub(crate) fn safe_tags(source: &mut dyn Source) -> Result<Metadata, FormatError> {
+    source.rewind()?;
+    let metadata = guarded(|| Ok(tags(source))).ok().flatten();
+    source.rewind()?;
+    Ok(metadata.unwrap_or_default())
+}
+
 #[cfg(feature = "opus")]
 pub(crate) fn opus(mut source: Box<dyn Source>) -> Result<Box<dyn AudioFormatReader>, FormatError> {
     let metadata = guarded(|| Ok(tags(&mut *source))).ok().flatten();
@@ -83,10 +91,7 @@ impl Decoder {
         if format == StandardFormat::Caf && !chunks::has_sane_caf_packets(&mut source)? {
             return Err(damaged("its packets have an impossible size"));
         }
-        source.rewind()?;
-        let metadata = guarded(|| Ok(tags(&mut *source))).ok().flatten();
-        let metadata = metadata.unwrap_or_default();
-        source.rewind()?;
+        let metadata = safe_tags(&mut *source)?;
         let stream =
             guarded(|| stream_reader::<f32>(Box::new(source), "the audio file").map_err(damaged))?;
         let (sample_rate, channels) = (stream.sample_rate(), usize::from(stream.channels()));

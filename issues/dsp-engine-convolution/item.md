@@ -11,7 +11,7 @@ labels: [dsp, rt-safety]
 
 ## Goal
 
-Build `syrup-dsp`, a sample-rate- and channel-agnostic, allocation-free real-time DSP framework with SIMD acceleration, pluggable FFT backends, wait-free partitioned convolution, core building blocks, and integration with `atome`'s 14 built-in effects.
+Build `syrup-dsp`, a sample-rate- and channel-agnostic, allocation-free real-time DSP framework with SIMD acceleration, pluggable FFT backends, wait-free partitioned convolution, core building blocks, and integration with `atome`'s 17 built-in effects.
 
 ## Scope
 
@@ -19,7 +19,7 @@ Build `syrup-dsp`, a sample-rate- and channel-agnostic, allocation-free real-tim
 - **SIMD & Math**: Portable `SIMDRegister` abstraction (opt-in `simd` feature, isolated `unsafe` backend), fast math approximations, lookup tables.
 - **FFT Backends**: Built-in pure-Rust fallback FFT (`rustfft`/in-tree), plus opt-in `fft-fftw-shared`, `fft-fftw-static` (subject to FFTW licensing), and `fft-intel-mkl` backends.
 - **Wait-Free Partitioned Convolution**: Fixed-latency and non-uniform partitioned frequency-domain `Convolution` engine with wait-free `loadImpulseResponse()` from file, memory stream, or `AudioBuffer` (mono/stereo, trimming, normalization).
-- **Building Blocks**: Digital filters (IIR, FIR with debug/assertion checks, State-Variable Filter, Ladder), `Oversampling` (polyphase IIR/FIR 2x–16x), `Oscillator` (callback & wavetable), `Phaser` (LFO all-pass modulation), waveshaping, dynamics, delay lines, and unified wrappers for `atome`'s 14 built-in effects.
+- **Building Blocks**: Digital filters (IIR, FIR with debug/assertion checks, State-Variable Filter, Ladder), `Oversampling` (polyphase IIR/FIR 2x–16x), `Oscillator` (callback & wavetable), `Phaser` (LFO all-pass modulation), waveshaping, dynamics, delay lines, and unified wrappers for `atome`'s 17 built-in effects.
 
 ## Architecture References
 

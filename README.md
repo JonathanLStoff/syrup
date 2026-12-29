@@ -25,11 +25,22 @@ cd my-gain
 cargo syrup bundle --install
 ```
 
-This needs Rust and Node.js. It creates a gain plugin with a React window and installs it as CLAP, LV2 and VST3. The new project's `README.md` shows how to edit the window while it is open in a DAW.
+This creates a gain plugin with a React window and installs it as CLAP, LV2 and VST3, and on a Mac also as an Audio Unit. It needs Rust and Node.js. With `--ui none` it needs only Rust, and SYRUP makes the window from your parameters. With `--kind instrument` you get a small synth to start from.
+
+You write three things, and SYRUP does the rest:
+
+| What | Where |
+| --- | --- |
+| Parameters, which are also what a DAW can automate | `Controls` in `src/lib.rs` |
+| Sound | `process` in `src/lib.rs` |
+| Window | `ui/src/App.tsx` |
+
+The new project's `README.md` shows how to edit the window while it is open in a DAW.
 
 ## What Works Today
 
-- **Plugins:** CLAP, LV2 and VST3 on Windows and Linux. macOS code compiles but has not run on a Mac.
+- **Plugins:** CLAP, LV2 and VST3 on Windows, Linux and macOS, and Audio Units on macOS. The macOS versions pass clap-validator, pluginval and auval, but have not been tried in a DAW.
+- **iPhone and iPad:** AUv3 plugins inside their own app, with phone layouts in all examples. Tested in the iPhone simulator, not on real devices or in a DAW yet.
 - **Pro Tools:** AAX plugins with AudioSuite, meters and control surfaces. They pass Avid's validator on Windows but have not run in Pro Tools yet. See the [AAX guide](./docs/aax-eden-guide.md).
 - **Windows for plugins:** React or any web page, with parameters, automation, meters, scopes and spectra. Without one, SYRUP makes a page from your parameters.
 - **Audio files:** read WAV, AIFF, FLAC, MP3, Ogg Vorbis, Opus, Apple Lossless and CAF. Write WAV, AIFF, FLAC, Ogg Vorbis and Opus, from mono to 7.1 and beyond.

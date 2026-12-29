@@ -18,6 +18,9 @@ pub(super) struct Devices {
     file: PathBuf,
     /// Why the last settings did not work.
     pub(super) error: Option<String>,
+    /// The user has not answered yet whether the app may use the microphone.
+    #[cfg(target_os = "ios")]
+    is_asking: bool,
 }
 
 fn describe(devices: Vec<DeviceInfo>) -> Vec<Value> {
@@ -55,12 +58,55 @@ impl Devices {
             wants_input,
             file,
             error: None,
+            #[cfg(target_os = "ios")]
+            is_asking: false,
         };
         (devices, is_first)
     }
 
     pub(super) fn start(&mut self) {
+        #[cfg(target_os = "ios")]
+        super::session::prepare(self.audio.settings());
         self.error = self.audio.start().err().map(|error| error.to_string());
+        #[cfg(target_os = "ios")]
+        self.ask_for_microphone();
+    }
+
+    #[cfg(target_os = "ios")]
+    fn has_input(&self) -> bool {
+        self.audio.settings().input != syrup_audio_devices::DeviceChoice::Off
+    }
+
+    #[cfg(target_os = "ios")]
+    fn ask_for_microphone(&mut self) {
+        use super::session::{Microphone, ask_for_microphone, microphone};
+        if self.has_input() && !self.is_asking && microphone() == Microphone::NotAsked {
+            self.is_asking = true;
+            ask_for_microphone();
+        }
+    }
+
+    /// Starts the audio again once the user has answered, because iOS keeps an input silent that
+    /// started before. Returns `true` when that happened.
+    #[cfg(target_os = "ios")]
+    fn has_answer(&mut self) -> bool {
+        use super::session::{Microphone, microphone};
+        if !self.is_asking || microphone() == Microphone::NotAsked {
+            return false;
+        }
+        self.is_asking = false;
+        self.audio.stop();
+        self.start();
+        true
+    }
+
+    /// Why the input stays silent.
+    fn input_problem(&self) -> Option<String> {
+        #[cfg(target_os = "ios")]
+        if self.has_input() {
+            return super::session::microphone().problem().map(str::to_owned);
+        }
+        None
     }
 
     pub(super) fn save(&self) {
@@ -76,8 +122,13 @@ impl Devices {
     /// Uses what the settings window sent.
     pub(super) fn change(&mut self, data: &Value) {
         if let Some(audio) = data.get("audio") {
-            let result = self.audio.change(AudioSettings::from_json(audio));
+            let settings = AudioSettings::from_json(audio);
+            #[cfg(target_os = "ios")]
+            super::session::prepare(&settings);
+            let result = self.audio.change(settings);
             self.error = result.err().map(|error| error.to_string());
+            #[cfg(target_os = "ios")]
+            self.ask_for_microphone();
         }
         if let Some(midi) = data.get("midi") {
             self.midi.change(MidiSettings::from_json(midi));
@@ -96,6 +147,10 @@ impl Devices {
                 self.error = Some(error.clone());
             }
         }
+        #[cfg(target_os = "ios")]
+        if self.has_answer() {
+            return true;
+        }
         self.midi.poll() || !events.is_empty()
     }
 
@@ -110,6 +165,7 @@ impl Devices {
                 "output": info.output_name,
             })
         });
+        let error = self.error.clone().or_else(|| self.input_problem());
         json!({
             "systems": systems(),
             "outputs": describe(outputs(system).unwrap_or_default()),
@@ -119,7 +175,7 @@ impl Devices {
             "audio": settings.to_json(),
             "midi": self.midi.settings().to_json(),
             "running": running,
-            "error": self.error.clone().or_else(|| self.problem.get()),
+            "error": error.or_else(|| self.problem.get()),
             "wantsInput": self.wants_input,
         })
     }

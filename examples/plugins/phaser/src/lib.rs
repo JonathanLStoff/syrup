@@ -7,8 +7,8 @@ mod window;
 use syrup::audio_basics::ChannelSet;
 use syrup::audio_processors::NativeEditor;
 use syrup::processors::{
-    AaxCategory, AaxIds, AaxLayoutIds, BusLayout, Editor, Param, ParamChoice, ParamSpec,
-    ParamStore, Params, Plugin, PluginDescriptor,
+    AaxCategory, AaxIds, AaxLayoutIds, AuIds, BusLayout, Editor, Param, ParamChoice, ParamSpec,
+    ParamStore, Params, Plugin, PluginDescriptor, PresetManager,
 };
 
 pub use engine::PhaserProcessor;
@@ -22,6 +22,12 @@ mod presets {
 const ID: &str = "com.syrup.example.phaser";
 const NAME: &str = "SYRUP Phaser";
 const VENDOR: &str = "SYRUP";
+
+/// The factory presets and those of the user.
+fn all_presets() -> Option<PresetManager> {
+    let presets = PresetManager::new(VENDOR, NAME, ID).ok()?;
+    Some(presets.factory(presets::FILES))
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, ParamChoice)]
 pub enum Stages {
@@ -83,6 +89,7 @@ pub struct PhaserPlugin {
 impl Plugin for PhaserPlugin {
     type Processor = PhaserProcessor;
 
+    const AU: Option<AuIds> = Some(AuIds::new(b"Syrp", b"SyPh"));
     const AAX: Option<AaxIds> = Some(
         AaxIds::new(b"Syrp", b"SyPh", b"SyP1")
             .other_layouts(&[AaxLayoutIds::new(b"SyP2")])
@@ -115,7 +122,14 @@ impl Plugin for PhaserPlugin {
     fn editor(&mut self) -> Option<Box<dyn Editor>> {
         let places = self.places.clone();
         let editor = NativeEditor::new(720, 420, move |link| Window::new(link, places.clone()));
-        Some(Box::new(editor.resizable((640, 360), (1400, 900))))
+        let editor = editor.background(window::BACKGROUND);
+        Some(Box::new(
+            editor.resizable((640, 360), (1400, 900)).phone((320, 300)),
+        ))
+    }
+
+    fn presets(&self) -> Option<PresetManager> {
+        all_presets()
     }
 }
 

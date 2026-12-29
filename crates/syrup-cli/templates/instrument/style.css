@@ -1,0 +1,51 @@
+:root {
+  color-scheme: dark;
+  --syrup-accent: #f59e0b;
+  font: 14px/1.4 system-ui, sans-serif;
+  background: #18181b;
+  color: #f4f4f5;
+}
+
+body {
+  margin: 0;
+  user-select: none;
+}
+
+main {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 20px;
+  box-sizing: border-box;
+  min-height: 100dvh;
+  padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right))
+    max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+h1 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px;
+  align-items: center;
+  justify-content: space-evenly;
+}
+
+syrup-meter {
+  width: 120px;
+  height: 24px;
+}
+
+syrup-keyboard {
+  width: 100%;
+  height: clamp(80px, 30vh, 160px);
+}

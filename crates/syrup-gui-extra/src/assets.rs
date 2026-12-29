@@ -5,6 +5,7 @@ use wry::http::{Request, Response, StatusCode, header};
 
 const CONTROLS: &str = include_str!("../assets/syrup-ui.js");
 const GENERIC: &str = include_str!("../assets/generic.html");
+const STOPPED: &str = include_str!("../assets/stopped.html");
 
 /// Pages may load only what the plugin itself contains, so no outside script can control it.
 pub(crate) const POLICY: &str = "default-src 'self' syrup: data: blob:; \
@@ -22,6 +23,8 @@ pub(crate) type Files = &'static [(&'static str, &'static [u8])];
 #[derive(Clone, Copy)]
 pub(crate) enum Pages {
     Generic,
+    /// Says that the page crashed too often.
+    Stopped,
     Files(Files),
 }
 
@@ -73,6 +76,7 @@ impl Pages {
             return Some(CONTROLS.as_bytes().into());
         }
         let files = match self {
+            Self::Stopped => return (path == "index.html").then_some(STOPPED.as_bytes().into()),
             Self::Generic => return (path == "index.html").then_some(GENERIC.as_bytes().into()),
             Self::Files(files) => files,
         };

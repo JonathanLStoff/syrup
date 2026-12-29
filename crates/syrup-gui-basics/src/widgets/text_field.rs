@@ -39,6 +39,7 @@ pub struct TextField {
     /// The caret as it is seen, which is more exact where text changes its direction.
     seen: Option<Caret>,
     layout: Option<Text>,
+    has_numbers: bool,
     scrolled: f64,
     is_centered: bool,
     hint: String,
@@ -68,6 +69,7 @@ impl TextField {
             text,
             seen: None,
             layout: None,
+            has_numbers: false,
             scrolled: 0.0,
             is_centered: false,
             hint: String::new(),
@@ -95,6 +97,17 @@ impl TextField {
     pub fn on_change(mut self, change: impl FnMut(&str, &mut Context<'_>) + 'static) -> Self {
         self.change = Some(Box::new(change));
         self
+    }
+
+    /// Says that the text is a number, so that phones and tablets open with those keys.
+    pub fn numbers(mut self) -> Self {
+        self.has_numbers = true;
+        self
+    }
+
+    #[cfg(all(feature = "window", target_os = "ios"))]
+    pub(crate) fn has_numbers(&self) -> bool {
+        self.has_numbers
     }
 
     /// Runs with the text after Enter or when the keyboard goes elsewhere, and with `None` after
@@ -429,7 +442,7 @@ impl Component for TextField {
     }
 
     fn measure(&self, _fonts: &mut Fonts, theme: &Theme, width: Option<f64>) -> Size {
-        Size::new(width.unwrap_or(160.0), line_height(&theme.text))
+        Size::new(width.unwrap_or(160.0), line_height(theme))
     }
 
     fn event(&mut self, event: &Event, context: &mut Context<'_>) -> bool {

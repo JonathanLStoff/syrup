@@ -24,7 +24,7 @@ use syrup_audio_processors_headless::{
 };
 
 use super::instance::{Instance, instance, run_task};
-use super::{events, gui};
+use super::{events, gui, presets};
 use crate::render::{Incoming, contain};
 
 const INPUT_ID: u32 = 1;
@@ -122,6 +122,8 @@ pub(super) fn find<P: Plugin>(instance: &Instance<P>, id: &CStr) -> *const c_voi
         ptr::from_ref(const { &Tables::<P>::VOICE_INFO }).cast()
     } else if id == CLAP_EXT_GUI {
         gui::table::<P>()
+    } else if let Some(table) = presets::find(instance, id) {
+        table
     } else {
         #[cfg(not(any(windows, target_vendor = "apple")))]
         if id == clap_sys::ext::timer_support::CLAP_EXT_TIMER_SUPPORT {

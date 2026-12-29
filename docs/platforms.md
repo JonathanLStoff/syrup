@@ -66,9 +66,38 @@ pub fn run() {
 
 The page can then use `window.syrup` and nothing else. Files, programs and other Tauri commands stay closed until your app adds their permissions.
 
+- On phones, a bar above the page has the name of the plugin and a button for the audio and MIDI settings. The page fills the rest of the screen
 - `crates/tauri-plugin-syrup/example` is a complete app
+- For the microphone, iOS needs `NSMicrophoneUsageDescription` in `Info.ios.plist`, and Android needs `<uses-permission android:name="android.permission.RECORD_AUDIO" />` in its manifest. The app asks the user when they turn the input on
+- If your page is always dark, set `UIUserInterfaceStyle` to `Dark` in `Info.ios.plist`, as the example does. The status bar then matches it
 - To develop with a local server, give `build.devUrl` in `tauri.conf.json` the same address as `WebEditor::dev_server`
 - An app with more Tauri plugins uses `tauri_plugin_syrup::init::<MyPlugin>()` instead of `run`
+
+## Phones and Tablets
+
+Call `phone` with the smallest size that your layout supports, in points. The window then fills the screen, in portrait and landscape. It changes nothing on computers.
+
+**Web windows:** `WebEditor::phone((300, 240))`, then adapt the page:
+
+```html
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  @media (max-width: 640px) { main { flex-direction: column; } }
+</style>
+```
+
+**Native windows:** `NativeEditor::phone((320, 300))`, then:
+
+- `Theme::for_touch` makes the text and controls larger on phones and tablets
+- `Panel::narrow` and `Item::narrow` place things in another way below a width
+- `ScrollView::vertical` around everything keeps the rest in reach
+
+```rust
+let one = Track::Share(1.0);
+let knobs = Panel::row().narrow(640.0, Panel::grid(&[one, one, one]).gap(8.0));
+```
+
+Every plugin in `examples/plugins/` works this way.
 
 ## Multi-OS Verification Strategy
 
@@ -100,7 +129,9 @@ The variables are not needed if the linker finds the library by itself. If you t
 | `make examples` | Every example as CLAP, LV2, VST3 and an app |
 | `make build-vst3 PLUGIN=compressor` | One example in one format: `clap`, `lv2`, `vst3`, `aax` or `standalone` |
 | `make build-windows` | x86-64, ARM64, 32-bit and ARM64EC |
+| `make build-ios` | Apps with AUv3 plugins for iPhone, iPad and the simulator. Needs a Mac |
 | `make build-macos`, `make build-linux` | Both Mac processors, or the processor of this Linux computer |
-| `make validate-plugins` | Checks each example with `clap-validator` and `pluginval` |
+| `make check-formats` | Lints SYRUP with each plugin format on its own |
+| `make validate-plugins` | Checks each example with `clap-validator`, `pluginval` and, on a Mac, `auval` |
 
 `FLAGS="--install"` also copies the results into your plugin folders. In your own project, use `cargo syrup bundle` and `cargo syrup validate`. The second one also fails if your audio code uses memory.

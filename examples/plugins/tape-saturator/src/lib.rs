@@ -13,8 +13,8 @@ use std::rc::Rc;
 use syrup::audio_basics::ChannelSet;
 use syrup::gui_extra::WebEditor;
 use syrup::processors::{
-    AaxCategory, AaxIds, AaxLayoutIds, BusLayout, Editor, ParamSpec, ParamStore, Params, Plugin,
-    PluginDescriptor, PresetManager,
+    AaxCategory, AaxIds, AaxLayoutIds, AuIds, BusLayout, Editor, ParamSpec, ParamStore, Params,
+    Plugin, PluginDescriptor, PresetManager,
 };
 
 pub use controls::{Controls, Curve, Quality};
@@ -40,6 +40,7 @@ pub struct TapeSaturator {
 impl Plugin for TapeSaturator {
     type Processor = SaturatorProcessor;
 
+    const AU: Option<AuIds> = Some(AuIds::new(b"Syrp", b"SyTS"));
     const AAX: Option<AaxIds> = Some(
         AaxIds::new(b"Syrp", b"SyTS", b"SyT1")
             .other_layouts(&[AaxLayoutIds::new(b"SyT2")])
@@ -75,13 +76,19 @@ impl Plugin for TapeSaturator {
         let editor = WebEditor::new(VENDOR, NAME, ui::FILES)
             .size(700, 360)
             .resizable((560, 320), (1300, 800))
+            .phone((300, 240))
             .telemetry("vu", move |values| values.extend(vu.vu()))
             .telemetry("peak", move |values| values.push(input.take_peak()));
-        let editor = match PresetManager::new(VENDOR, NAME, ID) {
-            Ok(presets) => editor.presets(Rc::new(RefCell::new(presets.factory(presets::FILES)))),
-            Err(_) => editor,
+        let editor = match self.presets() {
+            Some(presets) => editor.presets(Rc::new(RefCell::new(presets))),
+            None => editor,
         };
         Some(Box::new(editor))
+    }
+
+    fn presets(&self) -> Option<PresetManager> {
+        let presets = PresetManager::new(VENDOR, NAME, ID).ok()?;
+        Some(presets.factory(presets::FILES))
     }
 }
 

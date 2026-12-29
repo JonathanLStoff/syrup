@@ -1,0 +1,30 @@
+[package]
+name = "example-multimode-filter"
+description = "An analog-style filter moved by an LFO, the input level and MIDI notes."
+publish = false
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+repository.workspace = true
+
+[package.metadata.syrup]
+name = "SYRUP Multimode Filter"
+id = "com.syrup.example.multimode_filter"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "example-multimode-filter-app"
+path = "src/main.rs"
+required-features = ["standalone"]
+
+[features]
+aax = ["syrup/aax"]
+standalone = ["syrup/standalone"]
+
+[dependencies]
+syrup.workspace = true
+
+[lints]

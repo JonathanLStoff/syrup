@@ -1,6 +1,7 @@
 #![deny(unsafe_code)]
 
 mod aax;
+mod apple;
 mod bundle;
 #[allow(unsafe_code)]
 mod library;
@@ -32,16 +33,28 @@ struct Syrup {
 
 #[derive(Subcommand)]
 enum Command {
-    /// Creates a plugin project with a React window
+    /// Creates a plugin project that is ready to build
     New(NewOptions),
     /// Builds a plugin and packages it for hosts
     Bundle(BundleOptions),
-    /// Builds a plugin and checks it with clap-validator and pluginval
+    /// Builds a plugin and checks it with clap-validator, pluginval and auval
     Validate(ValidateOptions),
     /// Tells this project where the AAX SDK is
     AaxSetup(AaxSetupOptions),
     /// Checks what this computer needs to build, run and sign AAX plugins
     AaxDoctor,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, ValueEnum)]
+pub(crate) enum Window {
+    React,
+    None,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, ValueEnum)]
+pub(crate) enum Kind {
+    Effect,
+    Instrument,
 }
 
 #[derive(Args)]
@@ -51,6 +64,12 @@ pub(crate) struct NewOptions {
     /// Your name or company, as hosts show it
     #[arg(long, default_value = "My Company")]
     pub vendor: String,
+    /// An effect that changes sound, or an instrument that plays notes
+    #[arg(long, value_enum, default_value_t = Kind::Effect)]
+    pub kind: Kind,
+    /// The window: a React page, or none to let SYRUP make one from the parameters
+    #[arg(long, value_enum, default_value_t = Window::React)]
+    pub ui: Window,
     /// Use a local copy of SYRUP instead of the one on GitHub
     #[arg(long)]
     pub syrup_path: Option<PathBuf>,
@@ -100,6 +119,11 @@ pub(crate) struct AaxSetupOptions {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, ValueEnum)]
 pub(crate) enum Format {
+    /// An Audio Unit (version 2) for macOS
+    Au,
+    /// An Audio Unit (version 3) for macOS, iPhone and iPad, inside the standalone app. This is
+    /// what targets such as aarch64-apple-ios get by default
+    Auv3,
     Clap,
     Lv2,
     Vst3,

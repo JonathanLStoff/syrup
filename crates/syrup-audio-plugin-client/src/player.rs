@@ -141,6 +141,7 @@ impl<A: AudioProcessor> AudioCallback for ProcessorPlayer<A> {
             max_frames: info.max_frames,
             layout: self.layout,
         };
+        self.renderer.workgroup.clone_from(&info.workgroup);
         let result = self.renderer.prepare(&setup, false);
         self.is_ready = result.is_ok();
         *self

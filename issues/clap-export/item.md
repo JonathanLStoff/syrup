@@ -1,6 +1,6 @@
 ---
 created: 2026-12-28
-updated: 2026-12-28
+updated: 2026-12-29
 type: feature
 status: testing
 priority: high
@@ -39,3 +39,11 @@ The official clap-validator passes with 0 failures on Windows. Missing: note exp
 ### 2026-12-28T18:05:31Z · @claude
 
 Note expressions, note modulation, note ends, SysEx, voice info, the thread pool and the host menu are in. clap-validator: 240 passed, 0 failed, 63 skipped on Windows x64. Builds are checked for Windows ARM64, macOS ARM64 and Linux. Not yet run on macOS or in a DAW.
+
+### 2026-12-29T03:31:38Z · @claude
+
+macOS 27.2 on Apple silicon, debug build, checked in a small test host built on SYRUP's own hosting: the Compressor and Poly Synth load, give finite sound for 200 blocks, follow a parameter change, restore saved state, and open and close their web editors, also with CLAP, VST3 and LV2 copies loaded in one process. Not run: clap-validator (not installed here), a real DAW.
+
+### 2026-12-29T05:57:05Z · @claude
+
+macOS: clap-validator 0.4.1 passes for all ten example plugins, as debug builds and as universal release builds, on Apple silicon and as Intel code through Rosetta. No failures. One denormal timing warning for Reverb on a busy computer did not come back in four runs.

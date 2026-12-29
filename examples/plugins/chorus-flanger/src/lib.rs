@@ -14,8 +14,8 @@ use syrup::audio_basics::ChannelSet;
 use syrup::dsp::analysis::TapWriter;
 use syrup::gui_extra::WebEditor;
 use syrup::processors::{
-    AaxCategory, AaxIds, AaxLayoutIds, BusLayout, Editor, ParamSpec, ParamStore, Params, Plugin,
-    PluginDescriptor, PresetManager,
+    AaxCategory, AaxIds, AaxLayoutIds, AuIds, BusLayout, Editor, ParamSpec, ParamStore, Params,
+    Plugin, PluginDescriptor, PresetManager,
 };
 
 pub use controls::{Controls, Length, Mode, Voices};
@@ -42,6 +42,7 @@ pub struct ChorusFlanger {
 impl Plugin for ChorusFlanger {
     type Processor = ChorusFlangerProcessor;
 
+    const AU: Option<AuIds> = Some(AuIds::new(b"Syrp", b"SyCF"));
     const AAX: Option<AaxIds> = Some(
         AaxIds::new(b"Syrp", b"SyCF", b"SyF1")
             .other_layouts(&[AaxLayoutIds::new(b"SyF2")])
@@ -80,14 +81,20 @@ impl Plugin for ChorusFlanger {
         let editor = WebEditor::new(VENDOR, NAME, ui::FILES)
             .size(780, 440)
             .resizable((680, 400), (1400, 900))
+            .phone((300, 240))
             .telemetry("phase", move |values| values.push(phase.phase()))
             .telemetry("left", move |values| left.scope(0, values))
             .telemetry("right", move |values| right.scope(1, values));
-        let editor = match PresetManager::new(VENDOR, NAME, ID) {
-            Ok(presets) => editor.presets(Rc::new(RefCell::new(presets.factory(presets::FILES)))),
-            Err(_) => editor,
+        let editor = match self.presets() {
+            Some(presets) => editor.presets(Rc::new(RefCell::new(presets))),
+            None => editor,
         };
         Some(Box::new(editor))
+    }
+
+    fn presets(&self) -> Option<PresetManager> {
+        let presets = PresetManager::new(VENDOR, NAME, ID).ok()?;
+        Some(presets.factory(presets::FILES))
     }
 }
 

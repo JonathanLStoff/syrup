@@ -30,3 +30,5 @@ syrup = { workspace = true, features = ["dialogs", "formats", "webview"] }
 
 [build-dependencies]
 syrup-build.workspace = true
+
+[lints]

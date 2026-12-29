@@ -1,8 +1,8 @@
 ---
 created: 2026-12-28
-updated: 2026-12-28
+updated: 2026-12-29
 type: feature
-status: open
+status: testing
 priority: normal
 epic: graphics-text-opengl
 labels: [gui]
@@ -17,7 +17,7 @@ blocked_by: ['@workspace-crate-layout']
 
 Part of `graphics-text-opengl`, which holds the full goal and references.
 
-- [ ] Headless codecs, usable in build scripts
+- [x] Headless codecs, usable in build scripts
 
 ## Facts
 
@@ -32,3 +32,9 @@ Part of `graphics-text-opengl`, which holds the full goal and references.
 ## Decided
 
 - 2026-12-28, Q1: yes, the recommended answer.
+
+## Comments
+
+### 2026-12-29T06:50:48Z · @claude
+
+Added Image::decode, decode_with, encode and to_rgba to syrup-graphics behind the codecs feature (syrup feature images). It needs no window or graphics card, so build scripts can use it. Decoding has limits for the side and the memory, and turns photos by their EXIF orientation. Tested with a test program: PNG, JPEG and GIF both ways, files made by macOS, cut and changed files, a file that claims to be huge. JPEG and GIF files that are cut short can still give a partial picture. Also fixed Image::from_rgba: it took the colors as already multiplied by alpha, so half-transparent images were drawn too bright. Checked on the processor and on the graphics card.

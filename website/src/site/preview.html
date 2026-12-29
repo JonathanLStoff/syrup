@@ -1,0 +1,8 @@
+<div class="controls-preview not-content" role="group" aria-label="Live controls">
+<syrup-preset-bar></syrup-preset-bar>
+<div class="row"><syrup-knob param="gain"></syrup-knob><syrup-knob param="drive"></syrup-knob><syrup-slider param="cutoff" vertical></syrup-slider><syrup-toggle param="bypass"></syrup-toggle><syrup-select param="shape"></syrup-select></div>
+<div class="row"><syrup-xy-pad x="cutoff" y="resonance" label="Filter"></syrup-xy-pad><syrup-adsr attack="attack" decay="decay" sustain="sustain" release="release" label="Envelope"></syrup-adsr></div>
+<div class="row"><syrup-meter source="level"></syrup-meter><syrup-scope source="wave"></syrup-scope><syrup-spectrum source="spectrum"></syrup-spectrum></div>
+<syrup-keyboard low="48" high="72"></syrup-keyboard>
+</div>
+<script src="/syrup/controls.js" defer></script>

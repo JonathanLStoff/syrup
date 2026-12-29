@@ -33,6 +33,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y $LINUX_PACKAGES
       - run: rustup toolchain install stable --profile minimal --component clippy && rustup default stable
       - run: make lint
+      - run: make check-new
 
   oldest-rust:
     runs-on: ubuntu-latest
@@ -41,6 +42,14 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y $LINUX_PACKAGES
       - run: rustup toolchain install 1.85 --profile minimal && rustup default 1.85
       - run: make check-oldest-rust
+
+  dependencies:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - run: cargo install --locked cargo-deny
+      - run: make check-dependencies
 
   platforms:
     if: github.event_name != 'pull_request'

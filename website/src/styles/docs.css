@@ -34,3 +34,14 @@
 }
 .site-title { font: 800 26px/1 var(--display); font-stretch: 140%; color: var(--sl-color-white); }
 .sl-markdown-content :is(h2, h3), .content-panel h1 { font-family: var(--display); font-weight: 800; font-stretch: 110%; letter-spacing: -.015em; }
+.controls-preview {
+  display: grid;
+  gap: 20px;
+  margin-top: 16px;
+  padding: 20px;
+  border-radius: 12px;
+  background: #18181b;
+  color-scheme: dark;
+}
+.controls-preview .row { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; }
+.controls-preview :is(syrup-xy-pad, syrup-adsr, syrup-keyboard) { max-width: 100%; }

@@ -25,6 +25,8 @@ pub use syrup_audio_processors as audio_processors;
 pub use syrup_audio_processors_headless as processors;
 #[cfg(feature = "playback")]
 pub use syrup_audio_utils as audio_utils;
+#[cfg(feature = "cryptography")]
+pub use syrup_cryptography as cryptography;
 #[cfg(feature = "data-structures")]
 pub use syrup_data_structures as data_structures;
 #[cfg(feature = "events")]

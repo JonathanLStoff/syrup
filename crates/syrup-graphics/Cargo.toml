@@ -13,6 +13,8 @@ workspace = true
 
 [features]
 default = ["window"]
+# Reads and writes PNG, JPEG and GIF files.
+codecs = ["dep:image"]
 gpu = ["dep:vello_gpu", "dep:wgpu", "dep:pollster"]
 # Shaders in GLSL besides WGSL.
 glsl = ["gpu", "wgpu/glsl"]
@@ -20,6 +22,7 @@ window = ["gpu", "dep:raw-window-handle", "dep:softbuffer"]
 
 [dependencies]
 glifo.workspace = true
+image = { workspace = true, optional = true }
 parley.workspace = true
 pollster = { workspace = true, optional = true }
 raw-window-handle = { workspace = true, optional = true }

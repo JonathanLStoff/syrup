@@ -35,7 +35,21 @@ pub(crate) fn lv2_files(library: &Path) -> Result<[String; 2], Error> {
     ])
 }
 
+/// The `AudioComponents` of a library that was just built. It is empty if no plugin in it has
+/// Audio Unit codes.
+pub(crate) fn au_components(library: &Path) -> Result<String, Error> {
+    read(library, b"syrup_au_components")
+}
+
 fn describe(library: &Path, function: &[u8]) -> Result<String, Error> {
+    let text = read(library, function)?;
+    if text.is_empty() {
+        return Err("the plugin did not describe itself".into());
+    }
+    Ok(text)
+}
+
+fn read(library: &Path, function: &[u8]) -> Result<String, Error> {
     let mut text: Vec<u8> = Vec::new();
     // SAFETY: a SYRUP library runs no code when it loads, and the function has this signature in
     // every library that the export macros make.
@@ -43,9 +57,6 @@ fn describe(library: &Path, function: &[u8]) -> Result<String, Error> {
         let library = libloading::Library::new(library)?;
         let describe = library.get::<Describe>(function)?;
         describe((&raw mut text).cast(), write);
-    }
-    if text.is_empty() {
-        return Err("the plugin did not describe itself".into());
     }
     Ok(String::from_utf8(text)?)
 }

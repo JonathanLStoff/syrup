@@ -43,7 +43,10 @@ pub enum Track {
 /// The place of a child in a [`Panel`]. Without a size, the child gets the one from
 /// [`Component::measure`].
 #[derive(Clone, Debug, Default)]
-pub struct Item(Style);
+pub struct Item {
+    style: Style,
+    narrow: Option<(f64, Box<Item>)>,
+}
 
 impl Item {
     pub fn new() -> Self {
@@ -52,28 +55,28 @@ impl Item {
 
     /// Takes a share of the space that is left. Children with 2 get twice as much as with 1.
     pub fn grow(mut self, share: f32) -> Self {
-        self.0.flex_grow = share;
+        self.style.flex_grow = share;
         self
     }
 
     /// Never gets smaller than its size.
     pub fn rigid(mut self) -> Self {
-        self.0.flex_shrink = 0.0;
+        self.style.flex_shrink = 0.0;
         self
     }
 
     pub fn width(mut self, points: f32) -> Self {
-        self.0.size.width = length(points);
+        self.style.size.width = length(points);
         self
     }
 
     pub fn height(mut self, points: f32) -> Self {
-        self.0.size.height = length(points);
+        self.style.size.height = length(points);
         self
     }
 
     pub fn min_size(mut self, width: f32, height: f32) -> Self {
-        self.0.min_size = taffy::Size {
+        self.style.min_size = taffy::Size {
             width: length(width),
             height: length(height),
         };
@@ -81,7 +84,7 @@ impl Item {
     }
 
     pub fn max_size(mut self, width: f32, height: f32) -> Self {
-        self.0.max_size = taffy::Size {
+        self.style.max_size = taffy::Size {
             width: length(width),
             height: length(height),
         };
@@ -90,7 +93,7 @@ impl Item {
 
     /// Keeps the width at a multiple of the height.
     pub fn aspect_ratio(mut self, ratio: f32) -> Self {
-        self.0.aspect_ratio = (ratio > 0.0).then_some(ratio);
+        self.style.aspect_ratio = (ratio > 0.0).then_some(ratio);
         self
     }
 
@@ -100,7 +103,7 @@ impl Item {
     }
 
     pub fn margins(mut self, left: f32, top: f32, right: f32, bottom: f32) -> Self {
-        self.0.margin = taffy::Rect {
+        self.style.margin = taffy::Rect {
             left: length(left),
             top: length(top),
             right: length(right),
@@ -111,23 +114,36 @@ impl Item {
 
     /// Replaces [`Panel::align`] for this child.
     pub fn align(mut self, align: Align) -> Self {
-        self.0.align_self = Some(align.into());
-        self.0.justify_self = Some(align.into());
+        self.style.align_self = Some(align.into());
+        self.style.justify_self = Some(align.into());
         self
     }
 
     /// The column and the row in a grid, counted from 0. Others fill the free cells in order.
     pub fn cell(mut self, column: u16, row: u16) -> Self {
         let place = |index: u16| line(index.min(9_999) as i16 + 1);
-        self.0.grid_column.start = place(column);
-        self.0.grid_row.start = place(row);
+        self.style.grid_column.start = place(column);
+        self.style.grid_row.start = place(row);
         self
+    }
+
+    /// Takes the place of `other` while the window is narrower than this many points.
+    pub fn narrow(mut self, below: f64, other: Self) -> Self {
+        self.narrow = Some((below, Box::new(other)));
+        self
+    }
+
+    fn style(&self, window: f64) -> &Style {
+        match &self.narrow {
+            Some((below, other)) if window < *below => other.style(window),
+            _ => &self.style,
+        }
     }
 
     /// How many columns and rows of a grid the child covers.
     pub fn spans(mut self, columns: u16, rows: u16) -> Self {
-        self.0.grid_column.end = span(columns.max(1));
-        self.0.grid_row.end = span(rows.max(1));
+        self.style.grid_column.end = span(columns.max(1));
+        self.style.grid_row.end = span(rows.max(1));
         self
     }
 }
@@ -149,6 +165,7 @@ type Add = Box<dyn FnOnce(&mut Context<'_>) -> ComponentId>;
 #[derive(Default)]
 pub struct Panel {
     style: Style,
+    narrow: Option<(f64, Box<Panel>)>,
     waiting: Vec<(Add, Item)>,
     children: Vec<(ComponentId, Item)>,
 }
@@ -252,6 +269,33 @@ impl Panel {
         self
     }
 
+    /// Places the children like `other` while the window is narrower than this many points. The
+    /// children of `other` do not count.
+    ///
+    /// ```
+    /// use syrup_gui_basics::{Item, Label, Panel, Track};
+    ///
+    /// let one = Track::Share(1.0);
+    /// let knobs = Panel::row()
+    ///     .narrow(600.0, Panel::grid(&[one, one, one]).gap(8.0))
+    ///     .with(Label::new("Drive"), Item::new().grow(1.0));
+    /// ```
+    pub fn narrow(mut self, below: f64, other: Self) -> Self {
+        self.narrow = Some((below, Box::new(other)));
+        self
+    }
+
+    pub(crate) fn has_narrow(&self) -> bool {
+        self.narrow.is_some() || self.children.iter().any(|(_, item)| item.narrow.is_some())
+    }
+
+    fn style(&self, window: f64) -> &Style {
+        match &self.narrow {
+            Some((below, other)) if window < *below => other.style(window),
+            _ => &self.style,
+        }
+    }
+
     /// Adds a child as soon as the panel is in a tree.
     pub fn with<T: Component>(mut self, child: T, item: Item) -> Self {
         let add = Box::new(move |context: &mut Context<'_>| context.add(child).id());
@@ -294,19 +338,20 @@ impl Panel {
         taffy: &mut TaffyTree<ComponentId>,
         outer: Style,
     ) -> Result<NodeId, taffy::TaffyError> {
+        let window = tree.bounds(tree.root()).width();
         let mut nodes = Vec::new();
         for (id, item) in &self.children {
             if !tree.contains(*id) || !tree.is_visible(*id) {
                 continue;
             }
             let node = match tree.get(Handle::<Self>::new(*id)) {
-                Some(panel) => panel.build(tree, taffy, item.0.clone())?,
-                None => taffy.new_leaf(item.0.clone())?,
+                Some(panel) => panel.build(tree, taffy, item.style(window).clone())?,
+                None => taffy.new_leaf(item.style(window).clone())?,
             };
             taffy.set_node_context(node, Some(*id))?;
             nodes.push(node);
         }
-        let own = self.style.clone();
+        let own = self.style(window).clone();
         let style = Style {
             size: outer.size,
             min_size: outer.min_size,

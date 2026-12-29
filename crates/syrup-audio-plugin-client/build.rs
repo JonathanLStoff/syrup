@@ -76,7 +76,14 @@ mod aax {
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("cargo::rerun-if-changed=build.rs");
     println!("cargo::rerun-if-changed=cpp");
-    println!("cargo::rustc-check-cfg=cfg(syrup_aax, syrup_aax_sdk)");
+    println!("cargo::rustc-check-cfg=cfg(syrup_aax, syrup_aax_sdk, syrup_au)");
+    #[cfg(feature = "format-au")]
+    if matches!(
+        std::env::var("CARGO_CFG_TARGET_OS")?.as_str(),
+        "ios" | "macos"
+    ) {
+        println!("cargo::rustc-cfg=syrup_au");
+    }
     #[cfg(feature = "format-aax")]
     {
         println!("cargo::rerun-if-env-changed={}", aax::SDK);

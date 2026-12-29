@@ -80,6 +80,12 @@ pub trait Component: Any {
         false
     }
 
+    /// Whether the component uses [`Event::Drag`]. A finger that moves on any other component
+    /// scrolls the view around it.
+    fn drags(&self) -> bool {
+        true
+    }
+
     /// Whether the keyboard can control the component.
     fn accepts_focus(&self) -> bool {
         false

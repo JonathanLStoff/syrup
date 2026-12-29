@@ -146,8 +146,12 @@ export class SyrupToggle extends ParamElement {
       style(`${baseStyle}
         button { width: 36px; height: 20px; padding: 2px; border: 0; border-radius: 10px; background: var(--_track); cursor: pointer; }
         [part="thumb"] { display: block; width: 16px; height: 16px; border-radius: 50%; background: var(--_text); }
+        @media (pointer: coarse) {
+          button { width: 50px; height: 30px; border-radius: 15px; }
+          [part="thumb"] { width: 26px; height: 26px; }
+        }
         button[aria-checked="true"] { background: var(--_accent); }
-        button[aria-checked="true"] [part="thumb"] { margin-left: 16px; }`),
+        button[aria-checked="true"] [part="thumb"] { margin-left: auto; }`),
       element("span", "label", label),
       button,
     );
@@ -171,7 +175,10 @@ export class SyrupSelect extends ParamElement {
     this.select = select;
     this.root.append(
       style(`${baseStyle}
-        select { padding: 4px 6px; border: 1px solid var(--_track); border-radius: 4px; background: var(--_surface); color: inherit; font: inherit; }`),
+        select { padding: 4px 6px; border: 1px solid var(--_track); border-radius: 4px; background: var(--_surface); color: inherit; font: inherit; }
+        @media (pointer: coarse) {
+          select { box-sizing: border-box; width: 100%; min-height: 40px; padding: 4px 10px; border-radius: 8px; font-size: 14px; }
+        }`),
       element("span", "label", label),
       select,
     );

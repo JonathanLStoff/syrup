@@ -1,8 +1,8 @@
 ---
 created: 2026-12-28
-updated: 2026-12-28
+updated: 2026-12-29
 type: feature
-status: open
+status: testing
 priority: normal
 epic: dsp-engine-convolution
 labels: [dsp]
@@ -17,8 +17,8 @@ blocked_by: ['@dsp-process-context']
 
 Part of `dsp-engine-convolution`, which holds the full goal and references.
 
-- [ ] `f32` and `f64` registers for SSE/AVX and NEON with a scalar fallback
-- [ ] `unsafe` isolated in its own crate
+- [x] `f32` and `f64` registers for SSE/AVX and NEON with a scalar fallback
+- [x] `unsafe` isolated in its own crate
 
 ## Design questions
 
@@ -36,3 +36,9 @@ Part of `dsp-engine-convolution`, which holds the full goal and references.
 
 - 2026-12-28, Q1: yes, the recommended answer.
 - 2026-12-28, Q2: yes, the recommended answer.
+
+## Comments
+
+### 2026-12-29T06:52:43Z · @claude
+
+Added Register, Kernel and Level to syrup-dsp-simd; syrup-dsp shows them as dsp::simd. Level::best picks NEON, AVX2 with FMA, SSE2 or plain numbers while running. Compared on 4,096 pairs of numbers, with zeros, infinities and NaN: every level gives the same bits as plain numbers for all operations except mul_add, which rounds once on NEON and AVX2. NEON ran on Apple silicon, SSE2 and AVX2 under Rosetta, not on a real Intel processor. No filter in syrup-dsp uses the registers yet.

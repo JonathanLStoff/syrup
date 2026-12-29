@@ -70,6 +70,16 @@ impl NativeEditor {
         self
     }
 
+    /// Says that the components have a layout for phones and tablets, down to this size in points.
+    /// They then fill the screen there. Other windows are shown in one of their usual sizes, made
+    /// smaller until they fit.
+    pub fn phone(mut self, smallest: (u32, u32)) -> Self {
+        if cfg!(any(target_os = "android", target_os = "ios")) {
+            self.limits = Some((smallest, (u32::MAX, u32::MAX)));
+        }
+        self
+    }
+
     /// The color behind all components.
     pub fn background(mut self, color: Color) -> Self {
         self.background = color;

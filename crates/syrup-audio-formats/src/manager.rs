@@ -30,9 +30,13 @@ fn extension(path: &Path) -> String {
 }
 
 impl AudioFormatManager {
-    /// Every [`StandardFormat`].
+    /// Every [`StandardFormat`], and before them the formats of macOS and iOS.
     pub fn new() -> Self {
         let mut formats = Self(Vec::new());
+        #[cfg(any(target_os = "macos", target_os = "ios"))]
+        for format in crate::CoreAudioFormat::ALL {
+            formats.0.push(Box::new(format));
+        }
         for format in StandardFormat::ALL {
             formats.0.push(Box::new(format));
         }

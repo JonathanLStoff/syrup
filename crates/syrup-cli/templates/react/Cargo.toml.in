@@ -7,7 +7,9 @@ edition = "2024"
 name = "{{name}}"
 vendor = "{{vendor}}"
 id = "{{id}}"
+{{window}}
 frontend = { folder = "ui", build = "npm run build" }
+{{/window}}
 
 [lib]
 crate-type = ["cdylib", "rlib"]
@@ -22,8 +24,10 @@ standalone = ["syrup/standalone"]
 
 [dependencies]
 syrup = { {{syrup}}, features = ["webview"] }
+{{window}}
 
 [build-dependencies]
 syrup-build = { {{syrup-build}} }
+{{/window}}
 
 [workspace]

@@ -7,6 +7,156 @@ Leave it empty to keep the current answer. Everything else in this file is rebui
 
 # Waiting for you
 
+## Export plugins as AUv3 app extensions
+
+Builds Audio Unit v3 plugins for macOS and iOS. *(syrup/auv3-export, testing)*
+
+- **iOS app shell:** Should the iOS app use SYRUP's own small UIKit shell instead of `winit`?
+  - Rec: Yes. `winit` 0.30 does not support the scenes that new iOS versions need.
+<!-- syrup/auv3-export Q2 -->
+  - **New answer:** 
+<!-- end -->
+
+- **Oldest systems:** Should AUv3 plugins need iOS 15 and macOS 11?
+  - Rec: Yes.
+<!-- syrup/auv3-export Q3 -->
+  - **New answer:** 
+<!-- end -->
+
+- **Signature:** Should `cargo syrup bundle` sign without naming a developer, until `cli-code-signing` adds certificates?
+  - Rec: Yes. That is enough for the simulator and this Mac. A real iPhone needs a certificate.
+<!-- syrup/auv3-export Q4 -->
+  - **New answer:** 
+<!-- end -->
+
+- **Phone layouts:** Should a window say with `phone` that it has a phone layout, and be made smaller if it has none?
+  - Rec: Yes. A desktop window stays usable that way.
+<!-- syrup/auv3-export Q5 -->
+  - **New answer:** 
+<!-- end -->
+
+## Make a launch video of SYRUP with the /brag skill
+
+*(syrup/brag-launch-video, open)*
+
+- **Which skill:** is `latent-spaces/brag` the one you mean, and may it be installed?
+  - Rec: Yes, after its files have been read.
+<!-- syrup/brag-launch-video Q1 -->
+  - **New answer:** 
+<!-- end -->
+
+- **What the video shows:** the whole framework, or one plugin?
+  - Rec: One plugin, the vocoder Sweet Talk, that sings on a Mac and on an iPhone, and ends with "made with SYRUP".
+<!-- syrup/brag-launch-video Q2 -->
+  - **New answer:** 
+<!-- end -->
+
+- **Music:** the skill's own music, or sound made by the SYRUP examples?
+  - Rec: Sound made by the examples, so that people hear the product and no music licence is needed.
+<!-- syrup/brag-launch-video Q3 -->
+  - **New answer:** 
+<!-- end -->
+
+- **When:** now, or once the examples and the website are public?
+  - Rec: Once they are public, so that people who see the video can try it.
+<!-- syrup/brag-launch-video Q4 -->
+  - **New answer:** 
+<!-- end -->
+
+- **Where it is used:** only on the website and in the README, or also in posts?
+  - Rec: On the website and in the README first. The text for posts is prepared, and you post it yourself.
+<!-- syrup/brag-launch-video Q5 -->
+  - **New answer:** 
+<!-- end -->
+
+## Check automation and import it from DAW projects
+
+Tests how a plugin reacts to automation, and lets it play the automation lanes of a real DAW project. *(syrup/check-automation-import, open)*
+
+- **What pulling in means:** Should this read automation lanes from project files, so that a developer can test a plugin with real automation from a real song?
+  - Rec: Yes. The other meaning, a plugin that shows its own lanes while it runs in a DAW, is not possible through the plugin formats. It could only record the values as they are played.
+<!-- syrup/check-automation-import Q1 -->
+  - **New answer:** 
+<!-- end -->
+
+- **First project format:** Should DAWproject come first, then REAPER, then Ableton Live?
+  - Rec: Yes. DAWproject is open and covers several DAWs with one reader. REAPER is plain text. Live needs reverse engineering, and each new version can change it.
+<!-- syrup/check-automation-import Q2 -->
+  - **New answer:** 
+<!-- end -->
+
+- **Where the check runs:** Should `cargo syrup validate` always include the automation check, with `--automation <project file>` to add lanes from a DAW?
+  - Rec: Yes. Every plugin then gets the check without more setup.
+<!-- syrup/check-automation-import Q3 -->
+  - **New answer:** 
+<!-- end -->
+
+- **What fails:** Should wrong values, sound that is not a number, memory use on the audio thread and results that change with the block size be errors, and clicks only a warning?
+  - Rec: Yes. Some plugins jump on purpose, for example when a waveform is switched.
+<!-- syrup/check-automation-import Q4 -->
+  - **New answer:** 
+<!-- end -->
+
+- **Use inside apps:** Should the reader be a public part of SYRUP, so that hosts and plugins made with it can import automation too?
+  - Rec: Yes. It is the same code, and plugins could offer "import automation" to their users.
+<!-- syrup/check-automation-import Q5 -->
+  - **New answer:** 
+<!-- end -->
+
+- **Macros:** Should the reader also bring in macro knobs, which are single knobs in a DAW that move several parameters at once, with the parameters and ranges that each one moves?
+  - Rec: Yes, where the project file has them. An automated macro would otherwise look as if nothing moved.
+<!-- syrup/check-automation-import Q6 -->
+  - **New answer:** 
+<!-- end -->
+
+## Describe native windows to VoiceOver on iOS
+
+Lets blind people use Rust-drawn plugin windows on iPhone and iPad. *(syrup/describe-native-windows, open)*
+
+- **Own code:** Should SYRUP make the `UIAccessibilityElement`s itself from `Tree::access_nodes`, if AccessKit has no released iOS adapter?
+  - Rec: Yes. The tree already holds everything VoiceOver needs. Use AccessKit's adapter instead if one is released by then.
+<!-- syrup/describe-native-windows Q1 -->
+  - **New answer:** 
+<!-- end -->
+
+## Fuzz the file, network and preset parsers
+
+Feeds random data to the file readers to find crashes. *(syrup/fuzz-targets, testing)*
+
+- **Example files:** Should a small program write the example files that fuzzing starts from, instead of keeping them in the repository?
+  - Rec: Yes. `fuzz/src/seeds.rs` makes them with SYRUP's own writers, so they follow every change of a format.
+<!-- syrup/fuzz-targets Q2 -->
+  - **New answer:** 
+<!-- end -->
+
+- **Audio decoders:** Should panics inside the audio decoders be ignored while fuzzing?
+  - Rec: Yes. `guarded` in `crates/syrup-audio-formats/src/read.rs` turns them into errors. Panics that get out still count, and so do memory errors, endless loops and large memory use.
+<!-- syrup/fuzz-targets Q3 -->
+  - **New answer:** 
+<!-- end -->
+
+- **Time:** Should the weekly run give each target 15 minutes?
+  - Rec: Yes. The 11 targets run next to each other, and what they learn is kept for the next week.
+<!-- syrup/fuzz-targets Q4 -->
+  - **New answer:** 
+<!-- end -->
+
+## Make a new plugin need almost no setup
+
+A new plugin builds for every format at once, and its author writes only parameters, sound and window. *(syrup/make-new-plugin, in-progress)*
+
+- **Audio Unit codes:** Should the manufacturer code come from the vendor's name and the plugin code from the plugin's id?
+  - Rec: Yes. The same project always gets the same codes, and two plugins of one vendor get different ones.
+<!-- syrup/make-new-plugin Q1 -->
+  - **New answer:** 
+<!-- end -->
+
+- **Window:** Should React stay the default, with `--ui none` for a window made from the parameters?
+  - Rec: Yes. ADR-0004 makes React the default.
+<!-- syrup/make-new-plugin Q2 -->
+  - **New answer:** 
+<!-- end -->
+
 ## Open native windows on 32-bit Windows
 
 Plugins with native windows do not build for 32-bit Windows yet. Plugins with web windows do. *(syrup/native-window-win32, open)*
@@ -17,13 +167,63 @@ Plugins with native windows do not build for 32-bit Windows yet. Plugins with we
   - **New answer:** 
 <!-- end -->
 
+## Add undo and redo for parameters to every plugin window
+
+Undo and redo for a plugin's knobs, inside the plugin, in every SYRUP plugin. *(syrup/parameter-undo, open)*
+
+- **On by default:** (a) every SYRUP plugin window has parameter undo unless the plugin turns it off; (b) a plugin turns it on, as in JUCE.
+  - Rec: (a). Plugin authors get it with no work, and one setting turns it off.
+<!-- syrup/parameter-undo Q1 -->
+  - **New answer:** 
+<!-- end -->
+
+- **One history or several:** Should knob changes, preset loads and a plugin's own data (such as the Waveshaper curve) share one history, so that Undo always takes back the last thing done?
+  - Rec: Yes. Two histories in one window make Undo hard to predict.
+<!-- syrup/parameter-undo Q2 -->
+  - **New answer:** 
+<!-- end -->
+
+- **Cmd/Ctrl+Z:** The plugin window could take these keys from the host. (a) Take them only while there is a step to undo or redo, and pass them on otherwise; (b) always take them; (c) never take them, and only show buttons.
+  - Rec: (a). It works in the plugin's window, and the host's own undo still works when the plugin has nothing to undo.
+<!-- syrup/parameter-undo Q3 -->
+  - **New answer:** 
+<!-- end -->
+
+- **After the window closes:** Should the history stay until the plugin is removed, or be cleared when its window closes?
+  - Rec: Keep it until the plugin is removed. It is not saved in the session. The size limit of `undo-manager` applies.
+<!-- syrup/parameter-undo Q4 -->
+  - **New answer:** 
+<!-- end -->
+
+- **State loaded by the host:** When the host loads a session or a preset, or its own undo sends old settings, should the plugin's history be cleared?
+  - Rec: Yes. Steps from before the load would bring back values that no longer belong to the sound.
+<!-- syrup/parameter-undo Q5 -->
+  - **New answer:** 
+<!-- end -->
+
 ## Build and check the Tauri shell on Android and iOS
 
-Runs the Tauri example on a phone. *(syrup/tauri-mobile-check, open)*
+Runs the Tauri example on a phone. *(syrup/tauri-mobile-check, in-progress)*
 
 - **Which phone:** May an agent install the example on the phone that is connected to this computer?
   - Rec: Yes, after you say so. It is your own phone, so nothing was installed on it.
 <!-- syrup/tauri-mobile-check Q1 -->
+  - **New answer:** 
+<!-- end -->
+
+## Show audio and MIDI settings on phones
+
+Lets phone users choose audio and MIDI devices. *(syrup/tauri-mobile-settings, testing)*
+
+- **How both pages share the window:** Should an outer page with a bar show the plugin and the settings in frames?
+  - Rec: Yes. The plugin page gets its true height, and it keeps its state while the settings are open.
+<!-- syrup/tauri-mobile-settings Q2 -->
+  - **New answer:** 
+<!-- end -->
+
+- **Status bar:** Should the space behind the status bar take the plugin's color only when the text of the bar stays readable on it?
+  - Rec: Yes. Tauri cannot change the color of that text.
+<!-- syrup/tauri-mobile-settings Q3 -->
   - **New answer:** 
 <!-- end -->
 
@@ -439,7 +639,7 @@ Moves the audio file writers from SYRUP into atome. *(syrup/atome-audio-writers,
 
 ## Wrap atome's built-in effects for syrup-dsp
 
-Lets SYRUP plugins use the effects atome already has. *(syrup/atome-effect-wrappers, open)*
+Lets SYRUP plugins use the effects atome already has. *(syrup/atome-effect-wrappers, testing)*
 
 - **Effect count:** Should all 17 current effects be wrapped, and the "14" in the docs be corrected?
   - Rec: Yes. The docs were written against an older `atome`.
@@ -474,6 +674,23 @@ Sound input and output on Windows, in atome. *(syrup/atome-windows-audio, open)*
 - **Default Windows mode:** Should WASAPI low-latency shared mode be the default, falling back to normal shared mode when a driver refuses it?
   - Rec: Yes. Latency is lower without locking other apps out of the device.
 <!-- syrup/atome-windows-audio Q1 -->
+  - **New answer:** 
+<!-- end -->
+
+## Export plugins as Audio Units v2
+
+*(syrup/au-v2-export, testing)*
+
+- **Codes:** Where should the permanent Audio Unit codes come from?
+  - Rec: `Plugin::AU`, which the developer writes, like `Plugin::AAX`. Without it the plugin is not exported as an Audio Unit. Generated codes could clash or change.
+  - Current answer: `Plugin::AU`, the recommended answer, chosen by the agent under the owner's standing approval.
+<!-- syrup/au-v2-export Q1 -->
+  - **New answer:** 
+<!-- end -->
+
+- **Checking:** `auval` sees only installed plugins. Should `cargo syrup validate` install the plugin and leave it there?
+  - Rec: Yes, and it says so.
+<!-- syrup/au-v2-export Q2 -->
   - **New answer:** 
 <!-- end -->
 
@@ -639,7 +856,7 @@ Applies host automation at the exact sample. *(syrup/automation-subblocks, done)
 
 ## Export plugins as AUv3 app extensions
 
-Builds Audio Unit v3 plugins for macOS and iOS. *(syrup/auv3-export, open)*
+Builds Audio Unit v3 plugins for macOS and iOS. *(syrup/auv3-export, testing)*
 
 - **Container app:** Should the container app be SYRUP's Standalone build of the same plugin?
   - Rec: Yes. Apple requires a container app, and the Standalone is already useful by itself.
@@ -975,7 +1192,7 @@ Reads and writes JSON and XML. *(syrup/core-json-xml, done)*
 
 ## Add cryptographic primitives
 
-Encryption and signature tools, mainly for licensing. *(syrup/crypto-primitives, open)*
+Encryption and signature tools, mainly for licensing. *(syrup/crypto-primitives, testing)*
 
 - **Legacy crypto guardrails:** Should Blowfish and MD5 live strictly behind the opt-in `legacy-crypto` Cargo feature with deprecation/non-security doc notes while RSA and SHA-2 remain enabled by default in `syrup-cryptography`?
   - Rec: Yes — gate Blowfish and MD5 behind `legacy-crypto` so modern consumers cannot accidentally pull insecure primitives.
@@ -1027,7 +1244,7 @@ Publishes the documentation website. *(syrup/docs-pages-deploy, open)*
 
 ## Build the documentation site from docs/
 
-Builds the documentation website. *(syrup/docs-site-generator, open)*
+Builds the documentation website. *(syrup/docs-site-generator, testing)*
 
 - **Documentation site generator:** Should SYRUP use **Astro Starlight** (rich modern UI, search, dark/light mode, and native support for embedding live interactive `@syrup/ui` Web Component demos) or **`mdBook`** (pure Rust, zero Node dependency, simpler prose-only layout)?
   - Rec: **Astro Starlight** so the docs site looks polished out of the box and can embed live interactive `@syrup/ui` knobs/meters/scopes directly in the guides alongside linked `cargo doc` API reference under `/api/`.
@@ -1229,7 +1446,7 @@ The window and installable files of the MIDI Arpeggiator & Chord Generator examp
 
 ## Build the Analog-Modeled Multimode Filter audio engine
 
-The sound part of the Analog-Modeled Multimode Filter example plugin. *(syrup/example-multimode-filter-dsp, open)*
+The sound part of the Analog-Modeled Multimode Filter example plugin. *(syrup/example-multimode-filter-dsp, testing)*
 
 - **Self-oscillation safety:** Should resonance allow musical self-oscillation bounded by an internal soft-clipper so extreme settings never blow up to NaN/Inf?
   - Rec: Yes — permit controlled self-oscillation with soft saturation and `snapToZero` protection.
@@ -1471,7 +1688,7 @@ The window and installable files of the Spectrum Analyzer & LUFS Loudness Meter 
 
 ## Build the Stereo Tape & Ping-Pong Delay audio engine
 
-The sound part of the Stereo Tape & Ping-Pong Delay example plugin. *(syrup/example-stereo-delay-dsp, open)*
+The sound part of the Stereo Tape & Ping-Pong Delay example plugin. *(syrup/example-stereo-delay-dsp, testing)*
 
 - **Delay-time modulation behavior:** Should changing delay time smoothly slew the read head (classic tape pitch-shift effect) with a toggle for clickless crossfaded jumps?
   - Rec: Yes — smooth tape pitch-slew by default with a toggle for clean crossfaded time changes.
@@ -1519,7 +1736,7 @@ The window and installable files of the Oversampled Tape & Tube Saturator exampl
 
 ## Build a vocoder example plugin modelled on iZotope VocalSynth
 
-*(syrup/example-vocoder, open)*
+*(syrup/example-vocoder, testing)*
 
 - **Which plugin to copy:** is the vocoder the final pick, or another iZotope plugin?
   - Rec: The vocoder.
@@ -1697,7 +1914,7 @@ Make commands for every plugin format and system. *(syrup/format-make-targets, i
 
 ## Fuzz the file, network and preset parsers
 
-Feeds random data to the file readers to find crashes. *(syrup/fuzz-targets, open)*
+Feeds random data to the file readers to find crashes. *(syrup/fuzz-targets, testing)*
 
 - **Fuzzing schedule:** Should fuzzing run weekly on Linux CI with a time limit, outside pull requests?
   - Rec: Yes. Fuzzing needs long runs, and nightly stays out of normal builds.
@@ -1804,7 +2021,7 @@ Loads old VST2 and LADSPA plugins. *(syrup/host-legacy-formats, open)*
 
 ## Decode and encode PNG, JPEG and GIF
 
-Reads and writes PNG, JPEG and GIF. *(syrup/image-codecs, open)*
+Reads and writes PNG, JPEG and GIF. *(syrup/image-codecs, testing)*
 
 - **Image crate:** Should this wrap the same `image` crate, with size limits on decode?
   - Rec: Yes. It is already in the dependency tree and covers all three.
@@ -1824,11 +2041,25 @@ Live tool for inspecting interfaces and finding slow parts. *(syrup/inspector-pr
 
 ## Open native editors on iOS
 
-Shows Rust-drawn plugin windows on iPhone and iPad. *(syrup/ios-native-editor, open)*
+Shows Rust-drawn plugin windows on iPhone and iPad. *(syrup/ios-native-editor, testing)*
 
 - **Own view code:** Should SYRUP make the `UIView` itself with `objc2-ui-kit`, instead of adding iOS to `baseview`?
   - Rec: Yes. The view is small, and a change to `baseview` would need its owners to accept it.
 <!-- syrup/ios-native-editor Q1 -->
+  - **New answer:** 
+<!-- end -->
+
+- **Larger controls:** Should a window ask for finger-sized controls itself with `Theme::for_touch`, instead of getting them always?
+  - Rec: Yes. Windows without a phone layout would overflow with larger controls.
+  - Current answer: yes, chosen by the agent.
+<!-- syrup/ios-native-editor Q2 -->
+  - **New answer:** 
+<!-- end -->
+
+- **Scrolling:** Should a finger that moves on a button, switch or menu scroll the view, while knobs and sliders keep the finger?
+  - Rec: Yes. Knobs need the movement, and the others only need a tap.
+  - Current answer: yes, chosen by the agent.
+<!-- syrup/ios-native-editor Q3 -->
   - **New answer:** 
 <!-- end -->
 
@@ -1872,7 +2103,7 @@ Connects the React interface to the Rust code. *(syrup/js-bridge-resources, done
 
 ## Encode MP3 through an external LAME binary
 
-Writes MP3 through a separate LAME program. *(syrup/lame-mp3-encoder, open)*
+Writes MP3 through a separate LAME program. *(syrup/lame-mp3-encoder, testing)*
 
 - **Finding LAME:** Should the app pass the path to LAME explicitly, with a search of `PATH` only as an opt-in helper?
   - Rec: Yes. Running whatever `lame` is first on `PATH` is a security risk inside a DAW.
@@ -1969,6 +2200,24 @@ Builds LV2 plugins. *(syrup/lv2-export, testing)*
 - **C interface:** Should SYRUP describe the LV2 interface itself, without the `lv2` crates?
   - Rec: Yes. It is a few small structs, and the crates add their own plugin model.
 <!-- syrup/lv2-export Q6 -->
+  - **New answer:** 
+<!-- end -->
+
+## Make a new plugin need almost no setup
+
+A new plugin builds for every format at once, and its author writes only parameters, sound and window. *(syrup/make-new-plugin, in-progress)*
+
+- **Instruments:** Should `cargo syrup new --kind instrument` create a small synth with voices?
+  - Rec: Yes. Effects and instruments start very differently, and `syrup::dsp::synth` already does the hard part.
+  - Current answer: yes, by the owner.
+<!-- syrup/make-new-plugin Q3 -->
+  - **New answer:** 
+<!-- end -->
+
+- **The synth:** Should the instrument template be one oscillator with an envelope and 16 voices, and leave filters and effects to the author?
+  - Rec: Yes. It stays short enough to read in a few minutes, and the poly synth example shows a full one.
+  - Current answer: yes, chosen by the agent.
+<!-- syrup/make-new-plugin Q4 -->
   - **New answer:** 
 <!-- end -->
 
@@ -2162,7 +2411,7 @@ Lets interfaces draw with OpenGL. *(syrup/opengl-contexts, open)*
 
 ## Read and write AAC through the operating system
 
-AAC and other files through the operating system. *(syrup/os-native-codecs, open)*
+AAC and other files through the operating system. *(syrup/os-native-codecs, in-progress)*
 
 - **Linux AAC:** Should AAC on Linux return a clear unsupported error unless GStreamer is present?
   - Rec: Yes. ADR-0001 leaves AAC to the OS, and GStreamer is the closest Linux equivalent.
@@ -2252,7 +2501,7 @@ Convolution reverb that is safe in real time. *(syrup/partitioned-convolution, d
 
 ## Build real-time pitch shifting and time stretching
 
-Changes pitch or speed independently. *(syrup/pitch-time-stretch, open)*
+Changes pitch or speed independently. *(syrup/pitch-time-stretch, testing)*
 
 - **Pitch/time-stretching licensing & implementation:** Should SYRUP implement its real-time polyphonic pitch/time-stretcher in pure Rust inside `syrup-dsp` (clean `MITNC-1.0`, zero C++ deps, works on WASM + all 5 OSes)?
   - Rec: Yes — pure Rust inside `syrup-dsp` so it compiles identically across Windows, macOS, Linux, iOS, Android, and WASM with zero C++ toolchain friction.
@@ -2414,7 +2663,7 @@ Popup menus and native menu bars. *(syrup/popup-menus-bars, testing)*
 
 ## Read and write host preset files
 
-Reads and writes the preset files hosts use. *(syrup/preset-host-formats, open)*
+Reads and writes the preset files hosts use. *(syrup/preset-host-formats, testing)*
 
 - **CLAP presets:** Should CLAP preset discovery index the native `.syruppreset` files, dropping a separate `.clap-preset` format?
   - Rec: Yes. Hosts see the same presets with one less file type.
@@ -2538,7 +2787,7 @@ Converts audio between sample rates. *(syrup/sample-rate-conversion, done)*
 
 ## Add SECURITY.md, SBOM output and dependency checks
 
-Security policy and a list of what each release contains. *(syrup/sbom-security-policy, open)*
+Security policy and a list of what each release contains. *(syrup/sbom-security-policy, testing)*
 
 - **Reporting channel:** Should `SECURITY.md` direct reports to GitHub private vulnerability reporting, instead of publishing an email address?
   - Rec: Yes. It is private, and no personal address is published.
@@ -2554,7 +2803,7 @@ Security policy and a list of what each release contains. *(syrup/sbom-security-
 
 ## Add the SIMDRegister abstraction
 
-Processes several samples at once on each processor type. *(syrup/simd-register, open)*
+Processes several samples at once on each processor type. *(syrup/simd-register, testing)*
 
 - **SIMD implementation on Rust 2024 stable:** Should `SIMDRegister` use stable `wide` / target-arch intrinsics (`std::arch` isolated in `syrup-dsp-simd`) rather than nightly `std::simd`, so SYRUP builds cleanly on stable Rust 1.85+?
   - Rec: Yes — use stable `std::arch` intrinsics (isolated with `// SAFETY:` proofs) so SYRUP never requires a nightly compiler.
@@ -2668,7 +2917,7 @@ Reads and draws SVG images. *(syrup/svg-renderer, open)*
 
 ## Build the @syrup/ui control components
 
-Ready-made web knobs, sliders and buttons. *(syrup/syrup-ui-controls, in-progress)*
+Ready-made web knobs, sliders and buttons. *(syrup/syrup-ui-controls, testing)*
 
 - **Distribution of `@syrup/ui`:** Should `@syrup/ui` live in-repo under `packages/syrup-ui/` (TypeScript + bundled ESM/IIFE output embedded directly by `syrup-gui-extra` so pure-Rust users need zero Node/npm toolchain for stock plug-and-play UIs, while web devs can also install it via npm)?
   - Rec: Yes — author in `packages/syrup-ui/` and ship a pre-built bundle embedded in `syrup-gui-extra` so Rust-only projects work with zero Node setup, while JS/TS projects can import `@syrup/ui` directly.
@@ -2734,7 +2983,7 @@ Ready-made web meters, scopes and spectrum. *(syrup/syrup-ui-visualizers, done)*
 
 ## Show audio and MIDI settings on phones
 
-Lets phone users choose audio and MIDI devices. *(syrup/tauri-mobile-settings, open)*
+Lets phone users choose audio and MIDI devices. *(syrup/tauri-mobile-settings, testing)*
 
 - **Where the settings open:** Should the settings cover the plugin page and have a button that returns to it?
   - Rec: Yes. A phone app has only one window.
@@ -3027,7 +3276,7 @@ Show native components on a web page. *(syrup/webgpu-canvas, open)*
 
 ## Recover when the web page's process crashes
 
-Reloads the plugin window if its browser process crashes. *(syrup/webview-crash-recovery, open)*
+Reloads the plugin window if its browser process crashes. *(syrup/webview-crash-recovery, in-progress)*
 
 - **Repeated crashes:** Should SYRUP stop reloading after three crashes within a minute?
   - Rec: Yes. A page that always crashes would otherwise reload forever.
@@ -3143,7 +3392,7 @@ Keeps drawing working under WINE. *(syrup/wine-render-fallback, open)*
 
 ## Add audio workgroups, playhead and load measuring
 
-Host tempo and position, and Apple audio thread groups. *(syrup/workgroups-playhead, open)*
+Host tempo and position, and Apple audio thread groups. *(syrup/workgroups-playhead, testing)*
 
 - **Missing transport data:** Should playhead fields be `Option`, so a plugin can tell "host did not say" from a default such as 120 BPM?
   - Rec: Yes. Invented tempo values cause sync bugs that are hard to trace.

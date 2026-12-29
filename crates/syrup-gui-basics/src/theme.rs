@@ -13,6 +13,8 @@ pub struct Theme {
     pub text: TextStyle,
     /// How round the corners are, in points.
     pub radius: f64,
+    /// Whether controls are large enough for fingers.
+    pub is_touch: bool,
     /// Draws the widgets.
     pub look: Rc<dyn Look>,
 }
@@ -64,8 +66,20 @@ impl Theme {
             colors,
             text: TextStyle::default(),
             radius: 4.0,
+            is_touch: false,
             look: Rc::new(StandardLook),
         }
+    }
+
+    /// Makes the text and the controls larger on phones and tablets, so that fingers hit them.
+    /// Changes nothing on other systems. Use it in windows with a layout for small screens.
+    pub fn for_touch(mut self) -> Self {
+        if cfg!(any(target_os = "android", target_os = "ios")) {
+            self.text.size *= 1.15;
+            self.radius *= 1.5;
+            self.is_touch = true;
+        }
+        self
     }
 
     /// Draws the widgets in another way.
@@ -348,7 +362,14 @@ pub trait Look: 'static {
 
     fn scroll_bar(&self, paint: &mut Paint<'_>, thumb: Rect, is_held: bool) {
         let colors = paint.theme.colors;
-        let thumb = thumb.inset(-2.0);
+        let mut thumb = thumb.inset(-2.0);
+        if paint.theme.is_touch {
+            if thumb.width() < thumb.height() {
+                thumb.x0 = thumb.x1 - 3.0;
+            } else {
+                thumb.y0 = thumb.y1 - 3.0;
+            }
+        }
         let color = if is_held { colors.text } else { colors.border };
         let radius = thumb.width().min(thumb.height()) / 2.0;
         paint.fill_rounded(thumb, radius, color.multiply_alpha(0.7));

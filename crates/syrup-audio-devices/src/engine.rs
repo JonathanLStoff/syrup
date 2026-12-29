@@ -1,10 +1,10 @@
 use std::panic::{AssertUnwindSafe, catch_unwind};
-use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, TryLockError};
-use std::time::Instant;
 
 use cpal::{FromSample, SizedSample};
 use syrup_audio_basics::{AudioBuffer, Channels, ChannelsMut, ScopedNoDenormals};
+use syrup_rt::LoadMeasurer;
 
 use crate::AudioCallback;
 use crate::bridge::BridgeOutput;
@@ -14,7 +14,7 @@ use crate::bridge::BridgeOutput;
 pub(crate) struct Shared {
     callback: Mutex<Option<Box<dyn AudioCallback>>>,
     has_panicked: AtomicBool,
-    load: AtomicU32,
+    pub(crate) load: LoadMeasurer,
     pub(crate) drops: Arc<AtomicU64>,
     /// The device stopped or changed, so the streams must be made again.
     pub(crate) is_lost: AtomicBool,
@@ -28,11 +28,6 @@ impl Shared {
 
     pub(crate) fn allow_callback(&self) {
         self.has_panicked.store(false, Ordering::Relaxed);
-    }
-
-    /// The part of the time that the callback needs, from 0 to 1 and above when it is too slow.
-    pub(crate) fn load(&self) -> f32 {
-        f32::from_bits(self.load.load(Ordering::Relaxed))
     }
 
     pub(crate) fn heard(&self, error: &cpal::Error) {
@@ -62,8 +57,9 @@ impl Engine {
     /// Fills a block of the output device.
     pub(crate) fn play<T: SizedSample + FromSample<f32>>(&mut self, data: &mut [T]) {
         let _denormals = ScopedNoDenormals::new();
-        let start = Instant::now();
         let channels = self.output.channel_count();
+        let shared = Arc::clone(&self.shared);
+        let _load = shared.load.block(data.len() / channels, self.sample_rate);
         for part in data.chunks_mut(self.output.capacity() * channels) {
             self.set_frames(part.len() / channels);
             if let Some(bridge) = &mut self.bridge {
@@ -82,14 +78,16 @@ impl Engine {
                 }
             }
         }
-        self.measure(start, data.len() / channels);
     }
 
     /// Hears a block of the input device when there is no output device.
     pub(crate) fn hear(&mut self, interleaved: &[f32]) {
         let _denormals = ScopedNoDenormals::new();
-        let start = Instant::now();
         let channels = self.input.channel_count();
+        let shared = Arc::clone(&self.shared);
+        let _load = shared
+            .load
+            .block(interleaved.len() / channels, self.sample_rate);
         for part in interleaved.chunks(self.input.capacity() * channels) {
             self.set_frames(part.len() / channels);
             for channel in 0..channels {
@@ -99,7 +97,6 @@ impl Engine {
             }
             self.run();
         }
-        self.measure(start, interleaved.len() / channels);
     }
 
     fn set_frames(&mut self, frames: usize) {
@@ -127,15 +124,5 @@ impl Engine {
                 self.output.clear();
             }
         }
-    }
-
-    fn measure(&self, start: Instant, frames: usize) {
-        if frames == 0 {
-            return;
-        }
-        let used = start.elapsed().as_secs_f64() * self.sample_rate / frames as f64;
-        let load = self.shared.load();
-        let load = load + (used as f32 - load) * 0.1;
-        self.shared.load.store(load.to_bits(), Ordering::Relaxed);
     }
 }

@@ -1,13 +1,15 @@
 use std::num::NonZeroUsize;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 
+#[cfg(any(feature = "format-vst3", feature = "format-clap"))]
+use syrup_audio_basics::ChannelsMut;
 use syrup_audio_basics::midi::{EventBuffer, MidiMessage, NoteModulation, SysexCollector, Ump};
-use syrup_audio_basics::{AudioBuffer, Channels, ChannelsMut, Sample, ScopedNoDenormals};
+use syrup_audio_basics::{AudioBuffer, Channels, Sample, ScopedNoDenormals};
 use syrup_audio_processors_headless::{
     AudioProcessor, BusLayout, ParamStore, PluginDescriptor, PluginError, ProcessBlock,
     ProcessSetup, Transport, Workers,
 };
-use syrup_rt::{count_rt_allocs, permit_rt_allocs};
+use syrup_rt::{Workgroup, count_rt_allocs, permit_rt_allocs};
 
 #[cfg(any(feature = "format-vst3", feature = "format-clap"))]
 use crate::notes::{Expression, NoteAddress};
@@ -32,7 +34,7 @@ pub(crate) enum Incoming<'a> {
     },
     /// The normalized value moves in a straight line and reaches `to` at the frame `end`.
     /// `is_continued` says that it starts at the last frame of the block before.
-    #[cfg(feature = "format-vst3")]
+    #[cfg(any(syrup_au, feature = "format-vst3"))]
     Ramp {
         index: usize,
         to: f64,
@@ -119,6 +121,8 @@ pub(crate) struct Renderer<A> {
     reduction: f64,
     failed: bool,
     warned: bool,
+    /// What [`ProcessBlock::workgroup`] offers.
+    pub(crate) workgroup: Option<Workgroup>,
 }
 
 impl<A: AudioProcessor> Renderer<A> {
@@ -141,6 +145,7 @@ impl<A: AudioProcessor> Renderer<A> {
             reduction: 0.0,
             failed: false,
             warned: false,
+            workgroup: None,
         }
     }
 
@@ -192,6 +197,7 @@ impl<A: AudioProcessor> Renderer<A> {
     }
 
     #[cfg(any(
+        syrup_au,
         feature = "format-vst3",
         feature = "format-clap",
         feature = "format-lv2"
@@ -356,7 +362,7 @@ impl<A: AudioProcessor> Renderer<A> {
                     }
                     host.params.set(index, value);
                 }
-                #[cfg(feature = "format-vst3")]
+                #[cfg(any(syrup_au, feature = "format-vst3"))]
                 Incoming::Ramp {
                     index,
                     to,
@@ -440,6 +446,7 @@ impl<A: AudioProcessor> Renderer<A> {
             modulations: &self.modulations[..due],
             ended_notes: &mut self.ended_notes,
             workers: host.workers,
+            workgroup: self.workgroup.as_ref(),
             transport: host.transport.advanced(passed, self.sample_rate),
         };
         S::process(&mut self.processor, &mut block, &mut self.converted);
@@ -526,6 +533,7 @@ impl HostSample for f64 {
             modulations: block.modulations,
             ended_notes: block.ended_notes,
             workers: block.workers,
+            workgroup: block.workgroup,
             transport: block.transport,
         });
         convert(audio, block.audio);

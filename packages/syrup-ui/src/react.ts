@@ -1,7 +1,40 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import type { DetailedHTMLProps, HTMLAttributes } from "react";
 import type { Json, Param, Presets } from "./syrup";
 
 export type { Json, Param, PresetEntry, PresetInfo, Presets, Syrup } from "./syrup";
+
+type Control<Attributes> = DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement> & Attributes;
+
+/** The controls that SYRUP puts into every plugin window. */
+declare module "react" {
+  namespace JSX {
+    interface IntrinsicElements {
+      "syrup-knob": Control<{ param: string; label?: string }>;
+      "syrup-slider": Control<{ param: string; label?: string; vertical?: boolean }>;
+      "syrup-toggle": Control<{ param: string; label?: string }>;
+      "syrup-select": Control<{ param: string; label?: string }>;
+      "syrup-xy-pad": Control<{ x: string; y: string; label?: string }>;
+      "syrup-adsr": Control<{
+        attack: string;
+        decay: string;
+        sustain: string;
+        release: string;
+        label?: string;
+      }>;
+      "syrup-keyboard": Control<{
+        low?: number | string;
+        high?: number | string;
+        channel?: number | string;
+        label?: string;
+      }>;
+      "syrup-preset-bar": Control<object>;
+      "syrup-meter": Control<{ source: string }>;
+      "syrup-scope": Control<{ source: string }>;
+      "syrup-spectrum": Control<{ source: string }>;
+    }
+  }
+}
 
 function findParam(id: string): Param {
   const param = window.syrup?.param(id);

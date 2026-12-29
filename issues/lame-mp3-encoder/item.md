@@ -1,8 +1,8 @@
 ---
 created: 2026-12-28
-updated: 2026-12-28
+updated: 2026-12-29
 type: feature
-status: open
+status: testing
 priority: low
 epic: audio-formats-codecs
 labels: [dsp]
@@ -17,8 +17,8 @@ blocked_by: ['@audio-format-traits']
 
 Part of `audio-formats-codecs`, which holds the full goal and references.
 
-- [ ] `LAMEEncoderAudioFormat` behind `legacy-lame`
-- [ ] Clear error when the program is missing
+- [x] `LAMEEncoderAudioFormat` behind `legacy-lame`
+- [x] Clear error when the program is missing
 
 ## Design questions
 
@@ -29,3 +29,9 @@ Part of `audio-formats-codecs`, which holds the full goal and references.
 ## Decided
 
 - 2026-12-28, Q1: yes, the recommended answer.
+
+## Comments
+
+### 2026-12-29T07:22:29Z · @claude
+
+LameFormat (feature legacy-lame, formats-legacy-lame in syrup) runs LAME from a full path that the app gives; LameFormat::search is the opt-in helper for PATH. Tested with LAME from Homebrew on macOS: mono and stereo at five of the nine rates come back with their exact length and level, ffprobe reads them, clear errors for a missing or failing program, no temporary folder or process left after an early drop. Windows compiles only.

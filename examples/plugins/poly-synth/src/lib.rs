@@ -13,7 +13,7 @@ use std::sync::Arc;
 use syrup::dsp::analysis::TapWriter;
 use syrup::gui_extra::WebEditor;
 use syrup::processors::{
-    AaxIds, Editor, ParamSpec, ParamStore, Params, Plugin, PluginDescriptor, PresetManager,
+    AaxIds, AuIds, Editor, ParamSpec, ParamStore, Params, Plugin, PluginDescriptor, PresetManager,
 };
 
 pub use controls::{Controls, Echo, Envelope, Filter, Wave};
@@ -40,6 +40,7 @@ pub struct PolySynth {
 impl Plugin for PolySynth {
     type Processor = PolySynthProcessor;
 
+    const AU: Option<AuIds> = Some(AuIds::new(b"Syrp", b"SyPS"));
     const AAX: Option<AaxIds> = Some(AaxIds::new(b"Syrp", b"SyPS", b"SyP1"));
 
     fn descriptor() -> PluginDescriptor {
@@ -73,12 +74,18 @@ impl Plugin for PolySynth {
         let editor = WebEditor::new(VENDOR, NAME, ui::FILES)
             .size(1000, 640)
             .resizable((960, 600), (1700, 1100))
+            .phone((300, 240))
             .telemetry("scope", move |values| scope.scope(values));
-        let editor = match PresetManager::new(VENDOR, NAME, ID) {
-            Ok(presets) => editor.presets(Rc::new(RefCell::new(presets.factory(presets::FILES)))),
-            Err(_) => editor,
+        let editor = match self.presets() {
+            Some(presets) => editor.presets(Rc::new(RefCell::new(presets))),
+            None => editor,
         };
         Some(Box::new(editor))
+    }
+
+    fn presets(&self) -> Option<PresetManager> {
+        let presets = PresetManager::new(VENDOR, NAME, ID).ok()?;
+        Some(presets.factory(presets::FILES))
     }
 }
 

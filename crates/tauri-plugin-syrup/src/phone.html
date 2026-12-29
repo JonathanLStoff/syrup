@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>SYRUP</title>
+<style>
+  :root { color-scheme: light dark; --page: rgb(24 24 27); font: 15px/1.3 system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  html { height: 100%; overflow: hidden; background: var(--page); -webkit-text-size-adjust: 100%; -webkit-touch-callout: none; }
+  body { display: grid; grid-template-rows: auto auto 1fr; height: 100%; margin: 0; padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  #status { height: env(safe-area-inset-top); margin: 0 calc(-1 * env(safe-area-inset-right)) 0 calc(-1 * env(safe-area-inset-left)); }
+  #status.plain { background: Canvas; }
+  header { display: flex; align-items: center; gap: 8px; min-width: 0; height: 44px; padding-left: 16px; color: CanvasText; user-select: none; -webkit-user-select: none; }
+  h1 { flex: 1; overflow: hidden; margin: 0; font-size: 15px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+  button { display: grid; place-items: center; min-width: 52px; height: 44px; padding: 0 14px; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; -webkit-tap-highlight-color: transparent; }
+  button:active { opacity: 0.5; }
+  button:focus-visible { outline: 2px solid; outline-offset: -4px; border-radius: 10px; }
+  svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  main { position: relative; min-height: 0; }
+  iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  [inert] { visibility: hidden; }
+</style>
+</head>
+<body>
+<div id="status"></div>
+<header>
+  <h1></h1>
+  <button type="button"></button>
+</header>
+<main></main>
+<script>
+  const start = __SYRUP_PHONE__;
+  const GEAR = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-2.88 1.2V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-2.91-1.17l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0-1.2-2.88H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.17-2.91l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.04A1.7 1.7 0 0 0 10 3.09V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 2.88 1.2l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.04a1.7 1.7 0 0 0 1.55 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>`;
+  const title = document.querySelector("h1");
+  const button = document.querySelector("button");
+  const status = document.querySelector("#status");
+  const isDark = matchMedia("(prefers-color-scheme: dark)");
+  const panes = new Map();
+
+  const add = (label, url) => {
+    const frame = document.createElement("iframe");
+    frame.name = `syrup:${label}`;
+    frame.title = label === start.main ? start.title : "Audio and MIDI settings";
+    frame.allow = "microphone";
+    frame.src = url;
+    panes.set(label, { frame, color: panes.get(label)?.color });
+    document.querySelector("main").append(frame);
+  };
+
+  const show = () => {
+    const settings = panes.get(start.settings);
+    const isOpen = Boolean(settings?.frame);
+    panes.get(start.main).frame.inert = isOpen;
+    title.textContent = isOpen ? "Settings" : start.title;
+    if (isOpen) button.textContent = "Done";
+    else button.innerHTML = GEAR;
+    button.setAttribute("aria-label", isOpen ? "Close the settings" : "Audio and MIDI settings");
+    const color = (isOpen ? settings : panes.get(start.main)).color;
+    if (!color) return;
+    const [red, green, blue] = color;
+    const isDarkPage = red * 0.299 + green * 0.587 + blue * 0.114 < 128;
+    document.documentElement.style.setProperty("--page", `rgb(${color.join(" ")})`);
+    document.querySelector("header").style.colorScheme = isDarkPage ? "dark" : "light";
+    status.classList.toggle("plain", isDarkPage !== isDark.matches);
+  };
+
+  const open = () => {
+    if (panes.get(start.settings)?.frame) return;
+    history.pushState("settings", "");
+    add(start.settings, start.settingsUrl);
+    show();
+  };
+  const close = () => {
+    const settings = panes.get(start.settings);
+    if (!settings?.frame) return;
+    settings.frame.remove();
+    settings.frame = null;
+    show();
+  };
+
+  button.addEventListener("click", () => (panes.get(start.settings)?.frame ? history.back() : open()));
+  addEventListener("popstate", close);
+  isDark.addEventListener("change", show);
+  addEventListener("message", ({ source, data }) => {
+    const [label, pane] = [...panes].find(([, { frame }]) => frame && frame.contentWindow === source) ?? [];
+    const text = data?.syrup;
+    if (!pane || typeof text !== "string") return;
+    if (text.startsWith("color ")) {
+      pane.color = text.split(" ").slice(1, 4).map(Number);
+      show();
+      return;
+    }
+    window.__TAURI_INTERNALS__.invoke("plugin:syrup|message", { text, page: label });
+  });
+  window.syrupPhone = {
+    open,
+    run: (label, script) => panes.get(label)?.frame?.contentWindow.postMessage({ syrupScript: script }, "*"),
+  };
+
+  if (history.state) history.replaceState(null, "");
+  add(start.main, start.url);
+  show();
+  if (start.isAsked) open();
+</script>
+</body>
+</html>

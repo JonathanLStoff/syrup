@@ -10,8 +10,8 @@ use syrup::audio_basics::ChannelSet;
 use syrup::audio_processors::NativeEditor;
 use syrup::dsp::analysis::{PeakReader, peak_meter};
 use syrup::processors::{
-    AaxCategory, AaxIds, AaxLayoutIds, BusLayout, Editor, Param, ParamSpec, ParamStore, Params,
-    Plugin, PluginDescriptor,
+    AaxCategory, AaxIds, AaxLayoutIds, AuIds, BusLayout, Editor, Param, ParamSpec, ParamStore,
+    Params, Plugin, PluginDescriptor, PresetManager,
 };
 
 pub use engine::LimiterProcessor;
@@ -25,6 +25,12 @@ mod presets {
 const ID: &str = "com.syrup.example.limiter_gate";
 const NAME: &str = "SYRUP Limiter Gate";
 const VENDOR: &str = "SYRUP";
+
+/// The factory presets and those of the user.
+fn all_presets() -> Option<PresetManager> {
+    let presets = PresetManager::new(VENDOR, NAME, ID).ok()?;
+    Some(presets.factory(presets::FILES))
+}
 
 #[derive(Params)]
 pub struct Controls {
@@ -70,6 +76,7 @@ pub struct LimiterGate {
 impl Plugin for LimiterGate {
     type Processor = LimiterProcessor;
 
+    const AU: Option<AuIds> = Some(AuIds::new(b"Syrp", b"SyLG"));
     const AAX: Option<AaxIds> = Some(
         AaxIds::new(b"Syrp", b"SyLG", b"SyL1")
             .other_layouts(&[AaxLayoutIds::new(b"SyL2")])
@@ -113,7 +120,14 @@ impl Plugin for LimiterGate {
     fn editor(&mut self) -> Option<Box<dyn Editor>> {
         let readers = self.readers.clone();
         let editor = NativeEditor::new(800, 440, move |link| Window::new(link, readers.clone()));
-        Some(Box::new(editor.resizable((760, 400), (1500, 900))))
+        let editor = editor.background(window::BACKGROUND);
+        Some(Box::new(
+            editor.resizable((760, 400), (1500, 900)).phone((320, 300)),
+        ))
+    }
+
+    fn presets(&self) -> Option<PresetManager> {
+        all_presets()
     }
 }
 

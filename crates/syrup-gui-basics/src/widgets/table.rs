@@ -217,7 +217,7 @@ impl<C: Cells> Table<C> {
     }
 
     fn header(&self, size: Size, theme: &Theme) -> Rect {
-        Rect::new(0.0, 0.0, size.width, line_height(&theme.text))
+        Rect::new(0.0, 0.0, size.width, line_height(theme))
     }
 
     /// The edge or the title at a point of the header.
@@ -315,7 +315,7 @@ impl<C: Cells> Component for Table<C> {
 
     fn measure(&self, _fonts: &mut Fonts, theme: &Theme, width: Option<f64>) -> Size {
         let own = self.shared.borrow().width();
-        Size::new(width.unwrap_or(own), line_height(&theme.text) * 9.0)
+        Size::new(width.unwrap_or(own), line_height(theme) * 9.0)
     }
 
     fn event(&mut self, event: &Event, context: &mut Context<'_>) -> bool {

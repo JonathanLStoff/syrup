@@ -2,9 +2,10 @@ use std::num::NonZeroUsize;
 
 use syrup_audio_basics::midi::{EventBuffer, NoteModulation};
 use syrup_audio_basics::{ChannelSet, Channels, ChannelsMut, Sample};
+use syrup_rt::Workgroup;
 
 use crate::offline::{Analysis, OfflineAudioProcessor};
-use crate::{Editor, ParamSpec, ParamStore};
+use crate::{Editor, ParamSpec, ParamStore, PresetManager};
 
 pub type PluginError = Box<dyn std::error::Error + Send + Sync>;
 
@@ -161,6 +162,43 @@ impl AaxIds {
     }
 }
 
+/// The permanent codes of a plugin as an Audio Unit.
+///
+/// Projects find a plugin by its codes and its kind, so they must never change after release. Every
+/// plugin of one manufacturer needs its own subtype.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct AuIds {
+    pub manufacturer: [u8; 4],
+    pub subtype: [u8; 4],
+}
+
+impl AuIds {
+    /// # Panics
+    ///
+    /// Panics, or fails to compile in a constant, if a code has anything but visible ASCII or if
+    /// the manufacturer has no capital letter. Apple keeps codes without one for itself.
+    pub const fn new(manufacturer: &[u8; 4], subtype: &[u8; 4]) -> Self {
+        let mut index = 0;
+        let mut has_capital = false;
+        while index < 4 {
+            assert!(
+                manufacturer[index].is_ascii_graphic() && subtype[index].is_ascii_graphic(),
+                "Audio Unit codes are four visible ASCII characters"
+            );
+            has_capital |= manufacturer[index].is_ascii_uppercase();
+            index += 1;
+        }
+        assert!(
+            has_capital,
+            "the Audio Unit manufacturer code needs a capital letter"
+        );
+        Self {
+            manufacturer: *manufacturer,
+            subtype: *subtype,
+        }
+    }
+}
+
 /// What a plugin is called and what it can do, for every format.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PluginDescriptor {
@@ -303,6 +341,10 @@ pub struct ProcessBlock<'a, S: Sample = f32> {
     pub transport: Transport,
     /// Threads of the host that can help. [`ProcessBlock::parallel`] uses them.
     pub workers: Option<&'a dyn Workers>,
+    /// The workgroup of the audio thread, from Audio Unit hosts and standalone apps on macOS.
+    /// Real-time threads of the plugin join it with [`Workgroup::join`], and move over when it
+    /// changes.
+    pub workgroup: Option<&'a Workgroup>,
 }
 
 /// Threads that share the work of one block.
@@ -381,6 +423,9 @@ pub trait Plugin: Send + 'static {
     /// The codes that AAX needs. Building an AAX plugin without them is an error.
     const AAX: Option<AaxIds> = None;
 
+    /// The codes that Audio Units need. A plugin without them is not exported as one.
+    const AU: Option<AuIds> = None;
+
     fn descriptor() -> PluginDescriptor;
     fn params() -> Vec<ParamSpec>;
     fn new(params: &ParamStore) -> Self;
@@ -399,6 +444,12 @@ pub trait Plugin: Send + 'static {
     ///
     /// Without one, a plugin built with a WebView gets an editor made from its parameters.
     fn editor(&mut self) -> Option<Box<dyn Editor>> {
+        None
+    }
+
+    /// The presets of this plugin. CLAP hosts list and load them, and the window can use the same
+    /// ones. It is called several times, also for plugins that never run.
+    fn presets(&self) -> Option<PresetManager> {
         None
     }
 

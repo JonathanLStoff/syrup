@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
     <title>SYRUP Poly Synth</title>
     <script src="/syrup-ui.js"></script>
     <style>
@@ -39,6 +40,33 @@
       .envelope { display: grid; place-items: center; }
       syrup-scope { width: 230px; height: 34px; }
       syrup-keyboard { width: 100%; height: 74px; }
+      @media (max-width: 700px), (max-height: 460px) {
+        body {
+          --syrup-knob-size: 58px;
+          --syrup-preset-list-height: 260px;
+          grid-template: none / minmax(0, 1fr);
+          gap: 12px;
+          height: auto;
+          min-height: 100dvh;
+          padding: 0 14px;
+          overflow: visible;
+        }
+        header { position: sticky; top: 0; z-index: 2; gap: 14px; padding: 10px 0; background: #14181b; }
+        h1, header syrup-scope { display: none; }
+        syrup-preset-bar { flex: 1; min-width: 0; }
+        section { padding: 12px 8px 14px; border-radius: 10px; }
+        h2 { margin: 0 4px 10px; font-size: 14px; }
+        .row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 6px; justify-items: center; }
+        .row + .row { margin-top: 16px; }
+        .row > syrup-select { grid-column: span 2; order: -1; width: 100%; }
+        .row > syrup-select:only-of-type { grid-column: 1 / -1; }
+        syrup-adsr { max-width: 100%; }
+        syrup-keyboard { position: sticky; bottom: 0; z-index: 1; height: 120px; padding: 6px 0 10px; background: #14181b; }
+      }
+      @media (max-height: 460px) and (min-width: 560px) {
+        body { grid-template-columns: 1fr 1fr; }
+        syrup-keyboard { height: 92px; }
+      }
     </style>
   </head>
   <body>
@@ -94,5 +122,18 @@
       <syrup-knob param="echo_mix"></syrup-knob>
     </section>
     <syrup-keyboard class="wide" low="36" high="96"></syrup-keyboard>
+    <script>
+      const phone = matchMedia("(max-width: 700px), (max-height: 460px)");
+      const wide = matchMedia("(min-width: 560px)");
+      const keyboard = document.querySelector("syrup-keyboard");
+      const fitKeys = () => {
+        const [low, high] = !phone.matches ? [36, 96] : wide.matches ? [48, 84] : [48, 72];
+        keyboard.setAttribute("low", low);
+        keyboard.setAttribute("high", high);
+      };
+      phone.addEventListener("change", fitKeys);
+      wide.addEventListener("change", fitKeys);
+      fitKeys();
+    </script>
   </body>
 </html>

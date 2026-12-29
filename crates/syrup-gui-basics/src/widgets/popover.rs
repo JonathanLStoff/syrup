@@ -51,7 +51,9 @@ impl Popover {
             old_focus: tree.focus(),
         };
         let popover = tree.add_overlay(popover, theme);
-        tree.move_focus(true);
+        if !cfg!(any(target_os = "android", target_os = "ios")) {
+            tree.move_focus(true);
+        }
         popover
     }
 

@@ -1,17 +1,16 @@
 use std::collections::{BTreeMap, BTreeSet};
+use std::time::Duration;
 
 use syrup_graphics::Fonts;
 use syrup_graphics::geometry::{Point, Rect, Size};
 
 use super::line_height;
-use super::scroll::{Bar, wheel_delta};
+use super::scroll::{Bar, Finger, wheel_delta};
+use crate::tree::SLOP;
 use crate::{
     AccessAction, Component, ComponentId, Context, Description, Event, Key, KeyPress, Modifiers,
     NamedKey, Paint, Pointer, PointerButton, PointerKind, Role, Theme,
 };
-
-/// How far a finger moves before it scrolls instead of selecting, in points.
-const SLOP: f64 = 8.0;
 
 /// One row, for drawing.
 #[derive(Clone, Copy, Debug)]
@@ -52,7 +51,7 @@ pub trait Rows: 'static {
 
     /// The height of each row. By default it is one line of text.
     fn height(&self, theme: &Theme) -> f64 {
-        line_height(&theme.text)
+        line_height(theme)
     }
 
     /// What the whole list is for screen readers.
@@ -120,8 +119,9 @@ pub struct List<R> {
     height: f64,
     hovered: Option<usize>,
     built: BTreeMap<usize, ComponentId>,
-    /// Where a finger went down, and whether it scrolls.
-    finger: Option<(Point, bool)>,
+    finger: Finger,
+    /// Where a finger went down that did not scroll yet.
+    tapped: Option<Point>,
 }
 
 impl<R> std::fmt::Debug for List<R> {
@@ -143,7 +143,8 @@ impl<R: Rows> List<R> {
             height: 1.0,
             hovered: None,
             built: BTreeMap::new(),
-            finger: None,
+            finger: Finger::default(),
+            tapped: None,
         }
     }
 
@@ -347,10 +348,13 @@ impl<R: Rows> List<R> {
     }
 
     fn down(&mut self, pointer: &Pointer, area: Rect, context: &mut Context<'_>) -> bool {
-        if self.bar.grab(pointer.position, area) {
+        if pointer.kind == PointerKind::Touch {
+            let is_gliding = self.finger.glide(Duration::ZERO).is_some();
+            self.tapped = (!is_gliding).then_some(pointer.position);
+            self.finger.down(pointer.position);
+            context.set_animated(false);
+        } else if self.bar.grab(pointer.position, area) {
             self.moved(true, context);
-        } else if pointer.kind == PointerKind::Touch {
-            self.finger = Some((pointer.position, false));
         } else {
             self.click(pointer, context);
         }
@@ -358,17 +362,19 @@ impl<R: Rows> List<R> {
     }
 
     fn drag(&mut self, pointer: &Pointer, area: Rect, context: &mut Context<'_>) {
-        let has_moved = match &mut self.finger {
-            Some((from, is_scrolling)) => {
-                let moved = pointer.position.y - from.y;
-                *is_scrolling |= moved.abs() > SLOP;
-                if !*is_scrolling {
-                    return;
-                }
-                *from = pointer.position;
-                self.bar.scroll_to(self.bar.offset() - moved)
+        let has_moved = if self.finger.is_down() {
+            let at = pointer.position;
+            if self
+                .tapped
+                .is_some_and(|from| (at.y - from.y).abs() <= SLOP)
+            {
+                return;
             }
-            None => self.bar.drag(pointer.position, area),
+            self.tapped = None;
+            let moved = self.finger.moved(at);
+            self.bar.scroll_to(self.bar.offset() - moved.y)
+        } else {
+            self.bar.drag(pointer.position, area)
         };
         self.moved(has_moved, context);
     }
@@ -396,7 +402,9 @@ impl<R: Rows> Component for List<R> {
 
     fn paint_over(&mut self, paint: &mut Paint<'_>) {
         let theme = paint.theme;
-        self.bar.paint(paint, paint.bounds());
+        if !theme.is_touch || self.finger.is_moving() {
+            self.bar.paint(paint, paint.bounds());
+        }
         theme.look.focus(paint, paint.bounds());
     }
 
@@ -423,15 +431,35 @@ impl<R: Rows> Component for List<R> {
             }
             Event::Up(pointer) => {
                 self.bar.release();
-                if let Some((_, false)) = self.finger.take() {
-                    self.click(pointer, context);
+                if self.finger.is_down() {
+                    let is_moving = self.finger.up();
+                    if self.tapped.take().is_some() {
+                        self.finger.stop();
+                        self.click(pointer, context);
+                    } else {
+                        context.set_animated(is_moving);
+                    }
                 }
                 context.repaint();
                 true
             }
             Event::Cancel => {
                 self.bar.release();
-                self.finger = None;
+                self.finger.stop();
+                self.tapped = None;
+                true
+            }
+            Event::Frame(elapsed) => {
+                let before = self.bar.offset();
+                if let Some(moved) = self.finger.glide(*elapsed) {
+                    let has_moved = self.bar.scroll_to(before - moved.y);
+                    self.moved(has_moved, context);
+                }
+                if *elapsed > Duration::ZERO && self.bar.offset() == before {
+                    self.finger.stop();
+                    context.set_animated(false);
+                    context.repaint();
+                }
                 true
             }
             Event::Wheel(wheel) => {

@@ -15,6 +15,7 @@
 //! { "identifier": "default", "windows": ["main", "syrup-settings"], "permissions": ["syrup:default"] }
 //! ```
 
+mod phone;
 mod shell;
 
 use syrup_audio_processors_headless::Plugin;
@@ -44,8 +45,8 @@ pub fn init<P: Plugin>() -> TauriPlugin<Wry> {
         .invoke_handler(tauri::generate_handler![message])
         .register_uri_scheme_protocol("syrup", {
             let files = files.clone();
-            move |context, request| match files.of(context.webview_label()) {
-                Some(files) => files.respond(&request),
+            move |context, request| match files.respond(context.webview_label(), &request) {
+                Some(response) => response,
                 None => {
                     let mut response = Response::new(b"Not found"[..].into());
                     *response.status_mut() = StatusCode::NOT_FOUND;
@@ -67,7 +68,8 @@ pub fn init<P: Plugin>() -> TauriPlugin<Wry> {
 }
 
 #[tauri::command]
-fn message(window: WebviewWindow, text: String) -> tauri::Result<()> {
-    let label = window.label().to_owned();
+fn message(window: WebviewWindow, text: String, page: Option<String>) -> tauri::Result<()> {
+    let page = page.filter(|_| cfg!(mobile));
+    let label = page.unwrap_or_else(|| window.label().to_owned());
     window.run_on_main_thread(move || shell::message(&label, &text))
 }

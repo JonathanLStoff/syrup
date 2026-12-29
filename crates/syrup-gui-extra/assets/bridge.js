@@ -1,5 +1,5 @@
 (() => {
-  if (window.top !== window || window.syrup) return;
+  if ((window.top !== window && !window.name.startsWith("syrup:")) || window.syrup) return;
   const start = __SYRUP_START__;
   const send = __SYRUP_POST__;
   const post = (...message) => send(JSON.stringify(message));

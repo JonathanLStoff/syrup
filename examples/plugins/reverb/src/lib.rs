@@ -13,8 +13,8 @@ use syrup::audio_basics::ChannelSet;
 use syrup::core::json::{Value, json};
 use syrup::gui_extra::{WebEditor, WebEvents};
 use syrup::processors::{
-    AaxCategory, AaxIds, AaxLayoutIds, BusLayout, Editor, ParamSpec, ParamStore, Params, Plugin,
-    PluginDescriptor, PluginError, PresetManager,
+    AaxCategory, AaxIds, AaxLayoutIds, AuIds, BusLayout, Editor, ParamSpec, ParamStore, Params,
+    Plugin, PluginDescriptor, PluginError, PresetManager,
 };
 
 pub use controls::{Controls, Mode, Room};
@@ -32,6 +32,19 @@ mod presets {
 const ID: &str = "com.syrup.example.reverb";
 const NAME: &str = "SYRUP Reverb";
 const VENDOR: &str = "SYRUP";
+
+/// The factory presets and those of the user. They hold the impulse response too.
+fn all_presets(
+    impulses: &Arc<Impulses>,
+    loaded: impl Fn(Result<(), PluginError>) + 'static,
+) -> Option<PresetManager> {
+    let presets = PresetManager::new(VENDOR, NAME, ID).ok()?;
+    let (from, to) = (Arc::clone(impulses), Arc::clone(impulses));
+    Some(presets.factory(presets::FILES).data(
+        move || from.to_json(),
+        move |data| loaded(to.load_json(data)),
+    ))
+}
 
 pub struct Reverb {
     impulses: Arc<Impulses>,
@@ -88,6 +101,7 @@ fn receive(
 impl Plugin for Reverb {
     type Processor = ReverbProcessor;
 
+    const AU: Option<AuIds> = Some(AuIds::new(b"Syrp", b"SyRV"));
     const AAX: Option<AaxIds> = Some(
         AaxIds::new(b"Syrp", b"SyRV", b"SyR1")
             .other_layouts(&[AaxLayoutIds::new(b"SyR2")])
@@ -124,22 +138,24 @@ impl Plugin for Reverb {
         let editor = WebEditor::new(VENDOR, NAME, ui::FILES)
             .size(900, 480)
             .resizable((860, 420), (1500, 1000))
+            .phone((300, 240))
             .on_message(move |name, data, events| {
                 receive(&impulses, &controls, name, data, events);
             });
-        let editor = match PresetManager::new(VENDOR, NAME, ID) {
-            Ok(presets) => {
-                let (saved, loaded) = (Arc::clone(&self.impulses), Arc::clone(&self.impulses));
-                let events = editor.events();
-                let presets = presets.factory(presets::FILES).data(
-                    move || saved.to_json(),
-                    move |data| answer(loaded.load_json(data), &events),
-                );
-                editor.presets(Rc::new(RefCell::new(presets)))
-            }
-            Err(_) => editor,
+        let events = editor.events();
+        let editor = match all_presets(&self.impulses, move |result| answer(result, &events)) {
+            Some(presets) => editor.presets(Rc::new(RefCell::new(presets))),
+            None => editor,
         };
         Some(Box::new(editor))
+    }
+
+    fn presets(&self) -> Option<PresetManager> {
+        all_presets(&self.impulses, |result| {
+            if let Err(error) = result {
+                eprintln!("{NAME} could not load the impulse response of a preset: {error}");
+            }
+        })
     }
 
     fn save_extra(&self) -> Vec<u8> {

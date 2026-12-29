@@ -6,6 +6,9 @@ use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 
 use clap_sys::audio_buffer::clap_audio_buffer;
 use clap_sys::ext::latency::{CLAP_EXT_LATENCY, clap_host_latency};
+use clap_sys::ext::note_ports::{
+    CLAP_EXT_NOTE_PORTS, CLAP_NOTE_DIALECT_MIDI2, clap_host_note_ports,
+};
 use clap_sys::ext::params::{CLAP_EXT_PARAMS, CLAP_PARAM_RESCAN_VALUES, clap_host_params};
 use clap_sys::ext::thread_pool::{CLAP_EXT_THREAD_POOL, clap_host_thread_pool};
 use clap_sys::host::clap_host;
@@ -35,6 +38,7 @@ pub(super) struct Instance<P: Plugin> {
     /// The work that threads of the host share during [`Workers::run`].
     work: UnsafeCell<Option<*const Work>>,
     has_failed_work: AtomicBool,
+    takes_midi2: Cell<bool>,
     pub(super) has_double: bool,
     pub(super) is_active: Cell<bool>,
     pub(super) latency: AtomicU32,
@@ -63,7 +67,7 @@ pub(super) unsafe fn create<P: Plugin>(
             raw: clap_plugin {
                 desc: descriptor,
                 plugin_data: ptr::null_mut(),
-                init: Some(init),
+                init: Some(init::<P>),
                 destroy: Some(destroy::<P>),
                 activate: Some(activate::<P>),
                 deactivate: Some(deactivate::<P>),
@@ -81,6 +85,7 @@ pub(super) unsafe fn create<P: Plugin>(
             layout: Cell::new(0),
             work: UnsafeCell::new(None),
             has_failed_work: AtomicBool::new(false),
+            takes_midi2: Cell::new(false),
             params,
             main: UnsafeCell::new(plugin),
             is_active: Cell::new(false),
@@ -213,7 +218,20 @@ pub(super) unsafe extern "C" fn run_task<P: Plugin>(plugin: *const clap_plugin, 
     }
 }
 
-unsafe extern "C" fn init(_plugin: *const clap_plugin) -> bool {
+unsafe extern "C" fn init<P: Plugin>(plugin: *const clap_plugin) -> bool {
+    // SAFETY: the host passes our live plugin, outlives it, and allows questions from here on.
+    unsafe {
+        let instance = instance::<P>(plugin);
+        if !instance.descriptor.midi_output {
+            return true;
+        }
+        let ports = host_extension::<clap_host_note_ports>(instance.host, CLAP_EXT_NOTE_PORTS);
+        let dialects = ports.and_then(|ports| ports.supported_dialects);
+        let dialects = dialects.map_or(0, |dialects| dialects(instance.host));
+        instance
+            .takes_midi2
+            .set(dialects & CLAP_NOTE_DIALECT_MIDI2 != 0);
+    }
     true
 }
 
@@ -356,6 +374,7 @@ fn process_as<P: Plugin, S: HostSample>(
     };
     output.load(input.as_ref());
     events::send_edits(process.out_events, &instance.params);
+    let takes_midi2 = instance.takes_midi2.get();
     renderer.render(
         &instance.descriptor.name,
         &instance.params,
@@ -365,7 +384,7 @@ fn process_as<P: Plugin, S: HostSample>(
         Some(instance),
         (0..events::count(process.in_events))
             .filter_map(|index| events::read(process.in_events, index, &instance.params)),
-        |outgoing| events::send_all(process.out_events, outgoing),
+        |outgoing| events::send_all(process.out_events, outgoing, takes_midi2),
     );
     instance.follow_restart();
     CLAP_PROCESS_CONTINUE

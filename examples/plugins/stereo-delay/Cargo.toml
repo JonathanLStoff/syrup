@@ -1,0 +1,30 @@
+[package]
+name = "example-stereo-delay"
+description = "A stereo and ping-pong delay with tape wear and ducking."
+publish = false
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+repository.workspace = true
+
+[package.metadata.syrup]
+name = "SYRUP Stereo Delay"
+id = "com.syrup.example.stereo_delay"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "example-stereo-delay-app"
+path = "src/main.rs"
+required-features = ["standalone"]
+
+[features]
+aax = ["syrup/aax"]
+standalone = ["syrup/standalone"]
+
+[dependencies]
+syrup.workspace = true
+
+[lints]

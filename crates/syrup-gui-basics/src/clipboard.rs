@@ -31,9 +31,27 @@ mod system {
     }
 }
 
+#[cfg(all(feature = "window", target_os = "ios"))]
+mod system {
+    use objc2_foundation::NSString;
+    use objc2_ui_kit::UIPasteboard;
+
+    pub(crate) fn copy(text: &str) {
+        let text = NSString::from_str(text);
+        // SAFETY: the clipboard takes every text.
+        unsafe { UIPasteboard::generalPasteboard().setString(Some(&text)) };
+    }
+
+    pub(crate) fn paste() -> Option<String> {
+        // SAFETY: the clipboard gives a copy of its text.
+        let text = unsafe { UIPasteboard::generalPasteboard().string() };
+        text.map(|text| text.to_string())
+    }
+}
+
 #[cfg(not(all(
     feature = "window",
-    any(windows, target_os = "macos", target_os = "linux")
+    any(windows, target_os = "ios", target_os = "macos", target_os = "linux")
 )))]
 mod system {
     use std::cell::RefCell;

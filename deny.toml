@@ -1,0 +1,77 @@
+# Checked by `make check-dependencies`.
+
+[graph]
+all-features = true
+
+[advisories]
+yanked = "warn"
+# The fixed versions need Rust 1.88, and plugins promise 1.85. SYRUP does not reach the faulty code.
+ignore = [
+    { id = "RUSTSEC-2026-0009", reason = "time: only for RFC 2822 dates, which cookie and wry do not read" },
+    { id = "RUSTSEC-2026-0194", reason = "quick-xml 0.38: only in zbus-lockstep, which reads its own files while compiling" },
+    { id = "RUSTSEC-2026-0195", reason = "quick-xml 0.38: only in zbus-lockstep, which reads its own files while compiling" },
+    { id = "RUSTSEC-2026-0293", reason = "ringbuf 0.4: only Consumer::skip and clear, which syrup-rt does not call" },
+    { id = "RUSTSEC-2026-0367", reason = "zip: only its own extract, and syrup-core unpacks files itself" },
+    { id = "RUSTSEC-2026-0368", reason = "zip: only its own extract, and syrup-core refuses links" },
+    { id = "RUSTSEC-2026-0369", reason = "zip: only its own extract, and syrup-core sets no permissions" },
+    { id = "RUSTSEC-2026-0429", reason = "zip: only its own extract, and syrup-core refuses links" },
+    { id = "RUSTSEC-2026-0545", reason = "zip: only with the feature aes-crypto, which is off" },
+    { id = "RUSTSEC-2026-0547", reason = "zip: only with the feature legacy-zip, which is off" },
+    { id = "RUSTSEC-2026-0548", reason = "zip: only ZipStreamReader, which syrup-core does not use" },
+]
+
+[licenses]
+allow = [
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BSL-1.0",
+    "CDLA-Permissive-2.0",
+    "ISC",
+    "LicenseRef-MITNC-1.0",
+    "MIT",
+    "MPL-2.0",
+    "Unicode-3.0",
+    "Unlicense",
+    "Zlib",
+]
+
+# SYRUP itself. The file LICENSE names this licence, and cargo-deny does not know it.
+clarify = [
+    { crate = "syrup", expression = "LicenseRef-MITNC-1.0", license-files = [] },
+    { crate = "syrup-animation", expression = "LicenseRef-MITNC-1.0", license-files = [] },
+    { crate = "syrup-audio-basics", expression = "LicenseRef-MITNC-1.0", license-files = [] },
+    { crate = "syrup-audio-devices", expression = "LicenseRef-MITNC-1.0", license-files = [] },
+    { crate = "syrup-audio-formats", expression = "LicenseRef-MITNC-1.0", license-files = [] },
+    { crate = "syrup-audio-plugin-client", expression = "LicenseRef-MITNC-1.0", license-files = [] },
+    { crate = "syrup-audio-processors", expression = "LicenseRef-MITNC-1.0", license-files = [] },
+    { crate = "syrup-audio-processors-headless", expression = "LicenseRef-MITNC-1.0", license-files = [] },
+    { crate = "syrup-audio-utils", expression = "LicenseRef-MITNC-1.0", license-files = [] },
+    { crate = "syrup-build", expression = "LicenseRef-MITNC-1.0", license-files = [] },
+    { crate = "syrup-cli", expression = "LicenseRef-MITNC-1.0", license-files = [] },
+    { crate = "syrup-core", expression = "LicenseRef-MITNC-1.0", license-files = [] },
+    { crate = "syrup-cryptography", expression = "LicenseRef-MITNC-1.0", license-files = [] },
+    { crate = "syrup-data-structures", expression = "LicenseRef-MITNC-1.0", license-files = [] },
+    { crate = "syrup-dsp", expression = "LicenseRef-MITNC-1.0", license-files = [] },
+    { crate = "syrup-dsp-simd", expression = "LicenseRef-MITNC-1.0", license-files = [] },
+    { crate = "syrup-events", expression = "LicenseRef-MITNC-1.0", license-files = [] },
+    { crate = "syrup-graphics", expression = "LicenseRef-MITNC-1.0", license-files = [] },
+    { crate = "syrup-gui-basics", expression = "LicenseRef-MITNC-1.0", license-files = [] },
+    { crate = "syrup-gui-extra", expression = "LicenseRef-MITNC-1.0", license-files = [] },
+    { crate = "syrup-macros", expression = "LicenseRef-MITNC-1.0", license-files = [] },
+    { crate = "syrup-osc", expression = "LicenseRef-MITNC-1.0", license-files = [] },
+    { crate = "syrup-rt", expression = "LicenseRef-MITNC-1.0", license-files = [] },
+]
+
+[licenses.private]
+ignore = true
+
+[bans]
+multiple-versions = "allow"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

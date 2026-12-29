@@ -6,7 +6,8 @@ use syrup_core::files::safe_file_name;
 use syrup_core::json::{Limits, Value, parse};
 
 use crate::aax::Signer;
-use crate::library::{lv2_files, module_info, page_tables};
+use crate::apple;
+use crate::library::{au_components, lv2_files, module_info, page_tables};
 use crate::project::{Project, cargo};
 use crate::version::stamp;
 use crate::{BundleOptions, Error, Format};
@@ -76,7 +77,7 @@ impl Platform {
     }
 }
 
-fn host_target() -> Result<String, Error> {
+pub(crate) fn host_target() -> Result<String, Error> {
     let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
     let output = Command::new(rustc).arg("-vV").output()?;
     let text = String::from_utf8(output.stdout)?;
@@ -86,14 +87,14 @@ fn host_target() -> Result<String, Error> {
 
 /// What cargo should make.
 #[derive(Clone, Copy)]
-enum Product<'a> {
+pub(crate) enum Product<'a> {
     Library,
     /// The program with this name.
     App(&'a str),
 }
 
 /// Builds the plugin or its app and returns the file.
-fn build(
+pub(crate) fn build(
     project: &Project,
     product: Product<'_>,
     target: Option<&str>,
@@ -116,6 +117,7 @@ fn build(
     }
     if let Some(target) = target {
         command.args(["--target", target]);
+        apple::set_oldest_system(&mut command, target);
     }
     let output = command.output()?;
     if !output.status.success() {
@@ -155,7 +157,8 @@ fn exported(library: &Path) -> io::Result<Vec<Format>> {
     let bytes = fs::read(library)?;
     let has = |name: &[u8]| bytes.windows(name.len()).any(|part| part == name);
     let entries = [
-        (Format::Clap, &b"clap_entry"[..]),
+        (Format::Au, &b"syrup_au_factory"[..]),
+        (Format::Clap, b"clap_entry"),
         (Format::Vst3, b"GetPluginFactory"),
         (Format::Lv2, b"lv2_descriptor"),
         (Format::Aax, b"ACFRegisterPlugin"),
@@ -183,7 +186,7 @@ fn is_shared(path: &Path) -> bool {
     aax_folder().is_some_and(|folder| path.starts_with(folder))
 }
 
-fn copy(from: &Path, to: &Path) -> Result<(), Error> {
+pub(crate) fn copy(from: &Path, to: &Path) -> Result<(), Error> {
     let explain = |error: io::Error| {
         let hint = if error.kind() == io::ErrorKind::PermissionDenied && is_shared(to) {
             ". Run this again as an administrator"
@@ -204,12 +207,17 @@ fn copy(from: &Path, to: &Path) -> Result<(), Error> {
     if let Some(folder) = to.parent() {
         fs::create_dir_all(folder).map_err(explain)?;
     }
+    // macOS remembers the signature of a file it has loaded, and stops programs that load other
+    // content from the same file.
+    if cfg!(target_os = "macos") && to.exists() {
+        fs::remove_file(to).map_err(explain)?;
+    }
     fs::copy(from, to)
         .map(drop)
         .map_err(|error| explain(error).into())
 }
 
-fn xml(text: &str) -> String {
+pub(crate) fn xml(text: &str) -> String {
     text.replace('&', "&amp;")
         .replace('<', "&lt;")
         .replace('>', "&gt;")
@@ -220,11 +228,12 @@ fn write_mac_information(
     project: &Project,
     name: &str,
     format: Format,
+    components: &str,
 ) -> io::Result<()> {
     let (kind, signature) = match format {
         Format::Aax => ("TDMw", "PTul"),
-        Format::Standalone => ("APPL", "????"),
-        Format::Clap | Format::Lv2 | Format::Vst3 => ("BNDL", "????"),
+        Format::Auv3 | Format::Standalone => ("APPL", "????"),
+        Format::Au | Format::Clap | Format::Lv2 | Format::Vst3 => ("BNDL", "????"),
     };
     let entries = [
         ("CFBundleDevelopmentRegion", "en"),
@@ -245,11 +254,16 @@ fn write_mac_information(
         .chain(app_entries)
         .map(|(key, value)| format!("  <key>{key}</key>\n  <string>{}</string>\n", xml(value)))
         .collect();
+    let components = if format == Format::Au {
+        format!("  <key>AudioComponents</key>\n  <array>\n{components}  </array>\n")
+    } else {
+        String::new()
+    };
     let list = format!(
         "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\
          <!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \
          \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n\
-         <plist version=\"1.0\">\n<dict>\n{entries}</dict>\n</plist>\n"
+         <plist version=\"1.0\">\n<dict>\n{entries}{components}</dict>\n</plist>\n"
     );
     fs::write(bundle.join("Contents/Info.plist"), list)?;
     fs::write(
@@ -259,7 +273,7 @@ fn write_mac_information(
 }
 
 /// Joins libraries for several Mac processors into one file.
-fn join_mac(libraries: &[&PathBuf], target: &Path) -> Result<(), Error> {
+pub(crate) fn join_mac(libraries: &[&PathBuf], target: &Path) -> Result<(), Error> {
     if let [library] = libraries {
         return copy(library, target);
     }
@@ -278,6 +292,21 @@ fn join_mac(libraries: &[&PathBuf], target: &Path) -> Result<(), Error> {
     } else {
         Err("lipo could not join the libraries".into())
     }
+}
+
+/// Seals a finished Mac bundle or library, so that macOS accepts its signature. This names no developer: to
+/// share the plugin, sign it again with your own certificate.
+fn seal_mac(bundle: &Path) -> Result<(), Error> {
+    let output = Command::new("codesign")
+        .args(["--force", "--sign", "-"])
+        .arg(bundle)
+        .output()
+        .map_err(|error| format!("signing for macOS needs Apple's codesign: {error}"))?;
+    if output.status.success() {
+        return Ok(());
+    }
+    let reason = String::from_utf8_lossy(&output.stderr);
+    Err(format!("codesign could not sign {}: {reason}", bundle.display()).into())
 }
 
 /// Lets VST3 hosts list the plugins without loading them.
@@ -368,6 +397,10 @@ fn in_uri(name: &str) -> String {
 }
 
 fn install_folder(format: Format) -> Option<PathBuf> {
+    if format == Format::Au {
+        let home = dirs::home_dir().filter(|_| cfg!(target_os = "macos"))?;
+        return Some(home.join("Library/Audio/Plug-Ins/Components"));
+    }
     let (clap, lv2, vst3, apps) = if cfg!(windows) {
         let programs = dirs::data_local_dir()?.join("Programs");
         let common = programs.join("Common");
@@ -392,12 +425,39 @@ fn install_folder(format: Format) -> Option<PathBuf> {
         )
     };
     match format {
+        Format::Au => None,
         Format::Clap => Some(clap),
         Format::Lv2 => Some(lv2),
         Format::Vst3 => Some(vst3),
         Format::Aax => aax_folder(),
-        Format::Standalone => Some(apps),
+        Format::Auv3 | Format::Standalone => Some(apps),
     }
+}
+
+/// Copies a bundle into the plugin folder of this user.
+pub(crate) fn install(format: Format, bundle: &Path) -> Result<PathBuf, Error> {
+    let folder = install_folder(format).ok_or("this user has no plugin folder")?;
+    let installed = folder.join(bundle.file_name().unwrap_or_default());
+    copy(bundle, &installed)?;
+    println!("Installed {}", installed.display());
+    Ok(installed)
+}
+
+/// What macOS must know about the Audio Units in these libraries. It is empty if there are none.
+pub(crate) fn describe_components(libraries: &[&PathBuf]) -> Result<String, Error> {
+    let mut result = Ok(String::new());
+    for library in libraries {
+        result = au_components(library);
+        if result.is_ok() {
+            break;
+        }
+    }
+    result.map_err(|error| {
+        format!(
+            "could not describe the Audio Unit: {error}. Build on a Mac that can run the plugin"
+        )
+        .into()
+    })
 }
 
 /// Returns every bundle with its format.
@@ -410,12 +470,51 @@ pub(crate) fn run(options: &BundleOptions) -> Result<Vec<(Format, PathBuf)>, Err
     } else {
         options.target.clone()
     };
+    project.build_frontend()?;
+    let mut apps = Vec::new();
+    for system in apple::SYSTEMS {
+        let ours: Vec<_> = targets.iter().filter(|target| system.has(target)).collect();
+        let is_phone = !system.is_mac();
+        let is_default = is_phone && options.format.is_empty();
+        let has_extension = is_default || options.format.contains(&Format::Auv3);
+        let has_app = has_extension || (is_phone && options.format.contains(&Format::Standalone));
+        if ours.is_empty() || !has_app {
+            if is_phone && !ours.is_empty() {
+                return Err("iPhone and iPad have only the formats auv3 and standalone".into());
+            }
+            continue;
+        }
+        let format = if has_extension {
+            Format::Auv3
+        } else {
+            Format::Standalone
+        };
+        let app = apple::bundle(&project, options, system, &ours, has_extension)?;
+        println!("Created {}", app.display());
+        if options.install && !is_phone {
+            install(format, &app)?;
+        }
+        apps.push((format, app));
+    }
+    if options.format.contains(&Format::Auv3) && apps.is_empty() {
+        return Err("Audio Units version 3 are for macOS, iPhone and iPad".into());
+    }
+    let has_mac_app = options.format.contains(&Format::Auv3);
+    let targets: Vec<_> = targets
+        .into_iter()
+        .filter(|target| !apple::is_phone(target))
+        .collect();
+    let is_done = |format: &Format| *format == Format::Auv3;
+    if targets.is_empty() || (has_mac_app && options.format.iter().all(is_done)) {
+        return Ok(apps);
+    }
     let platforms = targets
         .iter()
         .map(|target| Platform::of(target))
         .collect::<Result<Vec<_>, _>>()?;
     let wants_app = options.format.contains(&Format::Standalone);
-    let wants_plugin = !wants_app || options.format.len() > 1;
+    let is_app = |format: &Format| matches!(format, Format::Auv3 | Format::Standalone);
+    let wants_plugin = options.format.is_empty() || !options.format.iter().all(is_app);
     let app = project.app.as_deref().filter(|_| wants_app);
     if wants_app && app.is_none() {
         return Err(
@@ -423,7 +522,6 @@ pub(crate) fn run(options: &BundleOptions) -> Result<Vec<(Format, PathBuf)>, Err
                 .into(),
         );
     }
-    project.build_frontend()?;
     let mut built = Vec::new();
     for (target, platform) in targets.iter().zip(platforms) {
         let flag = (*target != host).then_some(target.as_str());
@@ -431,7 +529,8 @@ pub(crate) fn run(options: &BundleOptions) -> Result<Vec<(Format, PathBuf)>, Err
         if is_plugin_only && app.is_some() {
             println!("No {target} app: ARM64EC is for plugins in x86-64 hosts, and ARM64 for apps");
         }
-        if let Some(app) = app.filter(|_| !is_plugin_only) {
+        let is_built = has_mac_app && platform.system == System::Mac;
+        if let Some(app) = app.filter(|_| !is_plugin_only && !is_built) {
             let app = build(&project, Product::App(app), flag, options)?;
             let platform = Platform::of(target)?;
             built.push((target, platform, app, vec![Format::Standalone]));
@@ -441,11 +540,9 @@ pub(crate) fn run(options: &BundleOptions) -> Result<Vec<(Format, PathBuf)>, Err
         }
         let library = build(&project, Product::Library, flag, options)?;
         let formats = exported(&library)?;
-        if let Some(format) = options
-            .format
-            .iter()
-            .find(|format| **format != Format::Standalone && !formats.contains(format))
-        {
+        if let Some(format) = options.format.iter().find(|format| {
+            !matches!(format, Format::Auv3 | Format::Standalone) && !formats.contains(format)
+        }) {
             return Err(format!(
                 "this plugin does not export {format:?}. Turn on its SYRUP feature"
             )
@@ -460,8 +557,30 @@ pub(crate) fn run(options: &BundleOptions) -> Result<Vec<(Format, PathBuf)>, Err
     let name = safe_file_name(&project.name);
     let root = project.target_folder.join("bundled");
     let is_wanted = |format| options.format.is_empty() || options.format.contains(&format);
+    let components = if is_wanted(Format::Au) {
+        let units = built.iter().filter(|build| build.3.contains(&Format::Au));
+        describe_components(&units.map(|build| &build.2).collect::<Vec<_>>())?
+    } else {
+        String::new()
+    };
+    if components.is_empty() {
+        if options.format.contains(&Format::Au) {
+            return Err("this plugin has no Audio Unit codes. Set Plugin::AU".into());
+        }
+        for build in &mut built {
+            let count = build.3.len();
+            build.3.retain(|format| *format != Format::Au);
+            if build.3.len() < count {
+                println!(
+                    "No {} Audio Unit: set Plugin::AU to its permanent codes",
+                    build.0
+                );
+            }
+        }
+    }
     let mut bundles: Vec<(Format, PathBuf, bool)> = Vec::new();
     for format in [
+        Format::Au,
         Format::Clap,
         Format::Lv2,
         Format::Vst3,
@@ -478,10 +597,12 @@ pub(crate) fn run(options: &BundleOptions) -> Result<Vec<(Format, PathBuf)>, Err
         for (target, platform, library, _) in &able {
             let system = root.join(platform.system_name());
             let extension = match (format, platform.system) {
+                (Format::Au, _) => ".component",
                 (Format::Clap, _) => ".clap",
                 (Format::Lv2, _) => ".lv2",
                 (Format::Vst3, _) => ".vst3",
                 (Format::Aax, _) => ".aaxplugin",
+                (Format::Auv3, _) => ".app",
                 (Format::Standalone, System::Windows) => ".exe",
                 (Format::Standalone, System::Mac) => ".app",
                 (Format::Standalone, System::Linux) => "",
@@ -504,12 +625,12 @@ pub(crate) fn run(options: &BundleOptions) -> Result<Vec<(Format, PathBuf)>, Err
                         join_mac(&libraries, &bundle.join(format!("{name}.dylib")))?;
                     } else {
                         join_mac(&libraries, &bundle.join("Contents/MacOS").join(&name))?;
-                        write_mac_information(&bundle, &project, &name, format)?;
+                        write_mac_information(&bundle, &project, &name, format, &components)?;
                     }
                 }
             } else {
                 let binary = match format {
-                    Format::Clap | Format::Standalone => bundle.clone(),
+                    Format::Au | Format::Auv3 | Format::Clap | Format::Standalone => bundle.clone(),
                     Format::Lv2 => bundle.join(platform.library_name(&name)),
                     Format::Vst3 => bundle.join(platform.vst3_binary(&name)?),
                     Format::Aax => bundle.join("Contents/x64").join(&file),
@@ -559,6 +680,17 @@ pub(crate) fn run(options: &BundleOptions) -> Result<Vec<(Format, PathBuf)>, Err
         return Err("--sign needs an AAX plugin for this system".into());
     }
     for (format, bundle, runs_here) in &bundles {
+        if cfg!(target_os = "macos") {
+            // An LV2 plugin is a plain folder, so only its library has a signature.
+            let library = bundle.join(format!("{name}.dylib"));
+            match format {
+                Format::Lv2 if library.is_file() => seal_mac(&library)?,
+                // PACE signs AAX plugins.
+                Format::Lv2 | Format::Aax => {}
+                _ if bundle.join("Contents/Info.plist").is_file() => seal_mac(bundle)?,
+                _ => {}
+            }
+        }
         println!("Created {}", bundle.display());
         if let Some(signer) = &signer {
             if *format == Format::Aax && *runs_here {
@@ -569,14 +701,10 @@ pub(crate) fn run(options: &BundleOptions) -> Result<Vec<(Format, PathBuf)>, Err
             }
         }
         if options.install && *runs_here {
-            let folder = install_folder(*format).ok_or("this user has no plugin folder")?;
-            let installed = folder.join(bundle.file_name().unwrap_or_default());
-            copy(bundle, &installed)?;
-            println!("Installed {}", installed.display());
+            install(*format, bundle)?;
         }
     }
     let bundles = bundles.into_iter();
-    Ok(bundles
-        .map(|(format, bundle, _)| (format, bundle))
-        .collect())
+    apps.extend(bundles.map(|(format, bundle, _)| (format, bundle)));
+    Ok(apps)
 }

@@ -11,21 +11,38 @@ repository.workspace = true
 workspace = true
 
 [features]
-default = ["format-clap", "format-lv2", "format-vst3"]
-app = ["player", "webview", "dep:syrup-core"]
+default = ["format-au", "format-clap", "format-lv2", "format-vst3"]
+app = [
+    "player",
+    "webview",
+    "dep:block2",
+    "dep:objc2",
+    "dep:objc2-avf-audio",
+    "dep:objc2-foundation",
+    "dep:syrup-core",
+]
 format-aax = ["dep:cc"]
+format-au = ["dep:block2", "dep:objc2", "dep:objc2-app-kit", "dep:objc2-core-foundation", "dep:objc2-foundation", "dep:objc2-ui-kit"]
 format-clap = ["dep:clap-sys"]
 format-lv2 = ["dep:objc2-app-kit", "dep:x11rb"]
 format-vst3 = ["dep:syrup-core", "dep:vst3"]
 player = ["dep:syrup-audio-devices"]
 sanitizer = ["syrup-rt/sanitizer"]
-standalone = ["app", "dep:muda", "dep:winit"]
+standalone = [
+    "app",
+    "dep:block2",
+    "dep:muda",
+    "dep:objc2",
+    "dep:objc2-core-foundation",
+    "dep:objc2-foundation",
+    "dep:objc2-ui-kit",
+    "dep:winit",
+]
 webview = ["dep:syrup-gui-extra"]
 
 [dependencies]
 raw-window-handle.workspace = true
 syrup-audio-devices = { workspace = true, optional = true }
-winit = { workspace = true, optional = true }
 clap-sys = { workspace = true, optional = true }
 syrup-audio-basics.workspace = true
 syrup-audio-processors-headless.workspace = true
@@ -38,8 +55,21 @@ vst3 = { workspace = true, optional = true }
 [target.'cfg(windows)'.dependencies]
 windows-sys = { workspace = true, features = ["Win32_Foundation", "Win32_UI_HiDpi", "Win32_UI_WindowsAndMessaging"] }
 
+[target.'cfg(not(target_os = "ios"))'.dependencies]
+winit = { workspace = true, optional = true }
+
+[target.'cfg(target_vendor = "apple")'.dependencies]
+block2 = { workspace = true, optional = true }
+objc2 = { workspace = true, optional = true }
+objc2-core-foundation = { workspace = true, optional = true }
+
 [target.'cfg(target_os = "macos")'.dependencies]
-objc2-app-kit = { workspace = true, optional = true, features = ["NSResponder", "NSView"] }
+objc2-app-kit = { workspace = true, optional = true, features = ["NSResponder", "NSView", "NSWindow", "objc2-core-foundation"] }
+
+[target.'cfg(target_os = "ios")'.dependencies]
+objc2-avf-audio = { workspace = true, optional = true, features = ["std", "block2", "AVAudioSession", "AVAudioSessionTypes"] }
+objc2-foundation = { workspace = true, optional = true, features = ["std", "NSArray", "NSBundle", "NSDictionary", "NSEnumerator", "NSObject", "NSString"] }
+objc2-ui-kit = { workspace = true, optional = true, features = ["std", "UIApplication", "UIButton", "UIColor", "UIControl", "UIFont", "UIGeometry", "UIImage", "UILabel", "UIOpenURLContext", "UIResponder", "UIScene", "UISceneDefinitions", "UISceneOptions", "UISceneSession", "UIView", "UIViewController", "UIWindow", "UIWindowScene", "objc2-core-foundation"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 x11rb = { workspace = true, optional = true }

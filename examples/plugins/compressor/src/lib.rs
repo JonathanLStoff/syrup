@@ -13,7 +13,7 @@ use syrup::audio_basics::ChannelSet;
 use syrup::dsp::analysis::{PeakReader, peak_meter};
 use syrup::gui_extra::WebEditor;
 use syrup::processors::{
-    AaxCategory, AaxIds, AaxLayoutIds, BusLayout, Editor, Param, ParamChoice, ParamSpec,
+    AaxCategory, AaxIds, AaxLayoutIds, AuIds, BusLayout, Editor, Param, ParamChoice, ParamSpec,
     ParamStore, Params, Plugin, PluginDescriptor, PresetManager,
 };
 
@@ -80,6 +80,7 @@ pub struct Compressor {
 impl Plugin for Compressor {
     type Processor = CompressorProcessor;
 
+    const AU: Option<AuIds> = Some(AuIds::new(b"Syrp", b"SyCo"));
     const AAX: Option<AaxIds> = Some(
         AaxIds::new(b"Syrp", b"SyCo", b"SyC1")
             .other_layouts(&[AaxLayoutIds::new(b"SyC2")])
@@ -131,15 +132,21 @@ impl Plugin for Compressor {
         let editor = WebEditor::new(VENDOR, NAME, ui::FILES)
             .size(760, 400)
             .resizable((560, 360), (1400, 900))
+            .phone((300, 240))
             .telemetry("input", move |levels| input.read(levels))
             .telemetry("output", move |levels| output.read(levels))
             .telemetry("activity", move |values| values.extend(activity.read()))
             .telemetry("reduction", move |values| values.push(-reduction.read()[1]));
-        let editor = match PresetManager::new(VENDOR, NAME, ID) {
-            Ok(presets) => editor.presets(Rc::new(RefCell::new(presets.factory(presets::FILES)))),
-            Err(_) => editor,
+        let editor = match self.presets() {
+            Some(presets) => editor.presets(Rc::new(RefCell::new(presets))),
+            None => editor,
         };
         Some(Box::new(editor))
+    }
+
+    fn presets(&self) -> Option<PresetManager> {
+        let presets = PresetManager::new(VENDOR, NAME, ID).ok()?;
+        Some(presets.factory(presets::FILES))
     }
 }
 

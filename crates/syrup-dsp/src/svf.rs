@@ -120,7 +120,7 @@ impl<S: Sample> Processor<S> for StateVariableFilter {
     }
 }
 
-/// A 24 dB per octave low-pass modeled on a transistor ladder, with saturation in every stage.
+/// A 24 dB per octave filter modeled on a transistor ladder, with saturation in every stage.
 ///
 /// It self-oscillates as resonance nears 1, and its output stays bounded.
 #[derive(Clone, Debug)]
@@ -172,9 +172,30 @@ impl LadderFilter {
         Ok(())
     }
 
-    /// Filters one sample of a prepared channel.
+    /// Low-pass filters one sample of a prepared channel.
     #[inline]
     pub fn tick(&mut self, channel: usize, input: f64) -> f64 {
+        self.solve(channel, input).1[3] / self.drive
+    }
+
+    /// Filters one sample of a prepared channel with a mix of the four stages, like the
+    /// multimode filters of analog synthesizers. Low-pass and high-pass fall by 24 dB per octave
+    /// and band-pass by 12 dB on each side.
+    #[inline]
+    pub fn tick_mode(&mut self, channel: usize, input: f64, mode: FilterMode) -> f64 {
+        let (start, [one, two, three, four]) = self.solve(channel, input);
+        let mix = match mode {
+            FilterMode::LowPass => four,
+            FilterMode::HighPass => start - 4.0 * (one + three) + 6.0 * two + four,
+            FilterMode::BandPass => 4.0 * (two - 2.0 * three + four),
+            FilterMode::Notch => start - 2.0 * (one - two),
+        };
+        mix / self.drive
+    }
+
+    /// The saturated input of the first stage, and the output of every stage.
+    #[inline]
+    fn solve(&mut self, channel: usize, input: f64) -> (f64, [f64; 4]) {
         let g = self.gain;
         let feedback = self.resonance * Self::MAX_FEEDBACK;
         let state = &mut self.state[channel];
@@ -183,8 +204,10 @@ impl LadderFilter {
         let memory = held * (state[3] + g * (state[2] + g * (state[1] + g * state[0])));
         let mut output = (g.powi(4) * input + memory) / (1.0 + feedback * g.powi(4));
         let mut stages = [0.0; 4];
+        let mut start = 0.0;
         for _ in 0..Self::SOLVER_STEPS {
-            let mut signal = fast_tanh(input - feedback * output);
+            start = fast_tanh(input - feedback * output);
+            let mut signal = start;
             for (stage, &memory) in stages.iter_mut().zip(state.iter()) {
                 *stage = g * signal + held * memory;
                 signal = fast_tanh(*stage);
@@ -194,7 +217,7 @@ impl LadderFilter {
         for (memory, stage) in state.iter_mut().zip(stages) {
             *memory = snap_to_zero((2.0 * stage - *memory).clamp(-4.0, 4.0));
         }
-        stages[3] / self.drive
+        (start, stages)
     }
 }
 

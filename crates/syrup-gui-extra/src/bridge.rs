@@ -334,6 +334,12 @@ impl Bridge {
         self.host.params().play_note(packet);
     }
 
+    /// Holds updates back until a new page has loaded.
+    pub(crate) fn unload(&self) {
+        self.release();
+        self.is_loaded.set(false);
+    }
+
     /// Ends gestures and notes the page left open, so that nothing stays held.
     pub(crate) fn release(&self) {
         let count = self.held.borrow().len();

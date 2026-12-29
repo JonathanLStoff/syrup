@@ -12,7 +12,7 @@
   "files": ["dist"],
   "scripts": {
     "check": "tsc --noEmit",
-    "build": "tsc --emitDeclarationOnly && esbuild src/index.ts src/react.ts --bundle --format=esm --external:react --target=es2020 --outdir=dist && esbuild src/index.ts --bundle --minify --format=iife --global-name=syrupUi --target=es2020 --outfile=../../crates/syrup-gui-extra/assets/syrup-ui.js"
+    "build": "tsc --emitDeclarationOnly && esbuild src/index.ts src/react.ts --bundle --format=esm --external:react --target=es2020 --outdir=dist && esbuild src/index.ts --bundle --minify --format=iife --global-name=syrupUi --target=es2020 --outfile=../../crates/syrup-gui-extra/assets/syrup-ui.js && node -e \"for (const name of ['syrup.ts', 'react.ts']) fs.copyFileSync('src/' + name, '../../crates/syrup-cli/assets/' + name); fs.copyFileSync('../../crates/syrup-gui-extra/assets/syrup-ui.js', '../../crates/syrup-cli/assets/syrup-ui.js')\""
   },
   "peerDependencies": { "react": ">=18" },
   "peerDependenciesMeta": { "react": { "optional": true } },

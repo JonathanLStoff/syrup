@@ -191,6 +191,7 @@ impl Impulses {
         }
     }
 
+    #[cfg(any(windows, target_os = "macos", target_os = "linux"))]
     pub(crate) fn open(&self, path: &Path) -> Result<(), PluginError> {
         self.set_file(Some(File::open(&path.to_string_lossy())))
     }

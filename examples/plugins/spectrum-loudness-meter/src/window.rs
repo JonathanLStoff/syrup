@@ -4,13 +4,16 @@ use syrup::gui::graphics::geometry::{Rect, Size};
 use syrup::gui::graphics::{Color, Fonts, TextAlign};
 use syrup::gui::{
     Align, Button, Colors, Component, ComponentId, Context, Description, Event, Goniometer, Item,
-    Paint, Panel, Role, SpectrumView, Theme,
+    Paint, Panel, Role, ScrollView, SpectrumView, Theme, Track,
 };
 use syrup::processors::Params;
 
 use crate::Controls;
 use crate::engine::{HISTORY, Reading, Readings};
 
+/// Below these widths, the parts of the window stand below each other.
+const NARROW: f64 = 640.0;
+const NARROW_TOOLS: f64 = 940.0;
 const LOW: f32 = 20.0;
 const HIGH: f32 = 20_000.0;
 const POINTS: usize = 320;
@@ -20,11 +23,13 @@ const QUIETEST: f64 = -48.0;
 const GREEN: Color = Color::from_rgb8(94, 200, 120);
 const RED: Color = Color::from_rgb8(240, 90, 80);
 
+pub(crate) const BACKGROUND: Color = Color::from_rgb8(16, 19, 26);
+
 fn theme() -> Theme {
-    let dark = Theme::dark();
+    let dark = Theme::dark().for_touch();
     Theme {
         colors: Colors {
-            background: Color::from_rgb8(16, 19, 26),
+            background: BACKGROUND,
             surface: Color::from_rgb8(25, 30, 40),
             control: Color::from_rgb8(48, 57, 75),
             accent: Color::from_rgb8(98, 168, 255),
@@ -100,7 +105,8 @@ impl Window {
         let readings = self.readings.clone();
         let reset = Button::new("Reset").on_click(move |_| readings.reset());
         let row = |gap| Panel::row().gap(gap).align(Align::Center);
-        let mut switches = row(18.0);
+        let wrapped = Panel::row().gaps(18.0, 6.0).align(Align::Center).wrap();
+        let mut switches = row(18.0).narrow(NARROW_TOOLS, wrapped);
         for id in [
             "swap",
             "invert_left",
@@ -110,11 +116,17 @@ impl Window {
         ] {
             switches = switches.with(self.link.control(id), Item::new().rigid());
         }
-        row(18.0)
+        let choices = row(18.0)
             .with(self.link.control("gain"), Item::new().rigid())
             .with(self.link.control("listen"), Item::new().rigid())
-            .with(self.link.control("target"), Item::new().rigid())
-            .with(switches, Item::new().grow(1.0))
+            .with(self.link.control("target"), Item::new().rigid());
+        row(18.0)
+            .narrow(NARROW_TOOLS, Panel::column().gap(12.0))
+            .with(choices, Item::new().rigid())
+            .with(
+                switches,
+                Item::new().grow(1.0).narrow(NARROW_TOOLS, Item::new()),
+            )
             .with(reset, Item::new().rigid())
     }
 }
@@ -132,10 +144,13 @@ impl Component for Window {
             ("Integrated", "LUFS", Reading::Integrated),
             ("Range", "LU", Reading::Range),
             ("True peak", "dBTP", Reading::TruePeak),
-            ("Loudest momentary", "LUFS", Reading::LoudestMomentary),
-            ("Loudest short-term", "LUFS", Reading::LoudestShortTerm),
+            ("Max momentary", "LUFS", Reading::LoudestMomentary),
+            ("Max short-term", "LUFS", Reading::LoudestShortTerm),
         ];
-        let mut row = Panel::row().gap(12.0);
+        let columns = [Track::Share(1.0); 2];
+        let mut row = Panel::row()
+            .gap(12.0)
+            .narrow(NARROW, Panel::grid(&columns).gap(8.0));
         for (name, unit, reading) in numbers {
             let number = Number {
                 name,
@@ -144,20 +159,40 @@ impl Component for Window {
                 readings: self.readings.clone(),
                 shown: String::new(),
             };
-            row = row.with(number, Item::new().grow(1.0));
+            let columns = if name == "Integrated" { 2 } else { 1 };
+            let item = Item::new().grow(1.0);
+            row = row.with(number, item.narrow(NARROW, Item::new().spans(columns, 1)));
         }
+        let half = Item::new().height(165.0);
+        let levels = Panel::row()
+            .gap(12.0)
+            .narrow(NARROW, Panel::grid(&columns).gap(8.0))
+            .with(
+                self.stereo(),
+                Item::new()
+                    .width(210.0)
+                    .rigid()
+                    .narrow(NARROW, half.clone()),
+            )
+            .with(bars, Item::new().width(150.0).rigid().narrow(NARROW, half));
         let top = Panel::row()
             .gap(12.0)
-            .with(self.spectrum(), Item::new().grow(1.0).min_size(0.0, 0.0))
-            .with(self.stereo(), Item::new().width(210.0).rigid())
-            .with(bars, Item::new().width(150.0).rigid());
+            .narrow(NARROW, Panel::column().gap(8.0))
+            .with(
+                self.spectrum(),
+                Item::new()
+                    .grow(1.0)
+                    .min_size(0.0, 0.0)
+                    .narrow(NARROW, Item::new().grow(1.0).min_size(0.0, 130.0)),
+            )
+            .with(levels, Item::new().rigid());
         let whole = Panel::column()
             .padding(16.0)
             .gap(12.0)
-            .with(top, Item::new().grow(1.0).min_size(0.0, 0.0))
+            .with(top, Item::new().grow(1.0).min_size(0.0, 130.0))
             .with(row, Item::new().rigid())
             .with(self.tools(), Item::new().rigid());
-        self.content = Some(context.add(whole).id());
+        self.content = Some(context.add(ScrollView::vertical(whole)).id());
     }
 
     fn content(&self) -> Option<ComponentId> {

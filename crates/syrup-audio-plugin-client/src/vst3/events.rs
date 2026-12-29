@@ -1,6 +1,6 @@
 #![allow(non_upper_case_globals)]
 
-use syrup_audio_basics::midi::{MidiMessage, Ump};
+use syrup_audio_basics::midi::Ump;
 use syrup_audio_processors_headless::{ParamEdit, ParamStore, RESERVED_HOST_IDS, Transport};
 use vst3::ComRef;
 use vst3::Steinberg::Vst::ControllerNumbers_::*;
@@ -10,7 +10,7 @@ use vst3::Steinberg::Vst::ProcessContext_::StatesAndFlags_::*;
 use vst3::Steinberg::Vst::*;
 use vst3::Steinberg::kResultOk;
 
-use crate::notes::{Expression, NoteAddress};
+use crate::notes::{Expression, NoteAddress, wide, wide_with_middle};
 use crate::render::{Incoming, Outgoing};
 
 /// Hosts deliver controllers as parameters, one for each controller on each channel.
@@ -25,24 +25,20 @@ pub(super) fn is_controller(id: ParamID) -> bool {
     (RESERVED_HOST_IDS..RESERVED_HOST_IDS + CONTROLLER_PARAMS).contains(&id)
 }
 
-fn controller_message(id: ParamID, value: f64) -> Option<MidiMessage> {
+fn controller_message(id: ParamID, value: f64) -> Option<Ump> {
     if !is_controller(id) {
         return None;
     }
     let offset = id - RESERVED_HOST_IDS;
     let channel = (offset / CONTROLLERS) as u8;
     let controller = offset % CONTROLLERS;
-    let value = value.clamp(0.0, 1.0);
-    let short = (value * 127.0).round() as u8;
-    let bytes = if controller == kPitchBend as u32 {
-        let bend = (value * 16383.0).round() as u16;
-        [0xE0 | channel, (bend & 0x7F) as u8, (bend >> 7) as u8]
+    Some(if controller == kPitchBend as u32 {
+        Ump::pitch_bend(0, channel, wide_with_middle(value))
     } else if controller == kAfterTouch as u32 {
-        return MidiMessage::from_bytes(&[0xD0 | channel, short]);
+        Ump::channel_pressure(0, channel, wide(value))
     } else {
-        [0xB0 | channel, controller as u8, short]
-    };
-    MidiMessage::from_bytes(&bytes)
+        Ump::control_change(0, channel, controller as u8, wide(value))
+    })
 }
 
 /// Collects a block's events into `queue` in time order, without allocating.
@@ -88,8 +84,8 @@ pub(super) fn collect(
                         before = Some(time);
                         let value = spec.from_normalized(value);
                         add(time, Incoming::Param { index, value });
-                    } else if let Some(message) = controller_message(id, value) {
-                        add(time, Incoming::Midi(Ump::from_midi1(0, message)));
+                    } else if let Some(packet) = controller_message(id, value) {
+                        add(time, Incoming::Midi(packet));
                     }
                 }
             }
@@ -169,7 +165,8 @@ pub(super) fn expression_from_plain(id: NoteExpressionTypeID, plain: f64) -> f64
 }
 
 fn read(event: &Event) -> Option<Incoming<'static>> {
-    let wide = |value: f32| (f64::from(value.clamp(0.0, 1.0)) * f64::from(u16::MAX)).round() as u16;
+    let velocity =
+        |value: f32| (f64::from(value.clamp(0.0, 1.0)) * f64::from(u16::MAX)).round() as u16;
     let kind = Event_::EventTypes::from(event.r#type);
     if kind == kNoteOnEvent {
         // SAFETY: the type says which field is set.
@@ -179,21 +176,22 @@ fn read(event: &Event) -> Option<Incoming<'static>> {
             id: note_id(note.noteId),
             channel,
             key,
-            velocity: wide(note.velocity),
+            velocity: velocity(note.velocity),
         })
     } else if kind == kNoteOffEvent {
         // SAFETY: the type says which field is set.
         let note = unsafe { event.__field0.noteOff };
         let (channel, key) = channel_and_note(note.channel, note.pitch)?;
-        let packet = Ump::note_off(0, channel, key, wide(note.velocity));
+        let packet = Ump::note_off(0, channel, key, velocity(note.velocity));
         Some(Incoming::Midi(packet))
     } else if kind == kPolyPressureEvent {
         // SAFETY: the type says which field is set.
         let note = unsafe { event.__field0.polyPressure };
         let (channel, key) = channel_and_note(note.channel, note.pitch)?;
-        let pressure = (note.pressure.clamp(0.0, 1.0) * 127.0).round() as u8;
-        let message = MidiMessage::from_bytes(&[0xA0 | channel, key, pressure])?;
-        Some(Incoming::Midi(Ump::from_midi1(0, message)))
+        let pressure = wide(f64::from(note.pressure));
+        Some(Incoming::Midi(Ump::poly_pressure(
+            0, channel, key, pressure,
+        )))
     } else if kind == kNoteExpressionValueEvent {
         // SAFETY: the type says which field is set.
         let change = unsafe { event.__field0.noteExpressionValue };
@@ -219,6 +217,36 @@ fn read(event: &Event) -> Option<Incoming<'static>> {
     }
 }
 
+/// The number that ties an expression to the note that the plugin sent. MIDI has one note for each
+/// key of a channel.
+fn sent_note(channel: u8, key: u8) -> i32 {
+    i32::from(channel) << 7 | i32::from(key)
+}
+
+fn expression_event(channel: u8, key: u8, expression: Expression) -> Option<Event> {
+    let (kind, value) = match expression {
+        Expression::Volume(gain) => (kVolumeTypeID, gain / 4.0),
+        Expression::Pan(value) => (kPanTypeID, value),
+        Expression::Tuning(plain) => {
+            let kind = kTuningTypeID;
+            (kind, expression_from_plain(kind as _, plain))
+        }
+        Expression::Vibrato(value) => (kVibratoTypeID, value),
+        Expression::Loudness(value) => (kExpressionTypeID, value),
+        Expression::Brightness(value) => (kBrightnessTypeID, value),
+        Expression::Pressure(_) => return None,
+    };
+    // SAFETY: every field of an event is plain data.
+    let mut event = unsafe { std::mem::zeroed::<Event>() };
+    event.r#type = kNoteExpressionValueEvent as u16;
+    event.__field0.noteExpressionValue = NoteExpressionValueEvent {
+        typeId: kind as _,
+        noteId: sent_note(channel, key),
+        value,
+    };
+    Some(event)
+}
+
 pub(super) fn send_all(list: *mut IEventList, outgoing: Outgoing<'_>) {
     // SAFETY: the host's list is null or valid for the whole call.
     let Some(list) = (unsafe { ComRef::from_raw(list) }) else {
@@ -239,6 +267,15 @@ pub(super) fn send_all(list: *mut IEventList, outgoing: Outgoing<'_>) {
             // SAFETY: the list is valid, and the bytes stay until the next block.
             unsafe { list.addEvent(&mut event) };
         }
+        let expression = Expression::read(&source.packet);
+        let expressed = expression
+            .and_then(|(channel, key, expression)| expression_event(channel, key, expression));
+        if let Some(mut event) = expressed {
+            event.sampleOffset = time;
+            // SAFETY: the list is valid and copies the event before returning.
+            unsafe { list.addEvent(&mut event) };
+            continue;
+        }
         let Some(message) = source.midi1() else {
             continue;
         };
@@ -250,6 +287,11 @@ pub(super) fn send_all(list: *mut IEventList, outgoing: Outgoing<'_>) {
             [_, data] => (f64::from(data >> 16) / f64::from(u16::MAX)) as f32,
             _ => f32::from(bytes[2]) / 127.0,
         };
+        let pressure = match source.packet.words() {
+            [_, data] => (f64::from(*data) / f64::from(u32::MAX)) as f32,
+            _ => f32::from(bytes[2]) / 127.0,
+        };
+        let note_id = sent_note(channel, bytes[1]);
         // SAFETY: every field of an event is plain data.
         let mut event = unsafe { std::mem::zeroed::<Event>() };
         event.sampleOffset = time;
@@ -267,7 +309,7 @@ pub(super) fn send_all(list: *mut IEventList, outgoing: Outgoing<'_>) {
                     tuning: 0.0,
                     velocity,
                     length: 0,
-                    noteId: -1,
+                    noteId: note_id,
                 };
                 kNoteOnEvent
             }
@@ -276,7 +318,7 @@ pub(super) fn send_all(list: *mut IEventList, outgoing: Outgoing<'_>) {
                     channel: i16::from(channel),
                     pitch: i16::from(bytes[1]),
                     velocity,
-                    noteId: -1,
+                    noteId: note_id,
                     tuning: 0.0,
                 };
                 kNoteOffEvent
@@ -285,8 +327,8 @@ pub(super) fn send_all(list: *mut IEventList, outgoing: Outgoing<'_>) {
                 event.__field0.polyPressure = PolyPressureEvent {
                     channel: i16::from(channel),
                     pitch: i16::from(bytes[1]),
-                    pressure: f32::from(bytes[2]) / 127.0,
-                    noteId: -1,
+                    pressure,
+                    noteId: note_id,
                 };
                 kPolyPressureEvent
             }

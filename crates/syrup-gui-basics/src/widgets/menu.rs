@@ -317,7 +317,7 @@ impl Menu {
             highlighted: None,
         });
         let theme = context.theme();
-        let line = line_height(&theme.text);
+        let line = line_height(&theme);
         let (mut tops, mut width) = (vec![0.0], 0.0f64);
         let mut bottom = 0.0;
         for item in self.items_mut(level) {

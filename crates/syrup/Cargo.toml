@@ -11,7 +11,7 @@ repository.workspace = true
 workspace = true
 
 [features]
-default = ["core", "audio-basics", "data-structures", "dsp", "events", "processors", "clap", "lv2", "vst3"]
+default = ["core", "audio-basics", "data-structures", "dsp", "events", "processors", "au", "clap", "lv2", "vst3"]
 processors = ["audio-basics", "dep:syrup-audio-processors-headless"]
 hosting-clap = ["processors", "syrup-audio-processors-headless/hosting-clap"]
 hosting-lv2 = ["processors", "syrup-audio-processors-headless/hosting-lv2"]
@@ -20,6 +20,7 @@ plugin-client = ["processors", "dep:syrup-audio-plugin-client"]
 archive = ["core", "syrup-core/archive"]
 http = ["core", "syrup-core/http"]
 aax = ["plugin-client", "syrup-audio-plugin-client/format-aax"]
+au = ["plugin-client", "syrup-audio-plugin-client/format-au"]
 clap = ["plugin-client", "syrup-audio-plugin-client/format-clap"]
 lv2 = ["plugin-client", "syrup-audio-plugin-client/format-lv2"]
 devices = [
@@ -35,14 +36,19 @@ vst3 = ["plugin-client", "syrup-audio-plugin-client/format-vst3"]
 core = ["dep:syrup-core"]
 events = ["core", "dep:syrup-events"]
 dialogs = ["events", "syrup-events/dialogs"]
+cryptography = ["dep:syrup-cryptography"]
+legacy-crypto = ["cryptography", "syrup-cryptography/legacy-crypto"]
 osc = ["dep:syrup-osc"]
 formats = ["audio-basics", "dep:syrup-audio-formats"]
+formats-legacy-lame = ["formats", "syrup-audio-formats/legacy-lame"]
 formats-opus = ["formats", "syrup-audio-formats/opus"]
 formats-vorbis = ["formats", "syrup-audio-formats/vorbis"]
 data-structures = ["core", "dep:syrup-data-structures"]
 audio-basics = ["dep:syrup-audio-basics"]
 dsp = ["audio-basics", "dep:syrup-dsp"]
+effects = ["dsp", "syrup-dsp/effects"]
 graphics = ["dep:syrup-graphics"]
+images = ["graphics", "syrup-graphics/codecs"]
 animation = ["dep:syrup-animation"]
 gui = ["processors", "events", "graphics", "animation", "dep:syrup-audio-processors", "dep:syrup-gui-basics", "syrup-audio-utils?/gui"]
 fft-fftw-shared = ["dsp", "syrup-dsp/fft-fftw-shared"]
@@ -58,6 +64,7 @@ syrup-audio-processors-headless = { workspace = true, optional = true }
 syrup-core = { workspace = true, optional = true }
 syrup-events = { workspace = true, optional = true }
 syrup-animation = { workspace = true, optional = true }
+syrup-cryptography = { workspace = true, optional = true }
 syrup-osc = { workspace = true, optional = true }
 syrup-audio-processors = { workspace = true, optional = true }
 syrup-graphics = { workspace = true, optional = true }

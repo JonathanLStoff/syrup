@@ -616,6 +616,7 @@ impl Plan {
                     modulations: &[],
                     ended_notes: &mut *block.ended_notes,
                     workers: block.workers,
+                    workgroup: block.workgroup,
                     transport: block.transport,
                 });
             }

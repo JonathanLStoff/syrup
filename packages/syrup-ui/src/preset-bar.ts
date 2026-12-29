@@ -19,8 +19,14 @@ const css = `${baseStyle}
   .preset small, .category { color: var(--_muted); }
   .category { padding: 6px 8px 2px; }
   [aria-pressed="true"] { color: var(--_accent); }
+  [part="undo"] svg { display: block; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
   [part="error"] { color: #f87171; }
-  [part="error"]:empty { display: none; }`;
+  [part="error"]:empty { display: none; }
+  @media (pointer: coarse) {
+    :host { gap: 6px; font-size: 14px; }
+    button, input { height: 40px; padding: 0 12px; border-radius: 8px; }
+    [part="panel"] { inset: 46px 0 auto; border-radius: 10px; }
+  }`;
 
 function button(text: string, label: string, run: () => void) {
   const button = document.createElement("button");
@@ -55,7 +61,9 @@ export class SyrupPresetBar extends HTMLElement {
     const name = button("", "Presets", () => open(panel.hidden));
     name.setAttribute("part", "name");
     name.setAttribute("aria-expanded", "false");
-    const undo = button("↶", "Undo preset load", () => presets.undo());
+    const undo = button("", "Undo preset load", () => presets.undo());
+    undo.setAttribute("part", "undo");
+    undo.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3 2.5 6.5 6 10M2.5 6.5h7a4 4 0 0 1 0 8H7" /></svg>`;
     const slot = button("A", "", () => presets.switchSlot());
 
     const panel = document.createElement("div");
@@ -107,7 +115,7 @@ export class SyrupPresetBar extends HTMLElement {
       offerSave();
       list();
       rows.querySelector("[data-current]")?.scrollIntoView({ block: "center" });
-      search.focus();
+      if (matchMedia("(pointer: fine)").matches) search.focus();
     };
     const list = () => {
       const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);

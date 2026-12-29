@@ -1,8 +1,8 @@
 ---
 created: 2026-12-28
-updated: 2026-12-28
+updated: 2026-12-29
 type: improvement
-status: open
+status: in-progress
 priority: normal
 ---
 
@@ -17,7 +17,7 @@ crates/syrup-gui-extra/src/editor.rs: when the WebView's own process ends unexpe
 ## Scope
 
 - [ ] Reload after a crash on Windows, macOS, iOS and Linux
-- [ ] Stop after repeated crashes and show the native controls or a message
+- [x] Stop after repeated crashes and show the native controls or a message
 
 ## Design questions
 
@@ -28,3 +28,9 @@ crates/syrup-gui-extra/src/editor.rs: when the WebView's own process ends unexpe
 ## Decided
 
 - 2026-12-28, Q1: yes, the recommended answer, chosen by the agent under the owner's standing approval.
+
+## Comments
+
+### 2026-12-29T06:44:23Z · @claude
+
+The window makes a new page when the WebView process ends, instead of reloading the old one: saved text would be out of date after a reload, and Windows cannot reload after its browser process ends. Run on macOS by killing the page's process: values, saved text and size come back, the third crash within a minute shows a message, and reopening works. Compiles for iOS and Windows but was not run there. Missing: Linux, which needs web-process-terminated from webkit2gtk and a Linux machine to compile it.

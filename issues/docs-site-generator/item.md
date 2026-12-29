@@ -1,8 +1,8 @@
 ---
 created: 2026-12-28
-updated: 2026-12-28
+updated: 2026-12-29
 type: feature
-status: open
+status: testing
 priority: normal
 epic: platforms-cli-ci
 labels: [docs]
@@ -17,9 +17,9 @@ parent: github-pages-docs
 
 Part of `github-pages-docs`, which holds the full goal and references.
 
-- [ ] Render `docs/` and `docs/adr/` with search, syntax highlighting and light/dark themes
-- [ ] `make docs` and `make docs-serve`, described in `README.md`
-- [ ] `@syrup/ui` previews are added by `syrup-ui-controls` once the components exist
+- [x] Render `docs/` and `docs/adr/` with search, syntax highlighting and light/dark themes
+- [x] `make docs` and `make docs-serve`, described in `README.md`
+- [x] `@syrup/ui` previews are added by `syrup-ui-controls` once the components exist
 
 ## Design questions
 
@@ -30,3 +30,9 @@ Part of `github-pages-docs`, which holds the full goal and references.
 ## Decided
 
 - 2026-12-28, Q1: yes, the recommended answer.
+
+## Comments
+
+### 2026-12-29T06:45:37Z · @claude
+
+The site was built with syrup-website: website/ renders docs/ and docs/adr/ with search, highlighting and both themes, through make docs and make docs-serve. New: the Web Controls page has live controls. website/scripts/docs.mjs adds them from the plugin's own bridge.js and syrup-ui.js, with a stand-in for the host. Checked in a browser at 1280 and 375 pixels. On this Mac make docs stops at the sound, which needs the wasm32-unknown-unknown target; the pages were built with the docs script and astro build.

@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <title>Sweet Talk</title>
+    <script src="/syrup-ui.js"></script>
+    <style>
+      :root {
+        color-scheme: dark;
+        font: 13px/1.4 system-ui, sans-serif;
+        background: #17161d;
+        color: #f1eef8;
+      }
+      * { box-sizing: border-box; }
+      body {
+        --syrup-accent: #c58bff;
+        --syrup-track: #35323f;
+        --syrup-surface: #211f29;
+        --syrup-text: #f1eef8;
+        --syrup-muted: #a29cb0;
+        --syrup-knob-size: 54px;
+        display: grid;
+        grid-template: auto minmax(120px, 1fr) auto auto / 1fr auto;
+        gap: 12px 20px;
+        height: 100vh;
+        margin: 0;
+        padding: 14px 18px 18px;
+        cursor: default;
+        user-select: none;
+      }
+      header {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      h1 { margin: 0; font-size: 15px; }
+      canvas {
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        border-radius: 6px;
+        background: var(--syrup-surface);
+        cursor: ns-resize;
+        touch-action: none;
+      }
+      #bands { display: grid; grid-template-rows: 1fr auto; gap: 8px; min-height: 0; }
+      #bands div { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--syrup-muted); font-size: 12px; }
+      #bands button { min-width: 74px; padding: 4px 10px; border: 0; border-radius: 5px; background: var(--syrup-track); color: var(--syrup-muted); font: inherit; }
+      #bands button[aria-pressed="true"] { background: var(--syrup-accent); color: #17161d; }
+      #bands output { min-width: 190px; text-align: right; }
+      nav { grid-column: 1 / -1; display: flex; gap: 4px; border-bottom: 1px solid var(--syrup-track); }
+      nav button { padding: 6px 16px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--syrup-muted); font: inherit; }
+      nav button[aria-selected="true"] { border-color: var(--syrup-accent); color: var(--syrup-text); }
+      .page { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px 8px; min-height: 206px; align-items: end; justify-items: center; }
+      .page[hidden] { display: none; }
+      #harmony { grid-template-columns: minmax(0, 1.7fr) repeat(4, minmax(0, 1fr)); align-items: stretch; justify-items: stretch; }
+      fieldset { --syrup-knob-size: 44px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: space-between; gap: 8px; min-width: 0; margin: 0; padding: 4px 6px 8px; border: 1px solid var(--syrup-track); border-radius: 6px; justify-items: center; }
+      legend { padding: 0 6px; color: var(--syrup-muted); font-size: 12px; }
+      fieldset .wide { grid-column: 1 / -1; }
+      #scale { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      fieldset syrup-knob { width: 100%; min-width: 0; }
+      fieldset syrup-select { font-size: 11.5px; }
+      #scale .wide { display: flex; gap: 8px; }
+      #meters { display: flex; gap: 10px; }
+      figure { display: flex; flex-direction: column; gap: 6px; margin: 0; text-align: center; color: var(--syrup-muted); font-size: 11px; }
+      syrup-meter { flex: 1; width: 20px; height: auto; min-height: 0; margin: 0 auto; }
+      @media (max-width: 700px), (max-height: 460px) {
+        body {
+          --syrup-knob-size: 58px;
+          --syrup-preset-list-height: 260px;
+          grid-template: auto minmax(130px, 34%) auto minmax(0, 1fr) / minmax(0, 1fr) auto;
+          gap: 10px 14px;
+          height: 100dvh;
+          padding: 10px 14px 0;
+        }
+        header { position: relative; z-index: 2; gap: 14px; }
+        h1 { display: none; }
+        syrup-preset-bar { flex: 1; min-width: 0; }
+        #bands div { flex-wrap: wrap; gap: 6px 12px; }
+        #bands div span:first-child { display: flex; flex: 1 0 100%; gap: 6px; }
+        #bands button { flex: 1; min-height: 36px; border-radius: 8px; font-size: 14px; }
+        #bands output { min-width: 0; }
+        #bands output:empty { display: none; }
+        #bands #notes:has(+ output:not(:empty)) { display: none; }
+        #notes, #bands output { min-height: 18px; text-align: left; }
+        nav button { flex: 1; min-height: 44px; font-size: 15px; }
+        .page, #harmony { overflow-y: auto; align-content: start; min-height: 0; padding: 4px 0 18px; scrollbar-width: none; }
+        .page { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 6px; }
+        .page > syrup-select { grid-column: span 2; width: 100%; }
+        .page > syrup-toggle { align-self: center; }
+        #synth > syrup-select:nth-of-type(3) { grid-column: 1 / -1; }
+        #harmony { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        #scale { grid-column: 1 / -1; }
+        #scale .wide { justify-self: stretch; }
+        #scale .wide syrup-select { flex: 1; min-width: 0; }
+        fieldset { --syrup-knob-size: 54px; gap: 12px; padding: 8px 8px 12px; border-radius: 10px; }
+        fieldset syrup-select { width: 100%; font-size: 14px; }
+        legend { font-size: 13px; }
+      }
+      @media (max-width: 340px) {
+        body { --syrup-knob-size: 48px; }
+      }
+      @media (max-height: 460px) and (min-width: 560px) {
+        body { grid-template: auto auto minmax(0, 1fr) / minmax(0, 0.8fr) auto minmax(0, 1.2fr); padding: 8px 4px 0; }
+        #bands { grid-area: 2 / 1 / 4 / 2; padding-bottom: 12px; }
+        #meters { grid-area: 2 / 2 / 4 / 3; padding-bottom: 12px; }
+        nav { grid-area: 2 / 3 / 3 / 4; }
+        nav button { min-height: 38px; }
+        .page { grid-area: 3 / 3 / 4 / 4; }
+      }
+      @media (min-width: 701px) and (min-height: 461px) and (pointer: coarse) {
+        nav button, #bands button { min-height: 40px; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Sweet Talk</h1>
+      <syrup-preset-bar></syrup-preset-bar>
+      <syrup-toggle param="bypass"></syrup-toggle>
+    </header>
+    <section id="bands">
+      <canvas role="img" aria-label="Level of each band. Drag up or down to change a band."></canvas>
+      <div>
+        <span>
+          <button type="button" data-show="volume" aria-pressed="true">Volume</button>
+          <button type="button" data-show="pan" aria-pressed="false">Pan</button>
+          <button type="button" data-show="from" aria-pressed="false" title="Which band of the voice each band follows">Follows</button>
+        </span>
+        <span id="notes">Sing or speak into the input, or play notes.</span>
+        <output></output>
+      </div>
+    </section>
+    <section id="meters">
+      <figure><syrup-meter source="input"></syrup-meter>Voice</figure>
+      <figure><syrup-meter source="output"></syrup-meter>Out</figure>
+    </section>
+    <nav role="tablist">
+      <button type="button" role="tab" aria-controls="vocoder" aria-selected="true">Vocoder</button>
+      <button type="button" role="tab" aria-controls="harmony" aria-selected="false">Harmony</button>
+      <button type="button" role="tab" aria-controls="synth" aria-selected="false">Synth</button>
+    </nav>
+    <section class="page" id="vocoder" role="tabpanel" aria-label="Vocoder">
+      <syrup-select param="mode"></syrup-select>
+      <syrup-select param="count"></syrup-select>
+      <syrup-knob param="low"></syrup-knob>
+      <syrup-knob param="high"></syrup-knob>
+      <syrup-knob param="shift"></syrup-knob>
+      <syrup-knob param="rise"></syrup-knob>
+      <syrup-knob param="fall"></syrup-knob>
+      <syrup-knob param="depth"></syrup-knob>
+      <syrup-knob param="gain"></syrup-knob>
+      <syrup-knob param="gate"></syrup-knob>
+      <syrup-knob param="sibilance"></syrup-knob>
+      <syrup-knob param="enhance"></syrup-knob>
+      <syrup-knob param="spread"></syrup-knob>
+      <syrup-toggle param="freeze"></syrup-toggle>
+      <syrup-knob param="level"></syrup-knob>
+      <syrup-knob param="mix"></syrup-knob>
+    </section>
+    <section class="page" id="harmony" role="tabpanel" aria-label="Harmony" hidden>
+      <fieldset id="scale">
+        <legend>Scale</legend>
+        <span class="wide"><syrup-select param="key"></syrup-select><syrup-select param="scale"></syrup-select></span>
+        <syrup-knob param="tune"></syrup-knob>
+        <syrup-knob param="glide"></syrup-knob>
+        <syrup-knob param="lead"></syrup-knob>
+      </fieldset>
+      <fieldset>
+        <legend>Harmony 1</legend>
+        <syrup-select class="wide" param="h1.interval"></syrup-select>
+        <syrup-knob param="h1.level"></syrup-knob>
+        <syrup-knob param="h1.pan"></syrup-knob>
+      </fieldset>
+      <fieldset>
+        <legend>Harmony 2</legend>
+        <syrup-select class="wide" param="h2.interval"></syrup-select>
+        <syrup-knob param="h2.level"></syrup-knob>
+        <syrup-knob param="h2.pan"></syrup-knob>
+      </fieldset>
+      <fieldset>
+        <legend>Harmony 3</legend>
+        <syrup-select class="wide" param="h3.interval"></syrup-select>
+        <syrup-knob param="h3.level"></syrup-knob>
+        <syrup-knob param="h3.pan"></syrup-knob>
+      </fieldset>
+      <fieldset>
+        <legend>Harmony 4</legend>
+        <syrup-select class="wide" param="h4.interval"></syrup-select>
+        <syrup-knob param="h4.level"></syrup-knob>
+        <syrup-knob param="h4.pan"></syrup-knob>
+      </fieldset>
+    </section>
+    <section class="page" id="synth" role="tabpanel" aria-label="Synth" hidden>
+      <syrup-select param="source"></syrup-select>
+      <syrup-select param="play"></syrup-select>
+      <syrup-select param="wave"></syrup-select>
+      <syrup-knob param="width"></syrup-knob>
+      <syrup-knob param="octave"></syrup-knob>
+      <syrup-knob param="detune"></syrup-knob>
+      <syrup-knob param="sub"></syrup-knob>
+      <syrup-knob param="breath"></syrup-knob>
+      <syrup-knob param="vibrato"></syrup-knob>
+      <syrup-knob param="vibrato_rate"></syrup-knob>
+      <syrup-knob param="drive"></syrup-knob>
+      <syrup-knob param="ensemble"></syrup-knob>
+      <syrup-knob param="attack"></syrup-knob>
+      <syrup-knob param="release"></syrup-knob>
+    </section>
+    <script src="bands.js"></script>
+  </body>
+</html>

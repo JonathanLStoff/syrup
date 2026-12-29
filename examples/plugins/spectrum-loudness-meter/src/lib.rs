@@ -9,8 +9,8 @@ mod window;
 use syrup::audio_basics::ChannelSet;
 use syrup::audio_processors::NativeEditor;
 use syrup::processors::{
-    AaxIds, AaxLayoutIds, BusLayout, Editor, Param, ParamChoice, ParamSpec, ParamStore, Params,
-    Plugin, PluginDescriptor, PluginKind,
+    AaxIds, AaxLayoutIds, AuIds, BusLayout, Editor, Param, ParamChoice, ParamSpec, ParamStore,
+    Params, Plugin, PluginDescriptor, PluginKind,
 };
 
 pub use engine::{LoudnessProcessor, Reading, Readings};
@@ -84,6 +84,7 @@ impl LoudnessPlugin {
 impl Plugin for LoudnessPlugin {
     type Processor = LoudnessProcessor;
 
+    const AU: Option<AuIds> = Some(AuIds::new(b"Syrp", b"SyLM"));
     const AAX: Option<AaxIds> =
         Some(AaxIds::new(b"Syrp", b"SyLM", b"SyM1").other_layouts(&[AaxLayoutIds::new(b"SyM2")]));
 
@@ -114,7 +115,10 @@ impl Plugin for LoudnessPlugin {
     fn editor(&mut self) -> Option<Box<dyn Editor>> {
         let readings = self.readings.clone();
         let editor = NativeEditor::new(980, 540, move |link| Window::new(link, readings.clone()));
-        Some(Box::new(editor.resizable((960, 480), (2000, 1300))))
+        let editor = editor.background(window::BACKGROUND);
+        Some(Box::new(
+            editor.resizable((960, 480), (2000, 1300)).phone((320, 300)),
+        ))
     }
 }
 

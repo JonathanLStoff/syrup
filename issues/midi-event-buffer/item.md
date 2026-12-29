@@ -1,6 +1,6 @@
 ---
 created: 2026-12-28
-updated: 2026-12-28
+updated: 2026-12-29
 type: feature
 status: in-progress
 priority: high
@@ -52,3 +52,9 @@ Part of `midi2-ump-plugins-ci`, which holds the full goal and references.
 - 2026-12-28, Q2: yes, the recommended answer.
 - 2026-12-28, Q3: yes, the recommended answer, chosen by the agent under the owner's standing approval.
 - 2026-12-28, Q4: yes, the recommended answer, chosen by the agent under the owner's standing approval.
+
+## Comments
+
+### 2026-12-29T07:10:45Z · @claude
+
+Translation at the CLAP, VST3, AU and LV2 boundaries is done; only AUv3 is open, because there is no AUv3 export yet (auv3-export). Fixed: CLAP output cut MIDI 2.0 controllers to 7 bits and VST3 input cut controllers and key pressure to 7 bits; VST3 output dropped per-note expressions; Audio Units had no MIDI 2.0. An echo plugin driven through the real entry points returned every CLAP note, expression and MIDI 2.0 packet, every VST3 note, expression and key pressure (largest difference 1e-9), and all 8 packets of an AU MIDIEventList bit for bit; a host that asks for MIDI 1.0 gets MIDI 1.0, and the older AU MIDI callback still works. Limits of the formats: VST3 output controllers have 7 bits, LV2 has only MIDI 1.0. macOS cannot clear the event list callback of an Audio Unit: it answers -4 and crashes in its own router if the host renders afterwards. Not tried: a DAW, and LV2 after this change (its code did not change).

@@ -1,6 +1,8 @@
 //! What every shell of an app shares: the plugin, its state and the devices it plays through.
 
 mod devices;
+#[cfg(target_os = "ios")]
+mod session;
 
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
@@ -103,6 +105,7 @@ impl<P: Plugin> App<P> {
         WebEditor::new("SYRUP", "Settings", SETTINGS)
             .size(460, 520)
             .resizable((360, 320), (900, 1200))
+            .phone((280, 200))
             .on_message(move |name, data, events| {
                 let mut devices = devices.borrow_mut();
                 if name == "change" {

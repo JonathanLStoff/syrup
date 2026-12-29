@@ -5,23 +5,37 @@ use syrup::gui::graphics::{Color, Fill, Fonts};
 use syrup::gui::{
     AccessAction, Align, Button, Colors, Component, ComponentId, Context, Description, Event,
     Handle, Item, Key, KeyPress, Label, Modifiers, NamedKey, Paint, Panel, Pointer, PointerButton,
-    Role, Theme,
+    Role, ScrollView, Theme,
 };
-use syrup::processors::PresetManager;
 
+use crate::all_presets;
 use crate::curve::{Curve, GAP, Line, MOST_POINTS, point, points_of};
-use crate::{ID, NAME, VENDOR, presets};
 
+/// Below this width, the controls stand below the curve.
+const NARROW: f64 = 640.0;
+/// Below this width, there is no room for everything in one row.
+const MEDIUM: f64 = 820.0;
 const RADIUS: f64 = 5.0;
 /// How far from a point a click still takes it.
-const REACH: f64 = 12.0;
+const REACH: f64 = if cfg!(any(target_os = "android", target_os = "ios")) {
+    20.0
+} else {
+    12.0
+};
+const HELP: &str = if cfg!(any(target_os = "android", target_os = "ios")) {
+    "Double-tap to add or remove"
+} else {
+    "Double-click adds or removes a point"
+};
 const NUDGE: f64 = 0.02;
 
+pub(crate) const BACKGROUND: Color = Color::from_rgb8(28, 22, 18);
+
 fn theme() -> Theme {
-    let dark = Theme::dark();
+    let dark = Theme::dark().for_touch();
     Theme {
         colors: Colors {
-            background: Color::from_rgb8(28, 22, 18),
+            background: BACKGROUND,
             surface: Color::from_rgb8(40, 32, 26),
             control: Color::from_rgb8(78, 62, 50),
             accent: Color::from_rgb8(255, 146, 66),
@@ -48,7 +62,8 @@ impl Window {
     }
 
     fn controls(&self, title: &str, switches: &[&str], knobs: &[&str]) -> Panel {
-        let mut top = Panel::row().gap(14.0).align(Align::Center);
+        let row = |down| Panel::row().gaps(14.0, down).align(Align::Center);
+        let mut top = row(0.0).narrow(MEDIUM, row(2.0).wrap());
         top = top.with(Label::new(title).weight(600.0), Item::new().rigid());
         for id in switches {
             top = top.with(self.link.control(id), Item::new().rigid());
@@ -64,16 +79,9 @@ impl Window {
     }
 
     fn presets(&self) -> Option<PresetBar> {
-        let manager = PresetManager::new(VENDOR, NAME, ID).ok()?;
-        let (saved, loaded, link) = (self.curve.clone(), self.curve.clone(), self.link.clone());
-        let manager = manager.factory(presets::FILES).data(
-            move || saved.to_json(),
-            move |value| {
-                loaded.load_json(value);
-                link.state_changed();
-            },
-        );
-        Some(PresetBar::new(&self.link, manager))
+        let link = self.link.clone();
+        let presets = all_presets(&self.curve, move || link.state_changed())?;
+        Some(PresetBar::new(&self.link, presets))
     }
 }
 
@@ -85,8 +93,12 @@ impl Component for Window {
         if let Some(bar) = self.presets() {
             whole = whole.with(bar, Item::new().rigid());
         }
-        let whole = context.add(whole);
-        self.content = Some(whole.id());
+        let scroll = context.add(ScrollView::vertical(whole));
+        self.content = Some(scroll.id());
+        let Some(whole) = context.tree.children(scroll).first().copied() else {
+            return;
+        };
+        let whole = Handle::<Panel>::new(whole);
         let controls = Panel::column()
             .gap(18.0)
             .with(
@@ -99,12 +111,21 @@ impl Component for Window {
             );
         let editor = CurveEditor::new(self.link.clone(), self.curve.clone());
         context.tree.update(whole, |whole, context| {
-            let row = Panel::row().gap(20.0);
+            let row = Panel::row()
+                .gap(20.0)
+                .narrow(NARROW, Panel::column().gap(20.0));
             let row = whole.add(row, Item::new().grow(1.0).min_size(0.0, 0.0), context);
             context.tree.update(row, |row, context| {
                 let left = Panel::column().gap(8.0);
-                let left = row.add(left, Item::new().grow(1.0).min_size(0.0, 0.0), context);
-                row.add(controls, Item::new().width(370.0).rigid(), context);
+                let left = row.add(left, Item::new().grow(1.0).min_size(0.0, 190.0), context);
+                row.add(
+                    controls,
+                    Item::new()
+                        .width(370.0)
+                        .rigid()
+                        .narrow(NARROW, Item::new().rigid()),
+                    context,
+                );
                 context.tree.update(left, |left, context| {
                     let editor = left.add(editor, Item::new().grow(1.0), context);
                     let bottom = Panel::row().gap(8.0).align(Align::Center);
@@ -122,7 +143,7 @@ impl Component for Window {
                         });
                         let undo = bottom.add(undo, Item::new().rigid(), context);
                         let redo = bottom.add(redo, Item::new().rigid(), context);
-                        let help = Label::new("Double-click adds or removes a point").weak();
+                        let help = Label::new(HELP).weak();
                         bottom.add(help, Item::new().grow(1.0).min_size(0.0, 0.0), context);
                         context.tree.update(editor, |editor, context| {
                             editor.buttons = Some([undo, redo]);
@@ -371,7 +392,7 @@ impl Component for CurveEditor {
 
     fn measure(&self, _fonts: &mut Fonts, _theme: &Theme, width: Option<f64>) -> Size {
         let width = width.unwrap_or(300.0);
-        Size::new(width, width.min(300.0))
+        Size::new(width, width.min(200.0))
     }
 
     fn describe(&self, size: Size, _theme: &Theme) -> Option<Description> {

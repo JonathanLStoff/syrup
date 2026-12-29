@@ -1,4 +1,5 @@
 use syrup_audio_basics::{Channels, ChannelsMut};
+use syrup_rt::Workgroup;
 
 /// The audio that will run.
 #[derive(Clone, Debug, PartialEq)]
@@ -10,6 +11,8 @@ pub struct StreamInfo {
     pub outputs: usize,
     pub input_name: Option<String>,
     pub output_name: Option<String>,
+    /// The workgroup of the audio thread, on macOS.
+    pub workgroup: Option<Workgroup>,
 }
 
 /// Makes the sound for a device.

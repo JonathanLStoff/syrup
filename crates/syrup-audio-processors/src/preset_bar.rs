@@ -16,6 +16,7 @@ use crate::EditorLink;
 const KEPT: &str = "syrup.preset";
 const CHECK: Duration = Duration::from_millis(250);
 const LIST_SIZE: Size = Size::new(380.0, 340.0);
+const TOUCH_HEIGHT: f64 = 480.0;
 /// How wide the marks at the end of a row are.
 const MARK: f64 = 26.0;
 /// The room for the scroll bar.
@@ -119,15 +120,23 @@ impl PresetBar {
     }
 
     fn open(link: &EditorLink, presets: &Shared, context: &mut Context<'_>) {
-        let corner = context.tree.position(context.id());
-        let anchor = context.size().to_rect() + corner.to_vec2();
-        let size = Size::new(LIST_SIZE.width.max(anchor.width()), LIST_SIZE.height);
+        let theme = context.theme();
+        let row = context.tree.parent(context.id());
+        let anchor = row
+            .filter(|_| theme.is_touch)
+            .unwrap_or_else(|| context.id());
+        let corner = context.tree.position(anchor);
+        let anchor = context.tree.bounds(anchor).size().to_rect() + corner.to_vec2();
+        let size = if theme.is_touch {
+            Size::new(anchor.width(), TOUCH_HEIGHT)
+        } else {
+            Size::new(LIST_SIZE.width.max(anchor.width()), LIST_SIZE.height)
+        };
         let list = PresetList {
             link: link.clone(),
             presets: Rc::clone(presets),
             content: None,
         };
-        let theme = context.theme();
         Popover::open(context.tree, list, anchor, size, theme);
     }
 }

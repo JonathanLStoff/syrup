@@ -17,8 +17,17 @@ use crate::input::{Event, Pointer, PointerButton, PointerKind};
 use crate::theme::Theme;
 use crate::{AccessAction, AccessNode, Description, Panel, ScrollView};
 
+/// How far a finger moves before it scrolls.
+pub(crate) const SLOP: f64 = 8.0;
 const DOUBLE_CLICK: Duration = Duration::from_millis(500);
-const DOUBLE_CLICK_DISTANCE: f64 = 4.0;
+/// How far apart the two clicks of a double click may be.
+fn click_distance(pointer: &Pointer) -> f64 {
+    if pointer.kind == PointerKind::Touch {
+        24.0
+    } else {
+        4.0
+    }
+}
 const MOST_AREAS: usize = 8;
 /// Stops components that answer each other forever, because that would freeze the host.
 const MOST_REACTIONS: usize = 100_000;
@@ -173,7 +182,7 @@ pub struct Tree {
     /// What the host wants, for the window to follow.
     #[cfg(all(
         feature = "window",
-        any(windows, target_os = "macos", target_os = "linux")
+        any(windows, target_os = "ios", target_os = "macos", target_os = "linux")
     ))]
     pub(crate) zoom: f64,
 }
@@ -216,7 +225,7 @@ impl Tree {
             animator: Animator::new(),
             #[cfg(all(
                 feature = "window",
-                any(windows, target_os = "macos", target_os = "linux")
+                any(windows, target_os = "ios", target_os = "macos", target_os = "linux")
             ))]
             zoom: 1.0,
         };
@@ -553,12 +562,29 @@ impl Tree {
         if old.size() != bounds.size() {
             self.place(id);
         }
+        if id == self.root && old.width() != bounds.width() {
+            self.place_narrow_panels();
+        }
         if id == self.root {
             for child in self.nodes[id].children.clone() {
                 if self.nodes.get(child).is_some_and(|node| node.is_overlay) {
                     self.set_bounds(child, bounds.size().to_rect());
                 }
             }
+        }
+    }
+
+    /// Panels can change with the width of the window, even if they keep their own size.
+    fn place_narrow_panels(&mut self) {
+        let is_changing = |id: &ComponentId| {
+            let component: Option<&dyn Any> =
+                self.nodes[*id].component.as_deref().map(|it| it as _);
+            let panel = component.and_then(|component| component.downcast_ref::<Panel>());
+            panel.is_some_and(Panel::has_narrow)
+        };
+        let panels: Vec<_> = self.nodes.keys().filter(is_changing).collect();
+        for panel in panels {
+            self.place(panel);
         }
     }
 
@@ -940,8 +966,16 @@ impl Tree {
     fn pointer_moved(&mut self, event: &Event, pointer: &Pointer) -> bool {
         let captor = self.captures.iter().find(|(id, _)| *id == pointer.id);
         if let Some((_, captor)) = captor.copied() {
+            if let Some(view) = self.view_to_scroll(captor, pointer) {
+                self.release(pointer.id, &Event::Cancel);
+                let event = Event::Down(*pointer).moved(-self.position(view).to_vec2());
+                self.send(view, &event);
+                self.captures.push((pointer.id, view));
+                self.last_click = None;
+                return true;
+            }
             let is_far = |click: &mut Click| {
-                click.pointer.position.distance(pointer.position) >= DOUBLE_CLICK_DISTANCE
+                click.pointer.position.distance(pointer.position) >= click_distance(pointer)
             };
             self.last_click.take_if(is_far);
             let event = Event::Drag(*pointer).moved(-self.position(captor).to_vec2());
@@ -956,6 +990,20 @@ impl Tree {
         self.bubble_at(pointer.position, event)
     }
 
+    /// The view that a finger scrolls instead of pressing the component where it went down.
+    fn view_to_scroll(&self, captor: ComponentId, pointer: &Pointer) -> Option<ComponentId> {
+        let click = self.last_click.as_ref()?;
+        let is_scrolling = pointer.kind == PointerKind::Touch
+            && click.pointer.id == pointer.id
+            && click.pointer.position.distance(pointer.position) > SLOP;
+        let component = self.nodes.get(captor)?.component.as_ref()?;
+        if !is_scrolling || component.drags() {
+            return None;
+        }
+        let outer = self.path(captor).skip(1);
+        outer.into_iter().find(|id| self.is_scroll_view(*id))
+    }
+
     fn pointer_down(&mut self, mut pointer: Pointer) -> bool {
         let now = Instant::now();
         let last = self.last_click.as_ref();
@@ -963,7 +1011,7 @@ impl Tree {
             last.pointer.button == pointer.button
                 && last.pointer.kind == pointer.kind
                 && now.duration_since(last.time) < DOUBLE_CLICK
-                && last.pointer.position.distance(pointer.position) < DOUBLE_CLICK_DISTANCE
+                && last.pointer.position.distance(pointer.position) < click_distance(&pointer)
         });
         pointer.clicks = last.map_or(1, |last| last.pointer.clicks + 1);
         self.last_click = Some(Click { pointer, time: now });

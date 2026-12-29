@@ -9,7 +9,8 @@ use crate::{EditorHost, ParamEdit, ParamStore};
 
 const FORMAT: &str = "syrup-preset";
 const FORMAT_VERSION: u64 = 1;
-const EXTENSION: &str = "syruppreset";
+/// The ending of preset files, without the dot.
+pub const PRESET_EXTENSION: &str = "syruppreset";
 const LARGEST_FILE: u64 = 16 << 20;
 const MOST_UNDO_STEPS: usize = 64;
 
@@ -71,6 +72,13 @@ pub struct PresetEntry {
     pub info: PresetInfo,
     pub is_factory: bool,
     source: Source,
+}
+
+impl PresetEntry {
+    /// Whether the preset is part of the plugin and not a file.
+    pub fn is_embedded(&self) -> bool {
+        matches!(self.source, Source::Embedded(_))
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -271,12 +279,22 @@ impl PresetManager {
         &self.user_folder
     }
 
+    /// The folder of [`PresetManager::factory_folder`].
+    pub fn installed_folder(&self) -> Option<&Path> {
+        self.factory_folder.as_deref()
+    }
+
+    /// Whether presets are part of the plugin.
+    pub fn has_embedded(&self) -> bool {
+        !self.embedded.is_empty()
+    }
+
     /// Reads the preset folders and favorites again.
     pub fn refresh(&mut self) -> io::Result<()> {
         self.entries.clear();
         self.problems.clear();
         for (path, bytes) in self.embedded {
-            if path.ends_with(&format!(".{EXTENSION}")) {
+            if path.ends_with(&format!(".{PRESET_EXTENSION}")) {
                 self.add(format!("factory/{path}"), Source::Embedded(bytes));
             }
         }
@@ -289,7 +307,7 @@ impl PresetManager {
     }
 
     fn add_folder(&mut self, prefix: &str, folder: &Path) -> io::Result<()> {
-        let files = match find_files(folder, &[EXTENSION]) {
+        let files = match find_files(folder, &[PRESET_EXTENSION]) {
             Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(()),
             files => files?,
         };
@@ -425,6 +443,26 @@ impl PresetManager {
         to_text(&file)
     }
 
+    /// Reads a preset of the list without loading it.
+    pub fn preset(&self, id: &str) -> Result<Preset, PresetError> {
+        self.read(&self.entry(id)?.source)
+    }
+
+    /// Reads a preset file without loading it.
+    pub fn open(&self, path: &Path) -> Result<Preset, PresetError> {
+        self.decode(&read_limited(path)?)
+    }
+
+    /// Loads a preset for a host, without steps that a user could take back.
+    pub fn apply(&self, preset: &Preset, params: &ParamStore) {
+        if let Some(load) = &self.load_data {
+            load(&preset.data);
+        }
+        for (index, value) in values_of(preset, params).into_iter().enumerate() {
+            params.set(index, value);
+        }
+    }
+
     fn data_now(&self) -> Value {
         self.save_data.as_ref().map_or(Value::Null, |save| save())
     }
@@ -553,7 +591,7 @@ impl PresetManager {
         if name.is_empty() {
             return Err(PresetError::NoName);
         }
-        let file = format!("{}.{EXTENSION}", safe_file_name(&name));
+        let file = format!("{}.{PRESET_EXTENSION}", safe_file_name(&name));
         let path = self.user_folder.join(&file);
         if !replace && path.exists() {
             return Err(PresetError::Exists(name));
