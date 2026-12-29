@@ -505,9 +505,9 @@ dependencies = [
 
 [[package]]
 name = "atome"
-version = "0.8.24"
+version = "0.8.25"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2cd7d27966db8283be8142eeec041413ce3e7ca1cd01a058a6c036b8fd380bb1"
+checksum = "a7d5a6221ec21b8f9ef861f03eae5933175531011a2fe0c4592ec44e0488c977"
 dependencies = [
  "atomic-queue",
  "clap-sys",
@@ -1747,6 +1747,15 @@ dependencies = [
 name = "example-phaser"
 version = "0.1.0"
 dependencies = [
+ "syrup",
+ "syrup-build",
+]
+
+[[package]]
+name = "example-reverb"
+version = "0.1.0"
+dependencies = [
+ "base64",
  "syrup",
  "syrup-build",
 ]
@@ -5775,7 +5784,9 @@ dependencies = [
  "cursor-icon",
  "keyboard-types",
  "muda",
+ "objc2 0.6.5",
  "objc2-app-kit 0.3.2",
+ "objc2-core-foundation",
  "raw-window-handle",
  "slotmap",
  "syrup-animation",

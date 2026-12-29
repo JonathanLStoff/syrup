@@ -21,7 +21,9 @@ window = [
     "dep:arboard",
     "dep:baseview",
     "dep:muda",
+    "dep:objc2",
     "dep:objc2-app-kit",
+    "dep:objc2-core-foundation",
     "dep:raw-window-handle",
     "dep:syrup-events",
     "dep:windows-sys",
@@ -60,6 +62,8 @@ windows-sys = { workspace = true, optional = true, features = [
 
 [target.'cfg(target_os = "macos")'.dependencies]
 accesskit_macos = { workspace = true, optional = true }
+objc2 = { workspace = true, optional = true }
+objc2-core-foundation = { workspace = true, optional = true, features = ["CFCGTypes", "objc2"] }
 objc2-app-kit = { workspace = true, optional = true, features = [
     "objc2-core-foundation",
     "NSGraphics",

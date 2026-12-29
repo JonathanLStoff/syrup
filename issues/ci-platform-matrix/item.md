@@ -59,3 +59,7 @@ make check-platforms lints 14 targets, ARM64 and x86. It found that SYRUP did no
 ### 2026-12-28T14:45:08Z · @claude
 
 Added .github/workflows/checks.yml. Its commands pass locally, but the workflow has not run on GitHub because nothing is pushed. Missing: distro containers and Wine.
+
+### 2026-12-29T03:08:52Z · @claude
+
+First run on GitHub, 2026-12-28. It found and we fixed: a crash on macOS when a native window closes (accesskit_macos kept classes that baseview had destroyed), VST3 hosting that did not compile on ARM Linux (atome 0.8.25), two examples that needed Rust 1.86, dead code on iOS, and a missing unzip on Windows. Native windows on 32-bit Windows are in native-window-win32.

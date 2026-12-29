@@ -7,6 +7,16 @@ Leave it empty to keep the current answer. Everything else in this file is rebui
 
 # Waiting for you
 
+## Open native windows on 32-bit Windows
+
+Plugins with native windows do not build for 32-bit Windows yet. Plugins with web windows do. *(syrup/native-window-win32, open)*
+
+- **Where to fix it:** Should the fix go to the baseview project first, with a fork of ours only if they do not take it?
+  - Rec: Yes. It is one line, and a fork would need care for ever.
+<!-- syrup/native-window-win32 Q1 -->
+  - **New answer:** 
+<!-- end -->
+
 ## Build and check the Tauri shell on Android and iOS
 
 Runs the Tauri example on a phone. *(syrup/tauri-mobile-check, open)*

@@ -53,7 +53,7 @@ impl Bridge {
         asked: impl FnMut(ActionRequest) + Send + 'static,
     ) -> Option<Self> {
         Some(Self {
-            adapter: system::Adapter::new(window, Activation(activated), Requests(asked))?,
+            adapter: system::Adapter::of(window, Activation(activated), Requests(asked))?,
             ids: HashMap::new(),
             keys: HashMap::new(),
             next: 1,
@@ -319,7 +319,7 @@ mod system {
     pub(super) struct Adapter(SubclassingAdapter);
 
     impl Adapter {
-        pub(super) fn new(
+        pub(super) fn of(
             window: &WindowContext,
             activation: impl ActivationHandler + Send + 'static,
             actions: impl ActionHandler + Send + 'static,
@@ -349,15 +349,14 @@ mod system {
 
 #[cfg(target_os = "macos")]
 mod system {
-    use accesskit::{ActionHandler, ActivationHandler, TreeUpdate};
-    use accesskit_macos::SubclassingAdapter;
+    use accesskit::{ActionHandler, ActivationHandler};
     use baseview::WindowContext;
     use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 
-    pub(super) struct Adapter(SubclassingAdapter);
+    pub(super) use crate::access_macos::ViewAdapter as Adapter;
 
     impl Adapter {
-        pub(super) fn new(
+        pub(super) fn of(
             window: &WindowContext,
             activation: impl ActivationHandler + Send + 'static,
             actions: impl ActionHandler + Send + 'static,
@@ -365,22 +364,8 @@ mod system {
             let RawWindowHandle::AppKit(handle) = window.window_handle().ok()?.as_raw() else {
                 return None;
             };
-            // SAFETY: the view is live, and the window drops this before the view goes away.
-            let adapter =
-                unsafe { SubclassingAdapter::new(handle.ns_view.as_ptr(), activation, actions) };
-            Some(Self(adapter))
-        }
-
-        pub(super) fn update(&mut self, update: TreeUpdate) {
-            if let Some(events) = self.0.update_if_active(|| update) {
-                events.raise();
-            }
-        }
-
-        pub(super) fn set_focused(&mut self, is_focused: bool) {
-            if let Some(events) = self.0.update_view_focus_state(is_focused) {
-                events.raise();
-            }
+            // SAFETY: the view of an open window is live, and windows run on the main thread.
+            unsafe { Self::new(handle.ns_view.as_ptr().cast(), activation, actions) }
         }
     }
 }
@@ -400,7 +385,7 @@ mod system {
     }
 
     impl Adapter {
-        pub(super) fn new(
+        pub(super) fn of(
             _window: &WindowContext,
             activation: impl ActivationHandler + Send + 'static,
             actions: impl ActionHandler + Send + 'static,

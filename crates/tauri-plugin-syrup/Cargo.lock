@@ -115,9 +115,9 @@ dependencies = [
 
 [[package]]
 name = "atome"
-version = "0.8.24"
+version = "0.8.25"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2cd7d27966db8283be8142eeec041413ce3e7ca1cd01a058a6c036b8fd380bb1"
+checksum = "a7d5a6221ec21b8f9ef861f03eae5933175531011a2fe0c4592ec44e0488c977"
 dependencies = [
  "atomic-queue",
  "cpal",

@@ -352,7 +352,7 @@ impl EqProcessor {
         (is_open && (1..=BANDS).contains(&band)).then(|| band - 1)
     }
 
-    fn write_tap(&mut self, tap: usize, block: &dyn Channels<f32>) {
+    fn write_tap(&mut self, tap: usize, block: &dyn ChannelsMut<f32>) {
         let channels = block.channel_count().clamp(1, 2);
         self.average.clear();
         self.average.extend_from_slice(block.channel(0));
@@ -408,7 +408,7 @@ impl AudioProcessor for EqProcessor {
         self.set_targets();
         let frames = block.audio.frames();
         let channels = block.audio.channel_count().min(2);
-        self.write_tap(0, &*block.audio);
+        self.write_tap(0, block.audio);
         let buffers = self.sound.iter_mut().chain([&mut self.before]);
         for buffer in buffers.chain([&mut self.solo_sound]) {
             if buffer.set_frames(frames).is_err() {
@@ -453,6 +453,6 @@ impl AudioProcessor for EqProcessor {
                 }
             }
         }
-        self.write_tap(1, &*block.audio);
+        self.write_tap(1, block.audio);
     }
 }

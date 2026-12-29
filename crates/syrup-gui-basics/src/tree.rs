@@ -171,7 +171,10 @@ pub struct Tree {
     records: Option<Vec<PaintRecord>>,
     animator: Animator<Self>,
     /// What the host wants, for the window to follow.
-    #[cfg(feature = "window")]
+    #[cfg(all(
+        feature = "window",
+        any(windows, target_os = "macos", target_os = "linux")
+    ))]
     pub(crate) zoom: f64,
 }
 
@@ -211,7 +214,10 @@ impl Tree {
             depth: 0,
             records: None,
             animator: Animator::new(),
-            #[cfg(feature = "window")]
+            #[cfg(all(
+                feature = "window",
+                any(windows, target_os = "macos", target_os = "linux")
+            ))]
             zoom: 1.0,
         };
         tree.call(id, |component, context| component.attached(context));
@@ -414,7 +420,10 @@ impl Tree {
         self.has_new_menus = true;
     }
 
-    #[cfg(feature = "window")]
+    #[cfg(all(
+        feature = "window",
+        any(windows, target_os = "macos", target_os = "linux")
+    ))]
     pub(crate) fn take_new_menus(&mut self) -> bool {
         std::mem::take(&mut self.has_new_menus)
     }

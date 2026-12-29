@@ -22,6 +22,10 @@ PLUGIN ?= $(notdir $(wildcard examples/plugins/*))
 FLAGS ?=
 comma := ,
 
+# Crates with native windows. They need Rust 1.96, and baseview does not compile on 32-bit Windows.
+NATIVE := syrup-graphics syrup-gui-basics syrup-audio-processors \
+	example-limiter-gate example-phaser example-spectrum-loudness-meter example-waveshaper-crusher
+
 .DEFAULT_GOAL := help
 
 .PHONY: help check check-oldest-rust lint fmt build build-release clean board board-html decisions check-platforms \
@@ -80,17 +84,18 @@ build-linux:
 	$(call bundle,--target $(if $(filter aarch64,$(shell uname -m)),aarch64,x86_64)-unknown-linux-gnu)
 
 check-oldest-rust:
-	$(CARGO) check --workspace --exclude syrup-audio-formats --exclude syrup-audio-devices --exclude syrup-audio-utils --exclude syrup-graphics --exclude syrup-gui-basics --exclude syrup-audio-processors --all-targets
+	$(CARGO) check --workspace $(addprefix --exclude ,syrup-audio-formats syrup-audio-devices syrup-audio-utils $(NATIVE)) --all-targets
 
 lint:
-	$(CARGO) clippy --workspace --exclude syrup-audio-devices --all-features --all-targets -- -D warnings
+	$(CARGO) clippy --workspace --exclude syrup-audio-devices $(if $(SYRUP_AAX_SDK_PATH),,--exclude "example-*") --all-features --all-targets -- -D warnings
+	$(if $(SYRUP_AAX_SDK_PATH),,$(CARGO) clippy --package "example-*" --features standalone --all-targets -- -D warnings)
 	$(CARGO) clippy --package syrup-audio-devices --features jack,winrt-midi --all-targets -- -D warnings
 	$(CARGO) clippy --manifest-path crates/tauri-plugin-syrup/Cargo.toml --workspace -- -D warnings
 
 check-platforms: $(addprefix check-platform-,$(PLATFORMS))
 
 check-platform-%:
-	$(CARGO) clippy $(if $(findstring linux,$*),--package syrup,--workspace) --target $* -- -D warnings
+	$(CARGO) clippy $(if $(findstring linux,$*),--package syrup,--workspace $(if $(findstring i686,$*),$(addprefix --exclude ,$(NATIVE)))) --target $* -- -D warnings
 
 fmt:
 	$(CARGO) fmt --all

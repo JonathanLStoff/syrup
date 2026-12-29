@@ -17,6 +17,7 @@ const MAX_WAITING_EVENTS: usize = 1024;
 enum Waiting {
     Event(String, Value),
     Script(String),
+    StateChanged,
 }
 
 /// Sends events and scripts to the page.
@@ -35,6 +36,12 @@ impl WebEvents {
     /// Runs JavaScript in the page.
     pub fn run(&self, script: &str) {
         self.push(Waiting::Script(script.to_owned()));
+    }
+
+    /// Tells the host that [`Plugin::save_extra`](syrup_audio_processors_headless::Plugin::save_extra)
+    /// returns something new, so that it asks to save the project. Parameters do this by themselves.
+    pub fn state_changed(&self) {
+        self.push(Waiting::StateChanged);
     }
 
     fn push(&self, item: Waiting) {
@@ -174,10 +181,22 @@ impl Bridge {
         if !values.is_empty() {
             scripts.push(receive(values, Vec::new()));
         }
-        scripts.extend(self.events.0.take().into_iter().map(|item| match item {
-            Waiting::Event(name, data) => receive(Vec::new(), vec![json!([name, data])]),
-            Waiting::Script(script) => script,
-        }));
+        scripts.extend(
+            self.events
+                .0
+                .take()
+                .into_iter()
+                .filter_map(|item| match item {
+                    Waiting::Event(name, data) => {
+                        Some(receive(Vec::new(), vec![json!([name, data])]))
+                    }
+                    Waiting::Script(script) => Some(script),
+                    Waiting::StateChanged => {
+                        self.host.state_changed();
+                        None
+                    }
+                }),
+        );
         scripts
     }
 

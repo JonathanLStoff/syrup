@@ -84,7 +84,7 @@ jobs:
           mkdir validators && cd validators
           gh release download v1.0.4 -R Tracktion/pluginval -p "pluginval_${RUNNER_OS}.zip"
           gh release download 0.4.1 -R free-audio/clap-validator -p "$CLAP_FILE"
-          for file in *.zip; do unzip -qo "$file"; done
+          for file in *.zip; do unzip -qo "$file" || 7z x -y "$file" > /dev/null; done
           for file in *.tar.gz; do if [ -e "$file" ]; then tar -xzf "$file"; fi; done
           suffix=$([ "$RUNNER_OS" = Windows ] && echo .exe || true)
           find_tool() { find "$PWD" -type f -name "$1$suffix" | head -n 1; }

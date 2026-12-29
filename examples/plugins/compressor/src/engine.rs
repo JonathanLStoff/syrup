@@ -170,12 +170,11 @@ impl AudioProcessor for CompressorProcessor {
         self.mix.set_target(self.controls.mix.get() / 100.0);
         let (mut loudest, mut strongest) = (0.0f64, 0.0f64);
         for frame in 0..block.audio.frames() {
-            let source: &dyn Channels<f32> = match key {
-                Some(key) => key,
-                None => &*block.audio,
-            };
-            let level = (0..source.channel_count()).fold(0.0, |level: f64, channel| {
-                let sample = f64::from(source.channel(channel)[frame]);
+            let channels = key.map_or(block.audio.channel_count(), Channels::channel_count);
+            let level = (0..channels).fold(0.0, |level: f64, channel| {
+                let source =
+                    key.map_or_else(|| block.audio.channel(channel), |key| key.channel(channel));
+                let sample = f64::from(source[frame]);
                 level.max(self.key_filter.tick(channel, sample).high.abs())
             });
             let reduction = if is_optical {

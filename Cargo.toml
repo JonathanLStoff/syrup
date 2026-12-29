@@ -31,7 +31,7 @@ objc2-core-audio = { version = "0.3", default-features = false }
 windows = "0.62"
 syrup-audio-utils = { path = "crates/syrup-audio-utils", version = "0.1.0" }
 syrup-audio-devices = { path = "crates/syrup-audio-devices", version = "0.1.0" }
-atome = { version = "0.8.24", features = ["import"] }
+atome = { version = "0.8.25", features = ["import"] }
 lofty = "0.24"
 ogg = "0.9"
 opusic-c = "1.6"
@@ -82,6 +82,7 @@ toml = "0.8"
 vst3 = "0.3"
 windows-sys = "0.61"
 x11rb = "0.13"
+objc2 = "0.6"
 objc2-app-kit = { version = "0.3", default-features = false }
 accesskit = "0.25"
 accesskit_macos = "0.27"

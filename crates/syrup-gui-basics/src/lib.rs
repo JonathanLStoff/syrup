@@ -10,6 +10,8 @@ mod access;
     any(windows, target_os = "macos", target_os = "linux")
 ))]
 mod access_bridge;
+#[cfg(all(feature = "window", target_os = "macos"))]
+mod access_macos;
 #[cfg(all(feature = "window", any(windows, target_os = "macos")))]
 mod app_menu;
 mod clipboard;
