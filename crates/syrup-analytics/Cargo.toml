@@ -1,0 +1,16 @@
+[package]
+name = "syrup-analytics"
+description = "Collects usage statistics for SYRUP apps once the user agrees."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+getrandom.workspace = true
+syrup-core = { workspace = true, features = ["http"] }
+thiserror.workspace = true

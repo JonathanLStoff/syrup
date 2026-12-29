@@ -7,6 +7,22 @@ Leave it empty to keep the current answer. Everything else in this file is rebui
 
 # Waiting for you
 
+## Add analytics event collection
+
+Optional usage statistics for apps, with privacy controls. *(syrup/analytics-events, testing)*
+
+- **Who sent it:** Should each installation have a random number that a withdrawn consent deletes, and nothing from the hardware?
+  - Rec: Yes. It counts installations without saying whose they are.
+<!-- syrup/analytics-events Q2 -->
+  - **New answer:** 
+<!-- end -->
+
+- **Where events go:** Should SYRUP post JSON to a server of the developer or a destination of their own, without support for one certain service?
+  - Rec: Yes. A `Destination` for any service is a few lines.
+<!-- syrup/analytics-events Q3 -->
+  - **New answer:** 
+<!-- end -->
+
 ## Export plugins as AUv3 app extensions
 
 Builds Audio Unit v3 plugins for macOS and iOS. *(syrup/auv3-export, testing)*
@@ -141,9 +157,35 @@ Feeds random data to the file readers to find crashes. *(syrup/fuzz-targets, tes
   - **New answer:** 
 <!-- end -->
 
+## Use less memory for scripts
+
+Scripts have no memory limit, so the engine should use little and give it back. *(syrup/javascript-memory, open)*
+
+- **Engines for each plugin:** Should an instance make its engine only when the first script runs?
+  - Rec: Yes. Most instances never run a script.
+<!-- syrup/javascript-memory Q1 -->
+  - **New answer:** 
+<!-- end -->
+
+## Add license keys and online unlocking
+
+License keys and online unlocking. *(syrup/license-key-unlock, testing)*
+
+- **License format:** Should a license be readable text with an Ed25519 signature, which can name computers, extra features and an end?
+  - Rec: Yes. The product can then check it without a connection, and the same text works from a server, a file or an email.
+<!-- syrup/license-key-unlock Q2 -->
+  - **New answer:** 
+<!-- end -->
+
+- **Connection:** Should the unlock request refuse servers without HTTPS, except on the same computer?
+  - Rec: Yes. It carries the password of the customer.
+<!-- syrup/license-key-unlock Q3 -->
+  - **New answer:** 
+<!-- end -->
+
 ## Make a new plugin need almost no setup
 
-A new plugin builds for every format at once, and its author writes only parameters, sound and window. *(syrup/make-new-plugin, in-progress)*
+A new plugin builds for every format at once, and its author writes only parameters, sound and window. *(syrup/make-new-plugin, testing)*
 
 - **Audio Unit codes:** Should the manufacturer code come from the vendor's name and the plugin code from the plugin's id?
   - Rec: Yes. The same project always gets the same codes, and two plugins of one vendor get different ones.
@@ -154,6 +196,38 @@ A new plugin builds for every format at once, and its author writes only paramet
 - **Window:** Should React stay the default, with `--ui none` for a window made from the parameters?
   - Rec: Yes. ADR-0004 makes React the default.
 <!-- syrup/make-new-plugin Q2 -->
+  - **New answer:** 
+<!-- end -->
+
+## Measure how much memory plugins use
+
+Shows how much memory each plugin and window takes, so that savings can be proven. *(syrup/memory-baseline, open)*
+
+- **What fails the check:** Should a rise of more than 10 percent over the stored result fail the check?
+  - Rec: Yes. Smaller changes come from the system and would raise false alarms.
+<!-- syrup/memory-baseline Q1 -->
+  - **New answer:** 
+<!-- end -->
+
+- **Which plugins:** Should it measure the Compressor, the Poly Synth and the Vocoder in release builds?
+  - Rec: Yes. They cover a small effect, an instrument and a large effect.
+<!-- syrup/memory-baseline Q2 -->
+  - **New answer:** 
+<!-- end -->
+
+## Implement MIDI-CI in syrup-midi-ci
+
+MIDI 2.0 devices discovering each other's abilities. *(syrup/midi-ci-protocol, testing)*
+
+- **No ports of its own:** Should a device take and give messages and leave the MIDI ports, threads and clock to the caller?
+  - Rec: Yes. The same code then works in a plugin, in an app and in a test.
+<!-- syrup/midi-ci-protocol Q2 -->
+  - **New answer:** 
+<!-- end -->
+
+- **Old protocol negotiation:** Should SYRUP leave out the messages that choose between MIDI 1.0 and 2.0, which MIDI-CI 1.2 dropped?
+  - Rec: Yes. UMP endpoints choose the protocol now, in `ump-endpoints-hotplug`.
+<!-- syrup/midi-ci-protocol Q3 -->
   - **New answer:** 
 <!-- end -->
 
@@ -201,6 +275,60 @@ Undo and redo for a plugin's knobs, inside the plugin, in every SYRUP plugin. *(
   - **New answer:** 
 <!-- end -->
 
+## Use less memory for each plugin instance
+
+Large projects open many instances, so each one should be small. *(syrup/plugin-instance-memory, open)*
+
+- **Plugins without MIDI:** Should a plugin that declares no MIDI get no event buffers at all?
+  - Rec: Yes. Its host sends no events, so nothing is lost.
+<!-- syrup/plugin-instance-memory Q1 -->
+  - **New answer:** 
+<!-- end -->
+
+- **Smaller buffers:** Should plugins with MIDI keep room for 4096 events in each block?
+  - Rec: Yes, until the measurement shows that it matters. Lost notes are worse than 80 KB.
+<!-- syrup/plugin-instance-memory Q2 -->
+  - **New answer:** 
+<!-- end -->
+
+## Use less memory for sounds and samples
+
+Instruments with many samples should load each sound once and store it small. *(syrup/sample-memory, open)*
+
+- **Sharing:** Should instances share sounds by the content of the file, and free them when the last one is gone?
+  - Rec: Yes. Two copies of one instrument then cost the samples once, even if the files have moved.
+<!-- syrup/sample-memory Q1 -->
+  - **New answer:** 
+<!-- end -->
+
+- **16-bit storage:** Should sounds from 16-bit files stay in 16 bits in memory and be converted while they play?
+  - Rec: Yes, if the measurement shows that playback stays fast enough. It halves the memory without a loss.
+<!-- syrup/sample-memory Q2 -->
+  - **New answer:** 
+<!-- end -->
+
+- **Streaming:** Should streaming long samples from the disk be a ticket of its own?
+  - Rec: Yes. It needs reading ahead and changes how voices start.
+<!-- syrup/sample-memory Q3 -->
+  - **New answer:** 
+<!-- end -->
+
+## Add the headless SVG parser and renderer
+
+Reads and draws SVG images. *(syrup/svg-renderer, testing)*
+
+- **Effects without shapes:** Should filters, masks, patterns and pictures inside of an SVG file become pixels at the scale of the screen, while everything else stays shapes?
+  - Rec: Yes. Both renderers then show the whole file, and the pixels are made again only when the size changes.
+<!-- syrup/svg-renderer Q2 -->
+  - **New answer:** 
+<!-- end -->
+
+- **Fonts in SVG text:** Should text use only the fonts that the app gives and Inter, and not the fonts of the computer?
+  - Rec: Yes. An image then looks the same on every computer.
+<!-- syrup/svg-renderer Q3 -->
+  - **New answer:** 
+<!-- end -->
+
 ## Build and check the Tauri shell on Android and iOS
 
 Runs the Tauri example on a phone. *(syrup/tauri-mobile-check, in-progress)*
@@ -224,6 +352,16 @@ Lets phone users choose audio and MIDI devices. *(syrup/tauri-mobile-settings, t
 - **Status bar:** Should the space behind the status bar take the plugin's color only when the text of the bar stays readable on it?
   - Rec: Yes. Tauri cannot change the color of that text.
 <!-- syrup/tauri-mobile-settings Q3 -->
+  - **New answer:** 
+<!-- end -->
+
+## Use less memory for open and closed windows
+
+Windows should share fonts and pictures, and give memory back when they close. *(syrup/window-memory, open)*
+
+- **Closed windows:** Should a closed native window free everything, even if it then opens a little slower?
+  - Rec: Yes. Most windows in a large project are closed.
+<!-- syrup/window-memory Q1 -->
   - **New answer:** 
 <!-- end -->
 
@@ -573,7 +711,7 @@ Lets VoiceOver on iPhones and TalkBack on Android read native SYRUP windows. *(s
 
 ## Add analytics event collection
 
-Optional usage statistics for apps, with privacy controls. *(syrup/analytics-events, open)*
+Optional usage statistics for apps, with privacy controls. *(syrup/analytics-events, testing)*
 
 - **Consent:** Should analytics send nothing until the user has agreed, instead of sending until they opt out?
   - Rec: Yes. Several privacy laws require consent first, and users trust it more.
@@ -1166,7 +1304,7 @@ Files, threads, logging and other basics. *(syrup/core-foundation, done)*
 
 ## Add the syrup-core HTTP client
 
-Web requests and downloads. *(syrup/core-http-client, in-progress)*
+Web requests and downloads. *(syrup/core-http-client, testing)*
 
 - **Async runtime posture for `syrup-core` HTTP/I/O:** Should `syrup-core` networking stay synchronous/thread-based by default (matching `atome`'s no-async-runtime design, e.g. `ureq` + optional Linux `libcurl` feature) with an optional `async` adapter feature, or require Tokio?
   - Rec: Keep `syrup-core` synchronous by default with zero mandatory async runtime (matching `atome`), plus an opt-in `libcurl` Linux transport feature.
@@ -1177,6 +1315,13 @@ Web requests and downloads. *(syrup/core-http-client, in-progress)*
 - **Encryption library:** Should HTTPS use the default library of rustls (aws-lc) instead of ring?
   - Rec: Yes. rustls has marked ring as outdated because it lacks protection against future quantum computers. The cost is that 32-bit Windows builds need NASM and CMake.
 <!-- syrup/core-http-client Q2 -->
+  - **New answer:** 
+<!-- end -->
+
+- **libcurl on macOS:** Should the `libcurl` feature also work on macOS, where the system has the library too?
+  - Rec: Yes. It costs nothing, and its tests then run on Macs. On other systems the feature has no effect.
+  - Current answer: yes, chosen by the agent.
+<!-- syrup/core-http-client Q3 -->
   - **New answer:** 
 <!-- end -->
 
@@ -2079,6 +2224,13 @@ Runs small JavaScript scripts inside an app or plugin. *(syrup/javascript-engine
   - **New answer:** 
 <!-- end -->
 
+- **Memory limit:** Q1 chose Boa and Q2 asks for a time and a memory limit, but the documentation of Boa 0.22 shows no memory limit. It limits loop turns, recursion and stack size, and it can pause a script after a budget of instructions, which allows a time limit between instructions. QuickJS-NG, through `rquickjs` 0.15, has a memory limit and an interrupt handler, but it needs a C compiler, and its README lists no ready bindings for iOS and Android. Should SYRUP keep Boa, with limits on time, loops, recursion and stack, and say in the documentation that memory is not limited?
+  - Rec: Yes. It builds everywhere without extra tools, and the time limit also bounds most scripts that fill the memory. Choose QuickJS-NG instead if scripts from strangers must run inside a DAW.
+  - Current answer: "No limit is fine but we need tickets for opimzing memory". Boa stays, without a memory limit. The tickets are `memory-baseline`, `plugin-instance-memory`, `window-memory`, `sample-memory` and `javascript-memory`.
+<!-- syrup/javascript-engine Q3 -->
+  - **New answer:** 
+<!-- end -->
+
 ## Build the Rust to JavaScript bridge and syrup:// assets
 
 Connects the React interface to the Rust code. *(syrup/js-bridge-resources, done)*
@@ -2139,7 +2291,7 @@ Activates licenses in the browser or offline, including trials. *(syrup/license-
 
 ## Add license keys and online unlocking
 
-License keys and online unlocking. *(syrup/license-key-unlock, open)*
+License keys and online unlocking. *(syrup/license-key-unlock, testing)*
 
 - **Server unreachable:** Should a plugin that was unlocked before keep working offline without a time limit?
   - Rec: Yes. Studio machines are often offline, and a session must open.
@@ -2205,7 +2357,7 @@ Builds LV2 plugins. *(syrup/lv2-export, testing)*
 
 ## Make a new plugin need almost no setup
 
-A new plugin builds for every format at once, and its author writes only parameters, sound and window. *(syrup/make-new-plugin, in-progress)*
+A new plugin builds for every format at once, and its author writes only parameters, sound and window. *(syrup/make-new-plugin, testing)*
 
 - **Instruments:** Should `cargo syrup new --kind instrument` create a small synth with voices?
   - Rec: Yes. Effects and instruments start very differently, and `syrup::dsp::synth` already does the hard part.
@@ -2255,7 +2407,7 @@ Sends work to the interface thread safely. *(syrup/message-loop, testing)*
 
 ## Implement MIDI-CI in syrup-midi-ci
 
-MIDI 2.0 devices discovering each other's abilities. *(syrup/midi-ci-protocol, open)*
+MIDI 2.0 devices discovering each other's abilities. *(syrup/midi-ci-protocol, testing)*
 
 - **Roles:** Should SYRUP implement both sides, initiator and responder, for all four parts?
   - Rec: Yes. Hosts need one side and plugins the other, and testing one needs its counterpart.
@@ -2275,7 +2427,7 @@ MIDI input and output on every platform. *(syrup/midi-device-io, testing)*
 
 ## Build the unified MIDI event buffer for process_block
 
-Holds the MIDI events a plugin receives and sends. *(syrup/midi-event-buffer, in-progress)*
+Holds the MIDI events a plugin receives and sends. *(syrup/midi-event-buffer, testing)*
 
 - **Internal plugin event representation:** Should `AudioProcessor` receive a unified `MidiEventBuffer` storing native UMP words internally (with zero-cost MIDI 1.0 view adapters for legacy processors)?
   - Rec: Yes — store UMP natively inside `MidiEventBuffer` with zero-allocation MIDI 1.0 compatibility adapters so MIDI 2.0 precision is never truncated.
@@ -2907,7 +3059,7 @@ Surround, Atmos and Ambisonics layouts. *(syrup/surround-channel-sets, testing)*
 
 ## Add the headless SVG parser and renderer
 
-Reads and draws SVG images. *(syrup/svg-renderer, open)*
+Reads and draws SVG images. *(syrup/svg-renderer, testing)*
 
 - **SVG crate:** Should this use `usvg` and `resvg`, without support for scripts and external links?
   - Rec: Yes. They are pure Rust, and leaving those out keeps untrusted files safe.

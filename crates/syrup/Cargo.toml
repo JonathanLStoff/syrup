@@ -37,7 +37,11 @@ core = ["dep:syrup-core"]
 events = ["core", "dep:syrup-events"]
 dialogs = ["events", "syrup-events/dialogs"]
 cryptography = ["dep:syrup-cryptography"]
+analytics = ["core", "http", "dep:syrup-analytics"]
+product-unlocking = ["core", "http", "cryptography", "dep:syrup-product-unlocking"]
 legacy-crypto = ["cryptography", "syrup-cryptography/legacy-crypto"]
+libcurl = ["http", "syrup-core/libcurl"]
+midi-ci = ["audio-basics", "core", "dep:syrup-midi-ci"]
 osc = ["dep:syrup-osc"]
 formats = ["audio-basics", "dep:syrup-audio-formats"]
 formats-legacy-lame = ["formats", "syrup-audio-formats/legacy-lame"]
@@ -49,6 +53,7 @@ dsp = ["audio-basics", "dep:syrup-dsp"]
 effects = ["dsp", "syrup-dsp/effects"]
 graphics = ["dep:syrup-graphics"]
 images = ["graphics", "syrup-graphics/codecs"]
+svg = ["graphics", "syrup-graphics/svg"]
 animation = ["dep:syrup-animation"]
 gui = ["processors", "events", "graphics", "animation", "dep:syrup-audio-processors", "dep:syrup-gui-basics", "syrup-audio-utils?/gui"]
 fft-fftw-shared = ["dsp", "syrup-dsp/fft-fftw-shared"]
@@ -64,7 +69,10 @@ syrup-audio-processors-headless = { workspace = true, optional = true }
 syrup-core = { workspace = true, optional = true }
 syrup-events = { workspace = true, optional = true }
 syrup-animation = { workspace = true, optional = true }
+syrup-analytics = { workspace = true, optional = true }
+syrup-product-unlocking = { workspace = true, optional = true }
 syrup-cryptography = { workspace = true, optional = true }
+syrup-midi-ci = { workspace = true, optional = true }
 syrup-osc = { workspace = true, optional = true }
 syrup-audio-processors = { workspace = true, optional = true }
 syrup-graphics = { workspace = true, optional = true }

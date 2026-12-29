@@ -9,6 +9,8 @@ pub use syrup_core as core;
 #[cfg(feature = "dsp")]
 pub use syrup_dsp as dsp;
 
+#[cfg(feature = "analytics")]
+pub use syrup_analytics as analytics;
 #[cfg(feature = "animation")]
 pub use syrup_animation as animation;
 #[cfg(feature = "devices")]
@@ -37,7 +39,11 @@ pub use syrup_graphics as graphics;
 pub use syrup_gui_basics as gui;
 #[cfg(feature = "webview")]
 pub use syrup_gui_extra as gui_extra;
+#[cfg(feature = "midi-ci")]
+pub use syrup_midi_ci as midi_ci;
 #[cfg(feature = "osc")]
 pub use syrup_osc as osc;
+#[cfg(feature = "product-unlocking")]
+pub use syrup_product_unlocking as product_unlocking;
 
 pub const FRAMEWORK_NAME: &str = "SYRUP";

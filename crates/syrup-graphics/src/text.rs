@@ -12,7 +12,7 @@ use vello_common::kurbo::{Point, Rect, Size};
 
 use crate::GraphicsError;
 
-const DEFAULT_FONT: &[u8] = include_bytes!("../fonts/Inter.ttf");
+pub(crate) const DEFAULT_FONT: &[u8] = include_bytes!("../fonts/Inter.ttf");
 
 /// Finds fonts and lays out text with them.
 ///

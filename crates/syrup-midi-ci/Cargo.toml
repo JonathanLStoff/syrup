@@ -1,0 +1,17 @@
+[package]
+name = "syrup-midi-ci"
+description = "MIDI Capability Inquiry: how MIDI 2.0 devices learn about each other."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+flate2.workspace = true
+syrup-audio-basics.workspace = true
+syrup-core.workspace = true
+thiserror.workspace = true

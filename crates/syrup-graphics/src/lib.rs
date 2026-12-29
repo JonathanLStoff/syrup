@@ -12,6 +12,8 @@ mod gpu;
 #[cfg(feature = "gpu")]
 mod shader;
 mod software;
+#[cfg(feature = "svg")]
+mod svg;
 mod text;
 #[cfg(feature = "window")]
 mod window;
@@ -24,6 +26,8 @@ pub use gpu::Gpu;
 #[cfg(feature = "gpu")]
 pub use shader::{GpuTexture, Shader};
 pub use software::SoftwareRenderer;
+#[cfg(feature = "svg")]
+pub use svg::Svg;
 pub use text::{Caret, Fonts, Slant, Step, Text, TextAlign, TextStyle};
 pub use vello_common::kurbo as geometry;
 pub use vello_common::peniko::{BlendMode, Color, Compose, Extend, Fill, Gradient, Mix};
@@ -46,6 +50,9 @@ pub enum GraphicsError {
     #[cfg(feature = "codecs")]
     #[error("the picture cannot be written: {0}")]
     Encode(String),
+    #[cfg(feature = "svg")]
+    #[error("the SVG image cannot be read: {0}")]
+    Svg(String),
     #[error("this is not a font file")]
     Font,
     #[error("no graphics card can draw this: {0}")]

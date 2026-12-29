@@ -14,6 +14,7 @@ use syrup_cryptography::{ed25519, rsa};
 use syrup_data_structures::Tree;
 use syrup_fuzz::{PLUGIN_ID, plugin};
 use syrup_graphics::{Image, ImageFormat};
+use syrup_midi_ci as ci;
 use syrup_osc::{Bundle, Message, Packet, Time, Value, encode};
 
 type Done = Result<(), Box<dyn Error>>;
@@ -152,6 +153,79 @@ fn messages(corpus: &Corpus) -> Done {
     Ok(())
 }
 
+fn device_messages(corpus: &Corpus) -> Done {
+    let muid = ci::Muid::random();
+    let id = ci::ProfileId::standard(0, 1, 1, 1);
+    let part = |kind, number, header: &str| {
+        let chunk = ci::PropertyChunk {
+            request: 1,
+            header: header.as_bytes().to_vec(),
+            count: 2,
+            number,
+            body: b"[1,".to_vec(),
+        };
+        ci::Message::Property(kind, chunk)
+    };
+    use ci::PropertyKind::{Get, GetReply, Set, Subscribe};
+    let messages = [
+        (
+            "profiles",
+            vec![ci::Message::Profiles, ci::Message::ProfileOn(id, 1)],
+        ),
+        (
+            "report",
+            vec![ci::Message::Process, ci::Message::Report(ci::Report::ALL)],
+        ),
+        (
+            "get",
+            vec![
+                part(Get, 1, r#"{"resource":"DeviceInfo"}"#),
+                part(Get, 2, ""),
+                part(GetReply, 1, r#"{"status":200}"#),
+            ],
+        ),
+        (
+            "set",
+            vec![
+                part(
+                    Set,
+                    1,
+                    r#"{"resource":"X","mutualEncoding":"zlib+Mcoded7"}"#,
+                ),
+                part(Set, 2, ""),
+            ],
+        ),
+        (
+            "subscribe",
+            vec![
+                part(Subscribe, 1, r#"{"command":"start","resource":"X"}"#),
+                part(Subscribe, 2, ""),
+                ci::Message::PropertiesReply {
+                    requests: 2,
+                    version: (0, 0),
+                },
+                ci::Message::Nak(ci::Response::new(0x38, ci::Response::TIMED_OUT)),
+            ],
+        ),
+    ];
+    for (name, messages) in messages {
+        let bytes = messages.into_iter().flat_map(|message| {
+            let packet = ci::Packet {
+                target: ci::Target::FunctionBlock,
+                version: 2,
+                source: muid,
+                destination: muid,
+                message,
+            };
+            packet.to_bytes()
+        });
+        corpus.add("midi_ci", name, bytes.collect::<Vec<_>>())?;
+    }
+    Ok(())
+}
+
+const SVG: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 60"><defs><linearGradient id="l"><stop stop-color="red"/><stop offset="1" stop-opacity=".3"/></linearGradient><radialGradient id="r" fx=".3"><stop stop-color="#fff"/><stop offset="1"/></radialGradient><clipPath id="c"><circle cx="40" cy="30" r="20"/></clipPath><mask id="m"><rect width="80" height="60" fill="url(#r)"/></mask><filter id="f"><feGaussianBlur stdDeviation="3"/></filter><pattern id="p" width="8" height="8"><path d="M1 1h4v4z"/></pattern></defs><g clip-path="url(#c)" opacity=".5"><rect width="60" height="40" rx="4" fill="url(#l)" stroke="url(#r)" stroke-width="3" stroke-dasharray="4 2"/></g><rect width="40" height="30" mask="url(#m)" filter="url(#f)" fill="url(#p)" transform="rotate(9)"/><text x="8" y="38" font-size="20">Ab</text></svg>"##;
+
 fn keys(corpus: &Corpus) -> Done {
     let key = rsa::PrivateKey::generate(2048)?;
     corpus.add("keys", "private.pem", key.to_pem()?)?;
@@ -173,6 +247,7 @@ fn main() -> Done {
     trees(&corpus)?;
     states(&corpus)?;
     messages(&corpus)?;
+    device_messages(&corpus)?;
     keys(&corpus)?;
     let picture = Image::from_rgba(4, 3, (0..48).map(|byte| byte * 5).collect())?;
     for (name, format) in [
@@ -182,6 +257,7 @@ fn main() -> Done {
     ] {
         corpus.add("image", name, picture.encode(format)?)?;
     }
+    corpus.add("svg", "effects", SVG)?;
     corpus.add("archive", "gzip", archive::gzip(b"syrup syrup syrup")?)?;
     corpus.add("archive", "zip", ZIP)?;
     Ok(())

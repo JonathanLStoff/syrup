@@ -40,6 +40,7 @@ allow = [
 # SYRUP itself. The file LICENSE names this licence, and cargo-deny does not know it.
 clarify = [
     { crate = "syrup", expression = "LicenseRef-MITNC-1.0", license-files = [] },
+    { crate = "syrup-analytics", expression = "LicenseRef-MITNC-1.0", license-files = [] },
     { crate = "syrup-animation", expression = "LicenseRef-MITNC-1.0", license-files = [] },
     { crate = "syrup-audio-basics", expression = "LicenseRef-MITNC-1.0", license-files = [] },
     { crate = "syrup-audio-devices", expression = "LicenseRef-MITNC-1.0", license-files = [] },
@@ -60,7 +61,9 @@ clarify = [
     { crate = "syrup-gui-basics", expression = "LicenseRef-MITNC-1.0", license-files = [] },
     { crate = "syrup-gui-extra", expression = "LicenseRef-MITNC-1.0", license-files = [] },
     { crate = "syrup-macros", expression = "LicenseRef-MITNC-1.0", license-files = [] },
+    { crate = "syrup-midi-ci", expression = "LicenseRef-MITNC-1.0", license-files = [] },
     { crate = "syrup-osc", expression = "LicenseRef-MITNC-1.0", license-files = [] },
+    { crate = "syrup-product-unlocking", expression = "LicenseRef-MITNC-1.0", license-files = [] },
     { crate = "syrup-rt", expression = "LicenseRef-MITNC-1.0", license-files = [] },
 ]
 

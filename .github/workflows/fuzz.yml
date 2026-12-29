@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [archive, audio, image, json, keys, midi, osc, preset, state, tree, xml]
+        target: [archive, audio, image, json, keys, midi, midi_ci, osc, preset, state, svg, tree, xml]
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y cmake

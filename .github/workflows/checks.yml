@@ -18,7 +18,7 @@ defaults:
     shell: bash
 
 env:
-  LINUX_PACKAGES: cmake libasound2-dev libjack-jackd2-dev libwebkit2gtk-4.1-dev libxdo-dev
+  LINUX_PACKAGES: cmake libasound2-dev libcurl4-openssl-dev libjack-jackd2-dev libwebkit2gtk-4.1-dev libxdo-dev
 
 jobs:
   desktop:

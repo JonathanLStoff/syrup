@@ -1,0 +1,17 @@
+[package]
+name = "syrup-product-unlocking"
+description = "Signed licenses that unlock SYRUP plugins and apps."
+version.workspace = true
+edition.workspace = true
+rust-version = "1.87"
+license-file.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+base64.workspace = true
+syrup-core = { workspace = true, features = ["http"] }
+syrup-cryptography.workspace = true
+thiserror.workspace = true

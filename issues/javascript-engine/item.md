@@ -32,7 +32,14 @@ Part of `js-crypto-analytics-unlock`, which holds the full goal and references.
 
 ➡️ Yes. A user script must not freeze the DAW.
 
+---
+
+❓ **Q3** - **Memory limit**: Q1 chose Boa and Q2 asks for a time and a memory limit, but the documentation of Boa 0.22 shows no memory limit. It limits loop turns, recursion and stack size, and it can pause a script after a budget of instructions, which allows a time limit between instructions. QuickJS-NG, through `rquickjs` 0.15, has a memory limit and an interrupt handler, but it needs a C compiler, and its README lists no ready bindings for iOS and Android. Should SYRUP keep Boa, with limits on time, loops, recursion and stack, and say in the documentation that memory is not limited?
+
+➡️ Yes. It builds everywhere without extra tools, and the time limit also bounds most scripts that fill the memory. Choose QuickJS-NG instead if scripts from strangers must run inside a DAW.
+
 ## Decided
 
 - 2026-12-28, Q1: yes, the recommended answer.
 - 2026-12-28, Q2: yes, the recommended answer.
+- 2026-12-29, Q3: "No limit is fine but we need tickets for opimzing memory". Boa stays, without a memory limit. The tickets are `memory-baseline`, `plugin-instance-memory`, `window-memory`, `sample-memory` and `javascript-memory`.

@@ -18,7 +18,8 @@ syrup-audio-processors-headless = { path = "../crates/syrup-audio-processors-hea
 syrup-core = { path = "../crates/syrup-core", features = ["archive"] }
 syrup-cryptography = { path = "../crates/syrup-cryptography", features = ["legacy-crypto"] }
 syrup-data-structures = { path = "../crates/syrup-data-structures" }
-syrup-graphics = { path = "../crates/syrup-graphics", default-features = false, features = ["codecs"] }
+syrup-graphics = { path = "../crates/syrup-graphics", default-features = false, features = ["codecs", "svg"] }
+syrup-midi-ci = { path = "../crates/syrup-midi-ci" }
 syrup-osc = { path = "../crates/syrup-osc" }
 
 [lib]
@@ -79,6 +80,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "midi_ci"
+path = "fuzz_targets/midi_ci.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "osc"
 path = "fuzz_targets/osc.rs"
 test = false
@@ -95,6 +103,13 @@ bench = false
 [[bin]]
 name = "state"
 path = "fuzz_targets/state.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "svg"
+path = "fuzz_targets/svg.rs"
 test = false
 doc = false
 bench = false

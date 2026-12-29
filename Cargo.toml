@@ -46,18 +46,21 @@ syrup-audio-plugin-client = { path = "crates/syrup-audio-plugin-client", version
 syrup-audio-processors-headless = { path = "crates/syrup-audio-processors-headless", version = "0.1.0" }
 dirs = "6"
 gtk = ">=0.18, <0.20"
+curl = { version = "0.4.51", default-features = false, features = ["ssl"] }
 flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
 editpe = { version = "0.2", default-features = false, features = ["std"] }
 libloading = "0.8"
 machine-uid = "0.5"
 quick-xml = "0.41"
 serde_json = { version = "1", features = ["float_roundtrip"] }
+imagesize = "0.15"
 image = { version = "0.25.10", default-features = false, features = ["gif", "jpeg", "png"] }
 sha1 = "0.11"
 sha2 = "0.11"
 blowfish = "0.10"
 cbc = { version = "0.2", features = ["alloc", "block-padding"] }
 ed25519-dalek = "3"
+base64 = "0.23"
 getrandom = { version = "0.4", features = ["sys_rng"] }
 md-5 = "0.11"
 rsa = { version = "0.10", features = ["pkcs1v15"] }
@@ -75,6 +78,9 @@ rosc = { version = "0.11", default-features = false }
 rubato = { version = "4", default-features = false }
 audioadapter-buffers = "4"
 syrup-cryptography = { path = "crates/syrup-cryptography", version = "0.1.0" }
+syrup-midi-ci = { path = "crates/syrup-midi-ci", version = "0.1.0" }
+syrup-analytics = { path = "crates/syrup-analytics", version = "0.1.0" }
+syrup-product-unlocking = { path = "crates/syrup-product-unlocking", version = "0.1.0" }
 syrup-osc = { path = "crates/syrup-osc", version = "0.1.0" }
 rustfft = "6.4"
 ringbuf = "0.4"
@@ -116,6 +122,7 @@ syrup-animation = { path = "crates/syrup-animation", version = "0.1.0" }
 syrup-gui-basics = { path = "crates/syrup-gui-basics", version = "0.1.0" }
 glifo = { version = "0.6", default-features = false }
 parley = "0.14"
+resvg = { version = "0.50", default-features = false, features = ["raster-images", "text"] }
 vello_common = "0.5"
 vello_cpu = { version = "0.5", default-features = false, features = ["std", "u8_pipeline", "text", "png"] }
 vello_gpu = { version = "0.5", features = ["probe"] }

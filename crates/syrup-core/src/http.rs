@@ -8,6 +8,9 @@ use ureq::http;
 
 use crate::files::AtomicFile;
 
+#[cfg(all(feature = "libcurl", any(target_os = "linux", target_os = "macos")))]
+mod libcurl;
+
 #[derive(Debug, thiserror::Error)]
 pub enum HttpError {
     #[error("the request was cancelled")]
@@ -20,6 +23,9 @@ pub enum HttpError {
     Invalid(#[from] http::Error),
     #[error(transparent)]
     Transport(#[from] ureq::Error),
+    #[cfg(all(feature = "libcurl", any(target_os = "linux", target_os = "macos")))]
+    #[error(transparent)]
+    Libcurl(#[from] curl::Error),
     #[error(transparent)]
     Io(#[from] io::Error),
 }
@@ -71,6 +77,65 @@ impl Response {
 }
 
 type OnProgress = Box<dyn FnMut(Progress) + Send>;
+type Transport = fn(&mut Request, &mut dyn Sink) -> Result<(), HttpError>;
+
+#[cfg(all(feature = "libcurl", any(target_os = "linux", target_os = "macos")))]
+const TRANSPORT: Transport = libcurl::perform;
+#[cfg(not(all(feature = "libcurl", any(target_os = "linux", target_os = "macos"))))]
+const TRANSPORT: Transport = Request::perform;
+
+/// Takes an answer: first its start, then its body.
+trait Sink: Write {
+    fn start(&mut self, status: u16, headers: Vec<(String, String)>) -> Result<(), HttpError>;
+}
+
+struct Memory(Response);
+
+impl Write for Memory {
+    fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+        self.0.body.write(bytes)
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        Ok(())
+    }
+}
+
+impl Sink for Memory {
+    fn start(&mut self, status: u16, headers: Vec<(String, String)>) -> Result<(), HttpError> {
+        self.0.status = status;
+        self.0.headers = headers;
+        Ok(())
+    }
+}
+
+struct Disk<'a> {
+    path: &'a Path,
+    file: Option<AtomicFile>,
+}
+
+impl Write for Disk<'_> {
+    fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+        match &mut self.file {
+            Some(file) => file.write(bytes),
+            None => Err(io::ErrorKind::NotFound.into()),
+        }
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        self.file.as_mut().map_or(Ok(()), Write::flush)
+    }
+}
+
+impl Sink for Disk<'_> {
+    fn start(&mut self, status: u16, _headers: Vec<(String, String)>) -> Result<(), HttpError> {
+        if !(200..300).contains(&status) {
+            return Err(HttpError::Status(status));
+        }
+        self.file = Some(AtomicFile::create(self.path)?);
+        Ok(())
+    }
+}
 
 /// An HTTP request. It blocks the calling thread, so use a background one.
 pub struct Request {
@@ -166,6 +231,20 @@ impl Request {
         }
     }
 
+    fn build<B>(&self, body: B) -> Result<http::Request<B>, HttpError> {
+        let mut request = http::Request::builder()
+            .method(self.method.clone())
+            .uri(&self.url);
+        for (name, value) in &self.headers {
+            request = request.header(name, value);
+        }
+        Ok(request.body(body)?)
+    }
+
+    fn has_body(&self) -> bool {
+        matches!(self.method, http::Method::POST | http::Method::PUT)
+    }
+
     fn connect(&mut self) -> Result<http::Response<ureq::Body>, HttpError> {
         self.check_cancelled()?;
         let agent = ureq::Agent::config_builder()
@@ -175,22 +254,17 @@ impl Request {
             .timeout_per_read(Some(self.read_timeout))
             .build()
             .new_agent();
-        let mut request = http::Request::builder()
-            .method(self.method.clone())
-            .uri(&self.url);
-        for (name, value) in &self.headers {
-            request = request.header(name, value);
-        }
-        let response = if matches!(self.method, http::Method::POST | http::Method::PUT) {
-            agent.run(request.body(std::mem::take(&mut self.body))?)?
+        let response = if self.has_body() {
+            let body = std::mem::take(&mut self.body);
+            agent.run(self.build(body)?)?
         } else {
-            agent.run(request.body(())?)?
+            agent.run(self.build(())?)?
         };
         self.check_cancelled()?;
         Ok(response)
     }
 
-    fn receive(&mut self, body: ureq::Body, target: &mut dyn Write) -> Result<(), HttpError> {
+    fn receive(&mut self, body: ureq::Body, target: &mut dyn Sink) -> Result<(), HttpError> {
         let total = body.content_length();
         if total.is_some_and(|total| total > self.limit) {
             return Err(HttpError::TooLarge(self.limit));
@@ -220,10 +294,12 @@ impl Request {
         }
     }
 
-    /// Sends the request and keeps the answer in memory. Any status counts as an answer.
-    pub fn send(mut self) -> Result<Response, HttpError> {
+    #[cfg_attr(
+        all(feature = "libcurl", any(target_os = "linux", target_os = "macos")),
+        allow(dead_code)
+    )]
+    fn perform(&mut self, sink: &mut dyn Sink) -> Result<(), HttpError> {
         let response = self.connect()?;
-        let status = response.status().as_u16();
         let headers = response
             .headers()
             .iter()
@@ -232,24 +308,39 @@ impl Request {
                 (name.as_str().to_owned(), value)
             })
             .collect();
-        let mut body = Vec::new();
-        self.receive(response.into_body(), &mut body)?;
-        Ok(Response {
-            status,
-            headers,
-            body,
-        })
+        sink.start(response.status().as_u16(), headers)?;
+        self.receive(response.into_body(), sink)
+    }
+
+    /// Sends the request and keeps the answer in memory. Any status counts as an answer.
+    pub fn send(self) -> Result<Response, HttpError> {
+        self.send_over(TRANSPORT)
+    }
+
+    fn send_over(mut self, transport: Transport) -> Result<Response, HttpError> {
+        let mut memory = Memory(Response {
+            status: 0,
+            headers: Vec::new(),
+            body: Vec::new(),
+        });
+        transport(&mut self, &mut memory)?;
+        Ok(memory.0)
     }
 
     /// Saves the answer to a file, which appears only once it is complete.
-    pub fn download(mut self, path: &Path) -> Result<(), HttpError> {
-        let response = self.connect()?;
-        if !response.status().is_success() {
-            return Err(HttpError::Status(response.status().as_u16()));
+    pub fn download(self, path: &Path) -> Result<(), HttpError> {
+        self.download_over(TRANSPORT, path)
+    }
+
+    fn download_over(mut self, transport: Transport, path: &Path) -> Result<(), HttpError> {
+        let mut disk = Disk { path, file: None };
+        transport(&mut self, &mut disk)?;
+        if let Some(file) = disk.file {
+            file.commit()?;
         }
-        let mut file = AtomicFile::create(path)?;
-        self.receive(response.into_body(), &mut file)?;
-        file.commit()?;
         Ok(())
     }
 }
+
+#[cfg(test)]
+mod tests;

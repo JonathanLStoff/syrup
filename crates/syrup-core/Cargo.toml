@@ -15,6 +15,7 @@ default = ["data"]
 archive = ["dep:zip", "dep:flate2"]
 data = ["dep:serde_json", "dep:quick-xml"]
 http = ["dep:ureq"]
+libcurl = ["http", "dep:curl"]
 
 [dependencies]
 dirs.workspace = true
@@ -34,3 +35,6 @@ thread-priority.workspace = true
 
 [target.'cfg(not(any(target_os = "android", target_os = "ios", target_family = "wasm")))'.dependencies]
 machine-uid.workspace = true
+
+[target.'cfg(any(target_os = "linux", target_os = "macos"))'.dependencies]
+curl = { workspace = true, optional = true }

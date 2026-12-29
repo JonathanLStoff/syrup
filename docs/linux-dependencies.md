@@ -13,7 +13,7 @@ Linux builds depend only on the system packages required by the Cargo features y
 
 ### Core & Typography
 
-- `libcurl4-openssl-dev` — HTTP client backend when native `libcurl` transport is enabled
+- `libcurl4-openssl-dev` — HTTP requests through the curl library of the system, with its certificates and proxies (only with the `libcurl` feature). Without that feature, HTTP needs no system package
 - `libfreetype-dev` (or `libfreetype6-dev`) — system font rasterization
 - `libfontconfig1-dev` — system font discovery
 

@@ -98,13 +98,22 @@ impl Image {
     /// Makes an image from red, green, blue and alpha bytes, row by row. The colors are not
     /// multiplied by alpha.
     pub fn from_rgba(width: u32, height: u32, bytes: Vec<u8>) -> Result<Self, GraphicsError> {
+        Self::from_pixels(width, height, bytes, ImageAlphaType::Alpha)
+    }
+
+    pub(crate) fn from_pixels(
+        width: u32,
+        height: u32,
+        bytes: Vec<u8>,
+        alpha: ImageAlphaType,
+    ) -> Result<Self, GraphicsError> {
         let side = |length: u32| u16::try_from(length).ok().filter(|length| *length > 0);
         let (width, height) = side(width).zip(side(height)).ok_or(GraphicsError::Image)?;
         if bytes.len() != usize::from(width) * usize::from(height) * 4 {
             return Err(GraphicsError::Image);
         }
         let bytes = bytes.into_boxed_slice().into_vec();
-        let alpha = PixelMetadata::new(ImageAlphaType::Alpha, true);
+        let alpha = PixelMetadata::new(alpha, true);
         let pixels = Pixmap::from_parts(bytes, width, height, alpha);
         Ok(Self {
             #[cfg(feature = "gpu")]

@@ -2,7 +2,7 @@
 created: 2026-12-28
 updated: 2026-12-29
 type: feature
-status: in-progress
+status: testing
 priority: high
 epic: audio-devices-midi
 labels: [midi, rt-safety, clap, vst3, au]
@@ -19,7 +19,7 @@ blocked_by: ['@midi-messages', '@rt-lockfree-primitives']
 Part of `midi2-ump-plugins-ci`, which holds the full goal and references.
 
 - [x] Sample-stamped MIDI 1.0, MPE and UMP events
-- [ ] Lossless translation at the CLAP, VST3, AU, AUv3 and LV2 boundaries
+- [x] Lossless translation at the CLAP, VST3, AU, AUv3 and LV2 boundaries
 - [x] No allocation while processing
 
 ## Design questions
@@ -58,3 +58,7 @@ Part of `midi2-ump-plugins-ci`, which holds the full goal and references.
 ### 2026-12-29T07:10:45Z · @claude
 
 Translation at the CLAP, VST3, AU and LV2 boundaries is done; only AUv3 is open, because there is no AUv3 export yet (auv3-export). Fixed: CLAP output cut MIDI 2.0 controllers to 7 bits and VST3 input cut controllers and key pressure to 7 bits; VST3 output dropped per-note expressions; Audio Units had no MIDI 2.0. An echo plugin driven through the real entry points returned every CLAP note, expression and MIDI 2.0 packet, every VST3 note, expression and key pressure (largest difference 1e-9), and all 8 packets of an AU MIDIEventList bit for bit; a host that asks for MIDI 1.0 gets MIDI 1.0, and the older AU MIDI callback still works. Limits of the formats: VST3 output controllers have 7 bits, LV2 has only MIDI 1.0. macOS cannot clear the event list callback of an Audio Unit: it answers -4 and crashes in its own router if the host renders afterwards. Not tried: a DAW, and LV2 after this change (its code did not change).
+
+### 2026-12-29T19:18:03Z · @claude
+
+AUv3 now exists and passes MIDI through the same code as the checked Audio Unit: AUAudioUnitV2Bridge calls the same event_list in au/instance.rs. That follows from the code; AUv3 itself was not driven with MIDI 2.0 events.

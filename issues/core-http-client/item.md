@@ -1,8 +1,8 @@
 ---
 created: 2026-12-28
-updated: 2026-12-28
+updated: 2026-12-29
 type: feature
-status: in-progress
+status: testing
 priority: normal
 epic: core-events-data
 labels: [core]
@@ -17,8 +17,8 @@ blocked_by: ['@core-foundation']
 
 Part of `core-events-data`, which holds the full goal and references.
 
-- [ ] Requests, streaming downloads, headers, timeouts, cancellation and progress
-- [ ] Optional `libcurl` transport on Linux
+- [x] Requests, streaming downloads, headers, timeouts, cancellation and progress
+- [x] Optional `libcurl` transport on Linux
 
 ## Design questions
 
@@ -32,10 +32,17 @@ Part of `core-events-data`, which holds the full goal and references.
 
 ➡️ Yes. rustls has marked ring as outdated because it lacks protection against future quantum computers. The cost is that 32-bit Windows builds need NASM and CMake.
 
+---
+
+❓ **Q3** - **libcurl on macOS**: Should the `libcurl` feature also work on macOS, where the system has the library too?
+
+➡️ Yes. It costs nothing, and its tests then run on Macs. On other systems the feature has no effect.
+
 ## Decided
 
 - 2026-12-28, Q1: yes, the recommended answer.
 - 2026-12-28, Q2: yes, the recommended answer, chosen by the agent under the owner's standing approval.
+- 2026-12-29, Q3: yes, chosen by the agent.
 
 ## Comments
 
@@ -46,3 +53,7 @@ The HTTP client works over ureq (streaming, limits, cancel, progress, atomic dow
 ### 2026-12-28T14:45:08Z · @claude
 
 HTTPS checked against a real site, a bad certificate is refused and cancel works.
+
+### 2026-12-29T19:23:07Z · @claude
+
+The libcurl feature sends requests through the curl library of the system. Both transports pass the same seven tests against a local server: methods, headers, gzip, redirects, limits, cancel, time-outs and incomplete files. On macOS, libcurl also loaded a real HTTPS page and refused an expired certificate and one for another host. Not run on Linux, because this Mac has no Linux machine; the CI job installs libcurl4-openssl-dev and lints the feature there.
