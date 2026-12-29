@@ -41,6 +41,7 @@ analytics = ["core", "http", "dep:syrup-analytics"]
 product-unlocking = ["core", "http", "cryptography", "dep:syrup-product-unlocking"]
 legacy-crypto = ["cryptography", "syrup-cryptography/legacy-crypto"]
 libcurl = ["http", "syrup-core/libcurl"]
+javascript = ["core", "dep:syrup-javascript"]
 midi-ci = ["audio-basics", "core", "dep:syrup-midi-ci"]
 osc = ["dep:syrup-osc"]
 formats = ["audio-basics", "dep:syrup-audio-formats"]
@@ -52,6 +53,9 @@ audio-basics = ["dep:syrup-audio-basics"]
 dsp = ["audio-basics", "dep:syrup-dsp"]
 effects = ["dsp", "syrup-dsp/effects"]
 graphics = ["dep:syrup-graphics"]
+box2d = ["dep:syrup-box2d"]
+# Draws the outlines of a physics world.
+box2d-draw = ["box2d", "graphics", "syrup-box2d/draw"]
 images = ["graphics", "syrup-graphics/codecs"]
 svg = ["graphics", "syrup-graphics/svg"]
 animation = ["dep:syrup-animation"]
@@ -72,6 +76,8 @@ syrup-animation = { workspace = true, optional = true }
 syrup-analytics = { workspace = true, optional = true }
 syrup-product-unlocking = { workspace = true, optional = true }
 syrup-cryptography = { workspace = true, optional = true }
+syrup-box2d = { workspace = true, optional = true }
+syrup-javascript = { workspace = true, optional = true }
 syrup-midi-ci = { workspace = true, optional = true }
 syrup-osc = { workspace = true, optional = true }
 syrup-audio-processors = { workspace = true, optional = true }

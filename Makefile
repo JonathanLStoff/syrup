@@ -97,7 +97,7 @@ build-linux:
 	$(call bundle,--target $(if $(filter aarch64,$(shell uname -m)),aarch64,x86_64)-unknown-linux-gnu)
 
 check-oldest-rust:
-	$(CARGO) check --workspace $(addprefix --exclude ,syrup-audio-formats syrup-audio-devices syrup-audio-utils syrup-cryptography example-reverb $(NATIVE)) --all-targets
+	$(CARGO) check --workspace $(addprefix --exclude ,syrup-audio-formats syrup-audio-devices syrup-audio-utils syrup-box2d syrup-cryptography syrup-javascript example-reverb $(NATIVE)) --all-targets
 
 check-dependencies:
 	$(CARGO) deny check

@@ -4,7 +4,7 @@ SYRUP treats **all five major operating systems as Tier 1 simultaneously** so a 
 
 ## Developer Toolchain Minimums
 
-- **Rust:** Edition **2024**, MSRV policy of latest stable minus 2 (floor **1.85+**; the `formats`, `devices` and `standalone` features need **1.97** and `graphics` needs **1.96**, because the libraries under them do)
+- **Rust:** Edition **2024**, MSRV policy of latest stable minus 2 (floor **1.85+**; the `formats`, `devices` and `standalone` features need **1.97**, `graphics` needs **1.96** and `javascript` needs **1.91**, because the libraries under them do)
 - **Windows:** Visual Studio 2019+ Build Tools (Windows 10 v1607 SDK; Windows SDK `10.0.20348.0+` when enabling Windows MIDI Services / MIDI 2.0)
 - **macOS / iOS:** Xcode 12.4+ (modern Xcode 27 / iOS 26 compatibility tracked continuously)
 - **32-bit Windows with the `http` feature:** [NASM](https://nasm.us) and CMake, which build the encryption library

@@ -49,10 +49,11 @@ SYRUP organizes all 24 framework domains into modular Cargo workspace crates (`s
 | Crate | Purpose |
 | --- | --- |
 | `syrup-video` | Video playback built on `vtome` (OS-native H.264, AV1, `wgpu` rendering, `atome`-clock sync) plus cross-platform camera capture |
-| `syrup-box2d` | Box2D-compatible 2D physics engine and GUI wrapper utilities |
+| `syrup-box2d` | 2D physics with the words of Box2D: `World`, bodies, fixtures, joints (revolute, prismatic, distance, rope, weld, wheel), sensors, contact events, ray casts and dragging with the mouse. Rapier does the work, so there is no C++ to build. `draw` shows the outlines of a world (`syrup` features `box2d` and `box2d-draw`) |
 | `syrup-javascript` | Embedded modern JavaScript interpreter (`JavascriptEngine`) |
 | `syrup-cryptography` | `ed25519` signatures, `rsa` signatures (PSS, PKCS #1 v1.5) and encryption (OAEP), and `hash` with SHA-256, SHA-512 and SHA-1, from the RustCrypto and `ed25519-dalek` crates (`syrup` feature `cryptography`). Blowfish and MD5 for old data are in `legacy` (`legacy-crypto`). Needs Rust 1.87 |
 | `syrup-analytics` | `Analytics` records usage events only after the user agrees, stores them while there is no connection and sends them in batches to an `HttpDestination` or your own `Destination` (`syrup` feature `analytics`) |
+| `syrup-javascript` | `JavascriptEngine` runs scripts for macros and preset automation with Boa, on a thread of its own. `register` gives scripts native functions, `set` gives them values, and `call` runs their functions. Scripts reach no files and no network. Time, loops, recursion and nested brackets are limited, but memory is not, so run only scripts that the user trusts. Needs Rust 1.91. |
 | `syrup-product-unlocking` | `License` is signed by the developer with Ed25519 and can name computers, features and an end. `OnlineUnlockStatus` checks and stores it, stays unlocked offline and tells the audio thread. `Server` asks your own web server for a license (`syrup` feature `product-unlocking`) |
 
 ## Companion Packages & Tooling

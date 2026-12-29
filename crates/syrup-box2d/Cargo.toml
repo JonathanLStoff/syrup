@@ -1,0 +1,25 @@
+[package]
+name = "syrup-box2d"
+description = "2D physics for interfaces and games, in the style of Box2D."
+version.workspace = true
+edition.workspace = true
+rust-version = "1.86"
+license-file.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+draw = ["dep:syrup-graphics"]
+
+[dependencies]
+rapier2d.workspace = true
+syrup-graphics = { workspace = true, optional = true }
+
+[dev-dependencies]
+syrup-graphics = { workspace = true, features = ["codecs"] }
+
+[[test]]
+name = "draw"
+required-features = ["draw"]

@@ -1,8 +1,8 @@
 ---
 created: 2026-12-28
-updated: 2026-12-28
+updated: 2026-12-29
 type: feature
-status: open
+status: testing
 priority: low
 epic: js-crypto-analytics-unlock
 labels: [core]
@@ -17,8 +17,8 @@ blocked_by: ['@core-foundation']
 
 Part of `js-crypto-analytics-unlock`, which holds the full goal and references.
 
-- [ ] `JavascriptEngine` for scripts, preset automation and expressions
-- [ ] Native functions and objects
+- [x] `JavascriptEngine` for scripts, preset automation and expressions
+- [x] Native functions and objects
 
 ## Design questions
 
@@ -38,8 +38,28 @@ Part of `js-crypto-analytics-unlock`, which holds the full goal and references.
 
 ➡️ Yes. It builds everywhere without extra tools, and the time limit also bounds most scripts that fill the memory. Choose QuickJS-NG instead if scripts from strangers must run inside a DAW.
 
+---
+
+❓ **Q4** - **Older text engine**: Should `syrup-graphics` use Parley 0.13 instead of 0.14 until a new Boa version is out?
+
+➡️ Yes. Boa 0.22 needs ICU 2.3 and Parley 0.14 needs ICU 2.4, and Cargo allows only one of them. The next Boa version uses ICU 2.4 (seen in its repository on 2026-12-29). The tests for text and interfaces pass with Parley 0.13.
+
+---
+
+❓ **Q5** - **Memory for values**: Should a script hand over at most 100,000 values at once, nested up to 128 levels?
+
+➡️ Yes. Macros need far less, and without a limit one wrong list length would fill the memory.
+
 ## Decided
 
 - 2026-12-28, Q1: yes, the recommended answer.
 - 2026-12-28, Q2: yes, the recommended answer.
 - 2026-12-29, Q3: "No limit is fine but we need tickets for opimzing memory". Boa stays, without a memory limit. The tickets are `memory-baseline`, `plugin-instance-memory`, `window-memory`, `sample-memory` and `javascript-memory`.
+- 2026-12-29, Q4: yes, chosen by the agent.
+- 2026-12-29, Q5: yes, chosen by the agent.
+
+## Comments
+
+### 2026-12-29T21:07:20Z · @claude
+
+Built as crates/syrup-javascript (feature javascript). Endless loops, getters, generators, promises and recursion all end on time, and the engine works again right after. Scripts reach no files, network or timers. Release build: 2 ms to start, about 330 KB for each further engine, 25 microseconds for a call. Very deep lists, from 30,000 levels in debug builds and between 30,000 and 300,000 in release builds, still overflow the stack inside of Boa (JSON.stringify, String). Long chains without brackets, such as 30,000 times '!', do the same. The documentation says so.

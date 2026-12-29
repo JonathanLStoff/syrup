@@ -37,3 +37,7 @@ Part of `core-events-data`, which holds the full goal and references.
 ❓ **Q2** - **Smaller buffers**: Should plugins with MIDI keep room for 4096 events in each block?
 
 ➡️ Yes, until the measurement shows that it matters. Lost notes are worse than 80 KB.
+
+## Decided
+
+- 2026-12-29, Q1: yes. Q2 is still open.

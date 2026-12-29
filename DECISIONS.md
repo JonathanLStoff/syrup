@@ -279,12 +279,6 @@ Undo and redo for a plugin's knobs, inside the plugin, in every SYRUP plugin. *(
 
 Large projects open many instances, so each one should be small. *(syrup/plugin-instance-memory, open)*
 
-- **Plugins without MIDI:** Should a plugin that declares no MIDI get no event buffers at all?
-  - Rec: Yes. Its host sends no events, so nothing is lost.
-<!-- syrup/plugin-instance-memory Q1 -->
-  - **New answer:** 
-<!-- end -->
-
 - **Smaller buffers:** Should plugins with MIDI keep room for 4096 events in each block?
   - Rec: Yes, until the measurement shows that it matters. Lost notes are worse than 80 KB.
 <!-- syrup/plugin-instance-memory Q2 -->
@@ -294,12 +288,6 @@ Large projects open many instances, so each one should be small. *(syrup/plugin-
 ## Use less memory for sounds and samples
 
 Instruments with many samples should load each sound once and store it small. *(syrup/sample-memory, open)*
-
-- **Sharing:** Should instances share sounds by the content of the file, and free them when the last one is gone?
-  - Rec: Yes. Two copies of one instrument then cost the samples once, even if the files have moved.
-<!-- syrup/sample-memory Q1 -->
-  - **New answer:** 
-<!-- end -->
 
 - **16-bit storage:** Should sounds from 16-bit files stay in 16 bits in memory and be converted while they play?
   - Rec: Yes, if the measurement shows that playback stays fast enough. It halves the memory without a loss.
@@ -1133,6 +1121,20 @@ Fast shadows and blurs. *(syrup/blur-shadow-effects, open)*
 - **Box2D backend implementation:** Should `syrup-box2d` wrap pure-Rust `rapier2d` with a Box2D-compatible facade API (avoiding C++ build requirements on all 5 platforms) or bind upstream C/C++ Box2D v3?
   - Rec: Wrap Box2D v3 (C99) behind an optional C-FFI backend or pure-Rust `rapier2d` facade — recommend pure-Rust `rapier2d` default with an optional `box2d-c` feature if exact C Box2D determinism is required.
 <!-- syrup/box2d-physics Q1 -->
+  - **New answer:** 
+<!-- end -->
+
+- **Contacts:** Should a world list its contacts after each step (`World::events`), instead of calling a function of yours during the step?
+  - Rec: Yes. The code may then change the world at once. Box2D 3 works the same way. Only `set_filter`, which decides what may touch, is a function that runs during the step.
+  - Current answer: yes, chosen by the agent.
+<!-- syrup/box2d-physics Q2 -->
+  - **New answer:** 
+<!-- end -->
+
+- **Joints left out:** Should gears, pulleys and the `box2d-c` feature wait until someone needs them?
+  - Rec: Yes. Rapier has no gears and pulleys, and Box2D 3 dropped them as well. The first answer asks for `box2d-c` only if results must be the same as in Box2D.
+  - Current answer: yes, chosen by the agent.
+<!-- syrup/box2d-physics Q3 -->
   - **New answer:** 
 <!-- end -->
 
@@ -2210,7 +2212,7 @@ Shows Rust-drawn plugin windows on iPhone and iPad. *(syrup/ios-native-editor, t
 
 ## Add the embedded JavaScript engine
 
-Runs small JavaScript scripts inside an app or plugin. *(syrup/javascript-engine, open)*
+Runs small JavaScript scripts inside an app or plugin. *(syrup/javascript-engine, testing)*
 
 - **Embedded JavaScript engine crate:** Should `syrup-javascript` use pure-Rust `boa_engine` (zero C compiler needed across all 5 platforms, `#![forbid(unsafe_code)]`-friendly) or QuickJS-NG via C FFI?
   - Rec: Use pure-Rust `boa_engine` by default behind `JavascriptEngine` (zero C toolchain across iOS/Android/Windows/macOS/Linux), with engine internals encapsulated so an alternative backend could be swapped later.
@@ -2228,6 +2230,20 @@ Runs small JavaScript scripts inside an app or plugin. *(syrup/javascript-engine
   - Rec: Yes. It builds everywhere without extra tools, and the time limit also bounds most scripts that fill the memory. Choose QuickJS-NG instead if scripts from strangers must run inside a DAW.
   - Current answer: "No limit is fine but we need tickets for opimzing memory". Boa stays, without a memory limit. The tickets are `memory-baseline`, `plugin-instance-memory`, `window-memory`, `sample-memory` and `javascript-memory`.
 <!-- syrup/javascript-engine Q3 -->
+  - **New answer:** 
+<!-- end -->
+
+- **Older text engine:** Should `syrup-graphics` use Parley 0.13 instead of 0.14 until a new Boa version is out?
+  - Rec: Yes. Boa 0.22 needs ICU 2.3 and Parley 0.14 needs ICU 2.4, and Cargo allows only one of them. The next Boa version uses ICU 2.4 (seen in its repository on 2026-12-29). The tests for text and interfaces pass with Parley 0.13.
+  - Current answer: yes, chosen by the agent.
+<!-- syrup/javascript-engine Q4 -->
+  - **New answer:** 
+<!-- end -->
+
+- **Memory for values:** Should a script hand over at most 100,000 values at once, nested up to 128 levels?
+  - Rec: Yes. Macros need far less, and without a limit one wrong list length would fill the memory.
+  - Current answer: yes, chosen by the agent.
+<!-- syrup/javascript-engine Q5 -->
   - **New answer:** 
 <!-- end -->
 
@@ -2699,6 +2715,17 @@ Loads VST3 and AU plugins through atome. *(syrup/plugin-format-manager, in-progr
   - **New answer:** 
 <!-- end -->
 
+## Use less memory for each plugin instance
+
+Large projects open many instances, so each one should be small. *(syrup/plugin-instance-memory, open)*
+
+- **Plugins without MIDI:** Should a plugin that declares no MIDI get no event buffers at all?
+  - Rec: Yes. Its host sends no events, so nothing is lost.
+  - Current answer: yes. Q2 is still open.
+<!-- syrup/plugin-instance-memory Q1 -->
+  - **New answer:** 
+<!-- end -->
+
 ## Add the format by OS GitHub Actions workflow
 
 Builds plugins for every format and system in CI. *(syrup/plugin-matrix-workflow, testing)*
@@ -2918,6 +2945,17 @@ Passes data between threads without locks. *(syrup/rt-lockfree-primitives, done)
 - **ringbuf version:** Should SYRUP stay on `ringbuf` 0.4 instead of the newer 0.5?
   - Rec: Yes. Version 0.5 does not build on Rust 1.85, the oldest version you accepted.
 <!-- syrup/rt-lockfree-primitives Q3 -->
+  - **New answer:** 
+<!-- end -->
+
+## Use less memory for sounds and samples
+
+Instruments with many samples should load each sound once and store it small. *(syrup/sample-memory, open)*
+
+- **Sharing:** Should instances share sounds by the content of the file, and free them when the last one is gone?
+  - Rec: Yes. Two copies of one instrument then cost the samples once, even if the files have moved.
+  - Current answer: yes. Q2 and Q3 are still open.
+<!-- syrup/sample-memory Q1 -->
   - **New answer:** 
 <!-- end -->
 

@@ -44,3 +44,7 @@ Part of `core-events-data`, which holds the full goal and references.
 ❓ **Q3** - **Streaming**: Should streaming long samples from the disk be a ticket of its own?
 
 ➡️ Yes. It needs reading ahead and changes how voices start.
+
+## Decided
+
+- 2026-12-29, Q1: yes. Q2 and Q3 are still open.

@@ -1,0 +1,17 @@
+[package]
+name = "syrup-javascript"
+description = "Runs small JavaScript scripts inside SYRUP apps and plugins."
+version.workspace = true
+edition.workspace = true
+rust-version = "1.91"
+license-file.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+boa_engine.workspace = true
+boa_gc.workspace = true
+syrup-core.workspace = true
+thiserror.workspace = true

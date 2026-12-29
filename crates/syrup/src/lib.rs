@@ -27,6 +27,8 @@ pub use syrup_audio_processors as audio_processors;
 pub use syrup_audio_processors_headless as processors;
 #[cfg(feature = "playback")]
 pub use syrup_audio_utils as audio_utils;
+#[cfg(feature = "box2d")]
+pub use syrup_box2d as box2d;
 #[cfg(feature = "cryptography")]
 pub use syrup_cryptography as cryptography;
 #[cfg(feature = "data-structures")]
@@ -39,6 +41,8 @@ pub use syrup_graphics as graphics;
 pub use syrup_gui_basics as gui;
 #[cfg(feature = "webview")]
 pub use syrup_gui_extra as gui_extra;
+#[cfg(feature = "javascript")]
+pub use syrup_javascript as javascript;
 #[cfg(feature = "midi-ci")]
 pub use syrup_midi_ci as midi_ci;
 #[cfg(feature = "osc")]
