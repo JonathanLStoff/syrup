@@ -1,0 +1,28 @@
+[package]
+name = "syrup-dsp"
+description = "Allocation-free real-time DSP building blocks for SYRUP."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+default = ["snap-to-zero"]
+snap-to-zero = []
+# These use an installed library in place of rustfft. FFTW is under the GPL unless you buy a licence.
+fft-fftw-shared = []
+fft-fftw-static = []
+fft-intel-mkl = []
+
+[dependencies]
+audioadapter-buffers.workspace = true
+realfft.workspace = true
+rubato.workspace = true
+rustfft.workspace = true
+syrup-audio-basics.workspace = true
+syrup-rt.workspace = true
+thiserror.workspace = true

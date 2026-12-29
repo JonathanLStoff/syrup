@@ -3,7 +3,66 @@ name = "syrup"
 description = "Signal Yielding Rust Universal Plugin — a Rust framework for building cross-platform audio plugins."
 version.workspace = true
 edition.workspace = true
-license.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
 repository.workspace = true
 
+[lints]
+workspace = true
+
+[features]
+default = ["core", "audio-basics", "data-structures", "dsp", "events", "processors", "clap", "lv2", "vst3"]
+processors = ["audio-basics", "dep:syrup-audio-processors-headless"]
+hosting-clap = ["processors", "syrup-audio-processors-headless/hosting-clap"]
+hosting-lv2 = ["processors", "syrup-audio-processors-headless/hosting-lv2"]
+hosting-vst3 = ["processors", "syrup-audio-processors-headless/hosting-vst3"]
+plugin-client = ["processors", "dep:syrup-audio-plugin-client"]
+archive = ["core", "syrup-core/archive"]
+http = ["core", "syrup-core/http"]
+aax = ["plugin-client", "syrup-audio-plugin-client/format-aax"]
+clap = ["plugin-client", "syrup-audio-plugin-client/format-clap"]
+lv2 = ["plugin-client", "syrup-audio-plugin-client/format-lv2"]
+devices = [
+    "audio-basics",
+    "dep:syrup-audio-devices",
+    "syrup-audio-plugin-client?/player",
+]
+playback = ["devices", "formats", "dep:syrup-audio-utils"]
+sanitizer = ["plugin-client", "syrup-audio-plugin-client/sanitizer"]
+standalone = ["webview", "devices", "plugin-client", "syrup-audio-plugin-client/standalone"]
+webview = ["processors", "events", "dep:syrup-gui-extra", "syrup-audio-plugin-client?/webview"]
+vst3 = ["plugin-client", "syrup-audio-plugin-client/format-vst3"]
+core = ["dep:syrup-core"]
+events = ["core", "dep:syrup-events"]
+dialogs = ["events", "syrup-events/dialogs"]
+osc = ["dep:syrup-osc"]
+formats = ["audio-basics", "dep:syrup-audio-formats"]
+formats-opus = ["formats", "syrup-audio-formats/opus"]
+formats-vorbis = ["formats", "syrup-audio-formats/vorbis"]
+data-structures = ["core", "dep:syrup-data-structures"]
+audio-basics = ["dep:syrup-audio-basics"]
+dsp = ["audio-basics", "dep:syrup-dsp"]
+graphics = ["dep:syrup-graphics"]
+animation = ["dep:syrup-animation"]
+gui = ["processors", "events", "graphics", "animation", "dep:syrup-audio-processors", "dep:syrup-gui-basics", "syrup-audio-utils?/gui"]
+fft-fftw-shared = ["dsp", "syrup-dsp/fft-fftw-shared"]
+fft-fftw-static = ["dsp", "syrup-dsp/fft-fftw-static"]
+fft-intel-mkl = ["dsp", "syrup-dsp/fft-intel-mkl"]
+
 [dependencies]
+syrup-audio-devices = { workspace = true, optional = true }
+syrup-audio-utils = { workspace = true, optional = true }
+syrup-audio-formats = { workspace = true, optional = true }
+syrup-audio-plugin-client = { workspace = true, optional = true }
+syrup-audio-processors-headless = { workspace = true, optional = true }
+syrup-core = { workspace = true, optional = true }
+syrup-events = { workspace = true, optional = true }
+syrup-animation = { workspace = true, optional = true }
+syrup-osc = { workspace = true, optional = true }
+syrup-audio-processors = { workspace = true, optional = true }
+syrup-graphics = { workspace = true, optional = true }
+syrup-gui-basics = { workspace = true, optional = true }
+syrup-gui-extra = { workspace = true, optional = true }
+syrup-data-structures = { workspace = true, optional = true }
+syrup-audio-basics = { workspace = true, optional = true }
+syrup-dsp = { workspace = true, optional = true }

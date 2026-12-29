@@ -1,0 +1,31 @@
+[package]
+name = "example-parametric-eq"
+description = "An equalizer with 8 bands for stereo, mid or side, and live spectra."
+publish = false
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+repository.workspace = true
+
+[package.metadata.syrup]
+name = "SYRUP Parametric EQ"
+id = "com.syrup.example.parametric_eq"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "example-parametric-eq-app"
+path = "src/main.rs"
+required-features = ["standalone"]
+
+[features]
+aax = ["syrup/aax"]
+standalone = ["syrup/standalone"]
+
+[dependencies]
+syrup = { workspace = true, features = ["webview"] }
+
+[build-dependencies]
+syrup-build.workspace = true

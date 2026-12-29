@@ -1,0 +1,80 @@
+# Builds the example plugins for every system and keeps the files.
+# To turn it on, remove `.disabled` from the name of this file.
+name: Plugins
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      plugin:
+        description: Example plugin to build, or empty for all
+        required: false
+      format:
+        description: Format to build
+        type: choice
+        options: [all, clap, lv2, vst3, standalone]
+        default: all
+      system:
+        description: System to build for
+        type: choice
+        options: [all, windows, macos, linux, linux-arm]
+        default: all
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  LINUX_PACKAGES: cmake libasound2-dev libwebkit2gtk-4.1-dev libxdo-dev
+
+jobs:
+  systems:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.choose.outputs.matrix }}
+    steps:
+      - id: choose
+        env:
+          SYSTEM: ${{ inputs.system || 'all' }}
+        run: |
+          all='[
+            {"system":"windows","os":"windows-latest","make":"windows","targets":"x86_64-pc-windows-msvc aarch64-pc-windows-msvc i686-pc-windows-msvc arm64ec-pc-windows-msvc"},
+            {"system":"macos","os":"macos-latest","make":"macos","targets":"aarch64-apple-darwin x86_64-apple-darwin"},
+            {"system":"linux","os":"ubuntu-22.04","make":"linux","targets":""},
+            {"system":"linux-arm","os":"ubuntu-22.04-arm","make":"linux","targets":""}
+          ]'
+          matrix=$(jq -c --arg system "$SYSTEM" '{include: map(select($system == "all" or .system == $system))}' <<< "$all")
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: systems
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.systems.outputs.matrix) }}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y $LINUX_PACKAGES
+      - run: |
+          rustup toolchain install stable --profile minimal && rustup default stable
+          for target in ${{ matrix.targets }}; do rustup target add "$target"; done
+      - env:
+          PLUGIN_INPUT: ${{ inputs.plugin }}
+          FORMAT: ${{ inputs.format || 'all' }}
+        run: |
+          options=()
+          if [ -n "$PLUGIN_INPUT" ]; then options+=("PLUGIN=$PLUGIN_INPUT"); fi
+          formats=clap,lv2,vst3,standalone
+          if [ "$FORMAT" != all ]; then formats=$FORMAT; fi
+          make build-${{ matrix.make }} "${options[@]}" "FLAGS=--format $formats"
+      - run: tar -czf plugins-${{ matrix.system }}.tar.gz -C target/bundled .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plugins-${{ matrix.system }}
+          path: plugins-${{ matrix.system }}.tar.gz
+          if-no-files-found: error

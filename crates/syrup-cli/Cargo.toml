@@ -1,0 +1,24 @@
+[package]
+name = "syrup-cli"
+description = "The cargo syrup command, which creates and packages plugins."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "cargo-syrup"
+path = "src/main.rs"
+
+[dependencies]
+clap.workspace = true
+dirs.workspace = true
+editpe.workspace = true
+libloading.workspace = true
+serde_json.workspace = true
+syrup-core.workspace = true
+toml.workspace = true

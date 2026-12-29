@@ -1,0 +1,25 @@
+{
+  "name": "@syrup/ui",
+  "version": "0.1.0",
+  "description": "Web controls and React hooks for SYRUP plugin windows.",
+  "license": "SEE LICENSE IN ../../LICENSE",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
+    "./react": { "types": "./dist/react.d.ts", "import": "./dist/react.js" }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "check": "tsc --noEmit",
+    "build": "tsc --emitDeclarationOnly && esbuild src/index.ts src/react.ts --bundle --format=esm --external:react --target=es2020 --outdir=dist && esbuild src/index.ts --bundle --minify --format=iife --global-name=syrupUi --target=es2020 --outfile=../../crates/syrup-gui-extra/assets/syrup-ui.js"
+  },
+  "peerDependencies": { "react": ">=18" },
+  "peerDependenciesMeta": { "react": { "optional": true } },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "esbuild": "^0.25.0",
+    "react": "^19.0.0",
+    "typescript": "^5.7.0"
+  }
+}

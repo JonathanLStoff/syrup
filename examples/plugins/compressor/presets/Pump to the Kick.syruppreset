@@ -1,0 +1,1 @@
+{"format":"syrup-preset","version":1,"plugin":"com.syrup.example.compressor","name":"Pump to the Kick","category":"Sidechain","params":{"style":0,"threshold":-30,"ratio":8,"knee":6,"attack":2,"release":180,"makeup":0,"auto_makeup":0,"mix":100,"key_low_cut":20,"external_key":1}}

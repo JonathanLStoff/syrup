@@ -1,0 +1,1 @@
+{"format":"syrup-preset","version":1,"plugin":"com.syrup.example.phaser","name":"Wide Keys","category":"Keys","params":{"stages":2,"shape":0,"rate":0.25,"centre":1200,"range":1.5,"stereo":180,"feedback":55,"mix":50}}

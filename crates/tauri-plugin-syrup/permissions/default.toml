@@ -1,0 +1,3 @@
+[default]
+description = "Lets the page use `window.syrup`: parameters, notes, presets and messages. It gives no access to files, programs or the network."
+permissions = ["allow-message"]

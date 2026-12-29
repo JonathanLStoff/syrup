@@ -1,0 +1,1 @@
+{"format":"syrup-preset","version":1,"plugin":"com.syrup.example.limiter_gate","name":"Quiet Vocal Room","category":"Vocals","params":{"gate":1,"threshold":-50,"hysteresis":6,"range":18,"attack":2,"hold":150,"gate_release":300,"drive":0,"ceiling":-3,"release":80,"live":0}}

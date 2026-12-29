@@ -1,0 +1,1 @@
+{"format":"syrup-preset","version":1,"plugin":"com.syrup.example.chorus_flanger","name":"Wide Six","category":"Keys","params":{"mode":0,"voices":2,"through_zero":0,"sync":0,"rate":0.3,"length":2,"delay":16,"depth":30,"stereo":180,"feedback":0,"low_cut":150,"mix":50}}

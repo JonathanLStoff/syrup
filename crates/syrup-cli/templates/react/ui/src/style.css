@@ -1,0 +1,57 @@
+:root {
+  color-scheme: dark;
+  accent-color: #f59e0b;
+  font: 14px/1.4 system-ui, sans-serif;
+  background: #18181b;
+  color: #f4f4f5;
+}
+
+body {
+  margin: 0;
+  user-select: none;
+}
+
+main {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.slider {
+  display: grid;
+  grid-template-columns: 4em 1fr 6em;
+  gap: 12px;
+  align-items: center;
+}
+
+.meter {
+  display: grid;
+  gap: 2px;
+}
+
+.meter div {
+  height: 6px;
+  background: #f59e0b;
+  transform-origin: left;
+  scale: 0 1;
+}
+
+button {
+  justify-self: start;
+  padding: 6px 12px;
+  border: 1px solid #52525b;
+  border-radius: 6px;
+  background: #27272a;
+  color: inherit;
+  font: inherit;
+}
+
+button[aria-pressed="true"] {
+  background: #f59e0b;
+  color: #18181b;
+}

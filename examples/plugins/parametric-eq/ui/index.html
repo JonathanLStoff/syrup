@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>SYRUP Parametric EQ</title>
+    <script src="/syrup-ui.js"></script>
+    <style>
+      :root {
+        color-scheme: dark;
+        font: 13px/1.4 system-ui, sans-serif;
+        background: #14181f;
+        color: #e8ecf4;
+      }
+      * { box-sizing: border-box; }
+      body {
+        --syrup-accent: #6ea8fe;
+        --syrup-track: #2c3442;
+        --syrup-surface: #1b212b;
+        --syrup-text: #e8ecf4;
+        --syrup-muted: #97a3b8;
+        --syrup-knob-size: 56px;
+        display: grid;
+        grid-template-rows: auto 1fr auto auto;
+        gap: 12px;
+        height: 100vh;
+        margin: 0;
+        padding: 14px 18px 16px;
+        cursor: default;
+        user-select: none;
+      }
+      header, .row { display: flex; align-items: center; gap: 16px; }
+      header { justify-content: space-between; }
+      h1 { margin: 0; font-size: 15px; }
+      #graph { position: relative; min-height: 0; border-radius: 6px; background: var(--syrup-surface); overflow: hidden; }
+      #graph > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+      syrup-spectrum { --syrup-surface: transparent; }
+      #before { --syrup-accent: #5b6579; }
+      #after { --syrup-accent: #57708f; }
+      canvas { touch-action: none; }
+      canvas:focus-visible { outline: 2px solid var(--syrup-accent); outline-offset: -2px; }
+      button {
+        min-width: 30px;
+        height: 28px;
+        padding: 0 9px;
+        border: 1px solid var(--syrup-track);
+        border-radius: 5px;
+        background: var(--syrup-surface);
+        color: var(--syrup-muted);
+        font: inherit;
+      }
+      button:focus-visible { outline: 2px solid var(--syrup-accent); outline-offset: 1px; }
+      button.on { color: #10141a; background: var(--band); border-color: var(--band); }
+      button.chosen { box-shadow: 0 0 0 2px var(--syrup-text); }
+      button[aria-pressed="true"].tool { color: #10141a; background: var(--syrup-accent); }
+      .space { flex: 1; }
+      #controls { align-items: end; min-height: 98px; gap: 22px; }
+      [hidden] { display: none; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Parametric EQ</h1>
+      <syrup-preset-bar></syrup-preset-bar>
+      <syrup-toggle param="bypass"></syrup-toggle>
+    </header>
+    <section id="graph">
+      <syrup-spectrum id="before" source="before" aria-label="Spectrum before the filters"></syrup-spectrum>
+      <syrup-spectrum id="after" source="after" aria-label="Spectrum after the filters"></syrup-spectrum>
+      <canvas tabindex="0" role="application"></canvas>
+    </section>
+    <section class="row">
+      <span id="bands" class="row" role="group" aria-label="Bands"></span>
+      <span class="space"></span>
+      <button id="solo" class="tool" aria-pressed="false" title="Hear only what this band works on">Solo</button>
+      <button id="freeze" class="tool" aria-pressed="false" title="Stop the spectra">Freeze</button>
+    </section>
+    <section class="row" id="controls">
+      <syrup-toggle data-of="on" label="On"></syrup-toggle>
+      <syrup-select data-of="kind" label="Type"></syrup-select>
+      <syrup-select data-of="placement" label="On channels"></syrup-select>
+      <syrup-knob data-of="frequency" label="Frequency"></syrup-knob>
+      <syrup-knob data-of="gain" label="Gain"></syrup-knob>
+      <syrup-knob data-of="q" label="Q"></syrup-knob>
+      <syrup-select data-of="slope" label="Slope"></syrup-select>
+      <span class="space"></span>
+      <syrup-knob param="output"></syrup-knob>
+    </section>
+    <script src="eq.js"></script>
+  </body>
+</html>

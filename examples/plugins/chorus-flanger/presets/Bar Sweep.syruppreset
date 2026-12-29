@@ -1,0 +1,1 @@
+{"format":"syrup-preset","version":1,"plugin":"com.syrup.example.chorus_flanger","name":"Bar Sweep","category":"Drums","params":{"mode":1,"voices":1,"through_zero":0,"sync":1,"rate":0.5,"length":2,"delay":2.5,"depth":85,"stereo":90,"feedback":45,"low_cut":80,"mix":50}}

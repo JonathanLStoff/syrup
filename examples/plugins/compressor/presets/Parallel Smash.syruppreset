@@ -1,0 +1,1 @@
+{"format":"syrup-preset","version":1,"plugin":"com.syrup.example.compressor","name":"Parallel Smash","category":"Drums","params":{"style":0,"threshold":-40,"ratio":12,"knee":0,"attack":1,"release":60,"makeup":16,"auto_makeup":0,"mix":35,"key_low_cut":20,"external_key":0}}

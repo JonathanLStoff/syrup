@@ -1,0 +1,1 @@
+{"format":"syrup-preset","version":1,"plugin":"com.syrup.example.compressor","name":"Smooth Vocal","category":"Vocals","params":{"style":1,"threshold":-24,"ratio":3,"knee":6,"attack":10,"release":150,"makeup":5,"auto_makeup":0,"mix":100,"key_low_cut":120,"external_key":0}}

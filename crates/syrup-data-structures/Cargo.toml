@@ -1,0 +1,15 @@
+[package]
+name = "syrup-data-structures"
+description = "Observable state trees and undo history for SYRUP."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+syrup-core = { workspace = true, features = ["data"] }
+thiserror.workspace = true

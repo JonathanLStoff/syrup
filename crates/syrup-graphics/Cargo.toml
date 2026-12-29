@@ -1,0 +1,32 @@
+[package]
+name = "syrup-graphics"
+description = "Draws native interfaces on the graphics card or the processor."
+version.workspace = true
+edition.workspace = true
+rust-version = "1.96"
+include = ["src", "fonts", "Cargo.toml"]
+license-file.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+default = ["window"]
+gpu = ["dep:vello_gpu", "dep:wgpu", "dep:pollster"]
+# Shaders in GLSL besides WGSL.
+glsl = ["gpu", "wgpu/glsl"]
+window = ["gpu", "dep:raw-window-handle", "dep:softbuffer"]
+
+[dependencies]
+glifo.workspace = true
+parley.workspace = true
+pollster = { workspace = true, optional = true }
+raw-window-handle = { workspace = true, optional = true }
+softbuffer = { workspace = true, optional = true }
+thiserror.workspace = true
+tracing.workspace = true
+vello_common.workspace = true
+vello_cpu.workspace = true
+vello_gpu = { workspace = true, optional = true }
+wgpu = { workspace = true, optional = true }

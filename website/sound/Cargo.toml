@@ -1,0 +1,21 @@
+[package]
+name = "syrup-website-sound"
+description = "A small synth into the tape saturator example, for the website's AudioWorklet."
+version = "0.1.0"
+edition = "2024"
+publish = false
+license-file = "../../LICENSE"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+syrup = { path = "../../crates/syrup", default-features = false, features = ["dsp", "processors"] }
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[workspace]

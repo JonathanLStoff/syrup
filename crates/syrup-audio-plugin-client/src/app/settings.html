@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Audio and MIDI settings</title>
+<style>
+  :root { color-scheme: light dark; font: 14px/1.4 system-ui, sans-serif; }
+  body { margin: 0; padding: 20px; }
+  form { display: grid; grid-template-columns: max-content 1fr; gap: 10px 14px; align-items: center; }
+  h2 { grid-column: 1 / -1; font-size: 15px; margin: 8px 0 0; }
+  select { min-width: 0; padding: 4px; font: inherit; }
+  #ports { display: grid; gap: 4px; }
+  p { grid-column: 1 / -1; margin: 0; padding: 8px 10px; border-radius: 6px; background: #8882; }
+  #error { background: #d332; }
+  [hidden] { display: none; }
+</style>
+</head>
+<body>
+<form>
+  <p id="notice" hidden>The audio input is off, because a microphone near loudspeakers can howl. Choose an input when you use headphones or an instrument cable.</p>
+  <p id="error" role="alert" hidden></p>
+  <h2>Audio</h2>
+  <label for="system">System</label><select id="system"></select>
+  <label for="output">Output</label><select id="output"></select>
+  <label for="input">Input</label><select id="input"></select>
+  <label for="rate">Sample rate</label><select id="rate"></select>
+  <label for="buffer">Buffer size</label><select id="buffer"></select>
+  <h2>MIDI</h2>
+  <span id="ports-label">Inputs</span><div id="ports" role="group" aria-labelledby="ports-label"></div>
+  <label for="midi-output">Output</label><select id="midi-output"></select>
+</form>
+<script>
+  const field = (id) => document.getElementById(id);
+  let state;
+  const send = (part) => syrup.send("change", part);
+  const fill = (id, options, chosen) => {
+    const select = field(id);
+    if (!options.some(([value]) => value === chosen.value) && chosen.name) {
+      options.push([chosen.value, `${chosen.name} (not connected)`]);
+    }
+    select.replaceChildren(...options.map(([value, text]) => new Option(text, value, false, value === chosen.value)));
+  };
+  const chosen = (choice) =>
+    choice === null ? { value: "off" }
+    : choice === "default" ? { value: "default" }
+    : { value: `id:${choice.id}`, name: choice.name };
+  const devices = (list) => list.map((device) => [`id:${device.id}`, device.name]);
+  const choice = (value, list, before) => {
+    if (value === "off") return null;
+    if (value === "default") return "default";
+    const device = list.find((device) => `id:${device.id}` === value);
+    return device ? { id: device.id, name: device.name } : before;
+  };
+  const number = (value) => ({ value: value === null ? "" : String(value) });
+
+  const show = (next) => {
+    state = next;
+    const { audio, midi } = state;
+    field("error").textContent = state.error ?? "";
+    field("error").hidden = !state.error;
+    field("notice").hidden = !state.wantsInput || audio.input !== null;
+    fill("system", state.systems.map((name) => [name, name]), { value: audio.system ?? state.systems[0] });
+    const standard = state.outputs.find((device) => device.isDefault);
+    fill("output", [["default", `System default${standard ? ` (${standard.name})` : ""}`], ...devices(state.outputs)], chosen(audio.output));
+    fill("input", [["off", "Off"], ["default", "System default"], ...devices(state.inputs)], chosen(audio.input));
+    const active = state.outputs.find((device) => device.id === audio.output?.id) ?? standard;
+    fill("rate", [["", "Automatic"], ...(active?.sampleRates ?? []).map((rate) => [String(rate), `${rate} Hz`])], number(audio.sampleRate));
+    const [least, most] = active?.bufferFrames ?? [32, 4096];
+    const sizes = [32, 64, 128, 256, 512, 1024, 2048].filter((size) => size >= least && size <= most);
+    fill("buffer", [["", "Automatic"], ...sizes.map((size) => [String(size), `${size} samples`])], number(audio.bufferFrames));
+    const listens = (port) => midi.inputs === null || midi.inputs.some((other) => other.id === port.id);
+    field("ports").replaceChildren(...state.midiInputs.map((port) => {
+      const label = document.createElement("label");
+      const box = Object.assign(document.createElement("input"), { type: "checkbox", checked: listens(port) });
+      box.dataset.id = port.id;
+      label.append(box, ` ${port.name}`);
+      return label;
+    }));
+    if (!state.midiInputs.length) field("ports").textContent = "None connected";
+    fill("midi-output", [["off", "Off"], ...devices(state.midiOutputs)], midi.output ? chosen(midi.output) : { value: "off" });
+  };
+
+  field("system").onchange = (event) =>
+    send({ audio: { ...state.audio, system: event.target.value, output: "default", input: null, sampleRate: null, bufferFrames: null } });
+  field("output").onchange = (event) =>
+    send({ audio: { ...state.audio, output: choice(event.target.value, state.outputs, state.audio.output) } });
+  field("input").onchange = (event) =>
+    send({ audio: { ...state.audio, input: choice(event.target.value, state.inputs, state.audio.input) } });
+  field("rate").onchange = (event) =>
+    send({ audio: { ...state.audio, sampleRate: Number(event.target.value) || null } });
+  field("buffer").onchange = (event) =>
+    send({ audio: { ...state.audio, bufferFrames: Number(event.target.value) || null } });
+  field("ports").onchange = () => {
+    const boxes = [...field("ports").querySelectorAll("input")];
+    const on = boxes.filter((box) => box.checked).map((box) => box.dataset.id);
+    const inputs = on.length === boxes.length ? null : state.midiInputs.filter((port) => on.includes(port.id));
+    send({ midi: { ...state.midi, inputs } });
+  };
+  field("midi-output").onchange = (event) =>
+    send({ midi: { ...state.midi, output: choice(event.target.value, state.midiOutputs, state.midi.output) } });
+  syrup.on("state", show);
+  syrup.send("ready");
+</script>
+</body>
+</html>

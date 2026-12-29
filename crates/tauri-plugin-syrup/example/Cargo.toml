@@ -1,0 +1,18 @@
+[package]
+name = "syrup-tauri-example"
+description = "The example compressor as a Tauri app."
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+name = "syrup_tauri_example_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[dependencies]
+example-compressor = { path = "../../../examples/plugins/compressor" }
+tauri = { version = "2.13", default-features = false, features = ["wry"] }
+tauri-plugin-syrup = { path = ".." }
+
+[build-dependencies]
+tauri-build = "2"

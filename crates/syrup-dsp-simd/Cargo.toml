@@ -1,0 +1,13 @@
+[package]
+name = "syrup-dsp-simd"
+description = "CPU-specific floating point support for SYRUP."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]

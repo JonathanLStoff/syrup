@@ -1,0 +1,1 @@
+{"format":"syrup-preset","version":1,"plugin":"com.syrup.example.compressor","name":"Punchy Drums","category":"Drums","params":{"style":0,"threshold":-22,"ratio":4,"knee":3,"attack":25,"release":80,"makeup":5,"auto_makeup":0,"mix":100,"key_low_cut":60,"external_key":0}}

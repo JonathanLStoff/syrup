@@ -1,0 +1,1 @@
+{"format":"syrup-preset","version":1,"plugin":"com.syrup.example.tape_saturator","name":"Pushed Bass","category":"Bass","params":{"curve":2,"drive":14,"bias":15,"tone":-3,"auto_gain":1,"output":0,"mix":70,"oversampling":2}}

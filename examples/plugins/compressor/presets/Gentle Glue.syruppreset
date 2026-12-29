@@ -1,0 +1,1 @@
+{"format":"syrup-preset","version":1,"plugin":"com.syrup.example.compressor","name":"Gentle Glue","category":"Bus","params":{"style":0,"threshold":-16,"ratio":2,"knee":12,"attack":30,"release":200,"makeup":2,"auto_makeup":0,"mix":100,"key_low_cut":90,"external_key":0}}

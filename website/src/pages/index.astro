@@ -1,0 +1,103 @@
+---
+import "../styles/fonts.css";
+import "../styles/site.css";
+import { examples, parts, stack, status } from "../site/content.js";
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const isPublic = !import.meta.env.PUBLIC_SOURCE_PENDING;
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Syrup: audio plugins, written in Rust</title>
+<link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+<meta name="description" content="Syrup is a Rust framework for audio plugins. Take one apart, turn its knobs and hear it in your browser." />
+<meta property="og:title" content="Syrup: audio plugins, written in Rust" />
+<meta property="og:description" content="Syrup is a Rust framework for audio plugins. Take one apart, turn its knobs and hear it in your browser." />
+<meta property="og:image" content="https://jonathanlstoff.github.io/syrup/preview.png" />
+<meta property="og:url" content="https://jonathanlstoff.github.io/syrup/" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="preload" as="fetch" crossorigin="anonymous" href={`${base}sound.wasm`} />
+</head>
+<body>
+<a class="skip" href="#play">Skip to the demo</a>
+<header>
+  <a class="name" href="#top">Syrup</a>
+  <nav><a href="#parts">What’s inside</a><a href="#play">Play it</a><a href="#examples">Examples</a><a href="#start">Get started</a><a href={`${base}docs/`}>Docs</a><a href="https://github.com/JonathanLStoff/syrup">GitHub</a></nav>
+</header>
+<main id="top">
+  <section class="tour">
+    <div class="stage">
+      <canvas id="device" role="img" aria-label="A tape saturator plugin with four knobs and a scope. It comes apart into five layers as you scroll."></canvas>
+      <div class="says">
+        <div class="hero say now">
+      <h1>Audio plugins, written in Rust</h1>
+      <p>Syrup is a framework for effects and instruments. Write the sound once in Rust, draw the window with web tools, and build for CLAP and VST3.</p>
+      <div class="row"><button class="play" aria-pressed="false">Play the plugin</button><a class="button quiet" href="#start">Get started</a></div>
+      <p class="hint">Turn the red knob. The sound comes from Syrup’s own Rust code, running in this page.</p>
+    </div>
+        <Fragment set:html={parts} />
+      </div>
+    </div>
+    <div id="parts"></div>
+  </section>
+
+  <section class="play-it" id="play">
+    <h2>Turn a knob, watch the code</h2>
+    <p class="lead">This is the tape saturator from Syrup’s examples. The sliders set the same values that the Rust code declares.</p>
+    <div class="bench">
+      <div class="panel">
+        <div class="presets" role="group" aria-label="Presets"></div>
+        <svg id="curve" role="img" aria-label="Output level against input level for the current settings"></svg>
+        <p class="caption">Output against input. A straight line is clean; the bend is the distortion.</p>
+        <div class="sliders"></div>
+        <button class="play" aria-pressed="false">Play the plugin</button>
+      </div>
+      <pre tabindex="0"><code id="code"></code></pre>
+    </div>
+    <div class="keys-row">
+      <div><h3>Now play it yourself</h3><p>Click the keys, or use A to K on your keyboard. Your notes go through the same saturator.</p></div>
+      <div class="keys" role="group" aria-label="Piano keys"></div>
+    </div>
+  </section>
+
+  <section class="examples" id="examples">
+    <h2>Six plugins to take apart</h2>
+    <p class="lead">{isPublic ? "Each one is a complete example in the repository. Copy the closest one and change it." : "Each one is a complete example. Their code is not on GitHub yet."}</p>
+    <ul set:html={examples} />
+  </section>
+
+  <section class="start" id="start">
+    <h2>From nothing to your DAW in four commands</h2>
+    <div class="build">
+    <ol>
+      <li><p>Get the command-line tool</p><code>cargo install --path crates/syrup-cli</code></li>
+      <li><p>Create a gain plugin</p><code>cargo syrup new my-gain --vendor "My Company" --syrup-path .</code></li>
+      <li><p>Go to its folder</p><code>cd my-gain</code></li>
+      <li><p>Build it and put it where your DAW looks</p><code>cargo syrup bundle --install</code></li>
+    </ol>
+    <svg id="stack" viewBox="0 0 420 446" aria-hidden="true" set:html={stack} />
+    </div>
+    <p>Run the first two from a copy of the Syrup repository.{!isPublic && " The source is not on GitHub yet, so these commands will work once it is."}</p>
+  </section>
+
+  <section class="status">
+    <h2>What works today</h2>
+    <p class="lead">Syrup is at version 0.1. This is what you can use now, and what is still to come.</p>
+    <table>
+      <thead><tr><th scope="col">Target</th><th scope="col">Plugged in?</th><th scope="col">What to expect</th></tr></thead>
+      <tbody set:html={status} />
+    </table>
+  </section>
+</main>
+<footer>
+  <p class="big" aria-label="Syrup"></p>
+  <div><p>Signal Yielding Rust Universal Plugin</p><p><a href="https://github.com/JonathanLStoff/syrup">Source on GitHub</a></p><p>Licensed under MITNC-1.0. Read the license before you use it: it is not plain MIT.</p></div>
+</footer>
+<script>
+  import "../site/site.js";
+</script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+---
+import "../styles/fonts.css";
+import "../styles/site.css";
+import { plug } from "../site/content.js";
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Page not found: Syrup</title>
+<link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+</head>
+<body>
+<header>
+  <a class="name" href={base}>Syrup</a>
+  <nav><a href={`${base}docs/`}>Docs</a><a href="https://github.com/JonathanLStoff/syrup">GitHub</a></nav>
+</header>
+<main class="lost">
+  <Fragment set:html={plug("Planned")} />
+  <div><h1>This page isn’t plugged in</h1><p>The link may be old, or the page may have moved.</p></div>
+  <a class="button" href={base}>Go to the home page</a>
+</main>
+</body>
+</html>

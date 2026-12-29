@@ -1,0 +1,20 @@
+[package]
+name = "syrup-rt"
+description = "Lock-free primitives and real-time safety checks for SYRUP."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+# Finds locks and blocking system calls on Linux, macOS and iOS while RTSAN_ENABLE is set.
+sanitizer = ["dep:rtsan-standalone"]
+
+[dependencies]
+crossbeam-queue.workspace = true
+ringbuf.workspace = true
+rtsan-standalone = { workspace = true, optional = true }

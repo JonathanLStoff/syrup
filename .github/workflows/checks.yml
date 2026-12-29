@@ -1,0 +1,96 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  LINUX_PACKAGES: cmake libasound2-dev libjack-jackd2-dev libwebkit2gtk-4.1-dev libxdo-dev
+
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, windows-11-arm, macos-latest, ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y $LINUX_PACKAGES
+      - run: rustup toolchain install stable --profile minimal --component clippy && rustup default stable
+      - run: make lint
+
+  oldest-rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y $LINUX_PACKAGES
+      - run: rustup toolchain install 1.85 --profile minimal && rustup default 1.85
+      - run: make check-oldest-rust
+
+  platforms:
+    if: github.event_name != 'pull_request'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, target: i686-pc-windows-msvc }
+          - { os: macos-latest, target: x86_64-apple-darwin }
+          - { os: macos-latest, target: aarch64-apple-ios }
+          - { os: macos-latest, target: aarch64-apple-ios-sim }
+          - { os: macos-latest, target: x86_64-apple-ios }
+          - { os: ubuntu-latest, target: aarch64-linux-android }
+          - { os: ubuntu-latest, target: x86_64-linux-android }
+          - { os: ubuntu-latest, target: armv7-linux-androideabi }
+          - { os: ubuntu-latest, target: i686-linux-android }
+          - { os: ubuntu-latest, target: x86_64-unknown-linux-musl }
+          - { os: ubuntu-latest, target: aarch64-unknown-linux-musl }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal --component clippy --target ${{ matrix.target }} && rustup default stable
+      - run: make check-platform-${{ matrix.target }}
+
+  plugins:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y $LINUX_PACKAGES xvfb
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - name: Download the validators
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CLAP_FILE: ${{ runner.os == 'Windows' && '*windows.zip' || runner.os == 'macOS' && '*macos-universal.zip' || '*ubuntu-22.04.zip' }}
+        run: |
+          mkdir validators && cd validators
+          gh release download v1.0.4 -R Tracktion/pluginval -p "pluginval_${RUNNER_OS}.zip"
+          gh release download 0.4.1 -R free-audio/clap-validator -p "$CLAP_FILE"
+          for file in *.zip; do unzip -qo "$file"; done
+          for file in *.tar.gz; do if [ -e "$file" ]; then tar -xzf "$file"; fi; done
+          suffix=$([ "$RUNNER_OS" = Windows ] && echo .exe || true)
+          find_tool() { find "$PWD" -type f -name "$1$suffix" | head -n 1; }
+          clap=$(find_tool clap-validator); pluginval=$(find_tool pluginval)
+          chmod +x "$clap" "$pluginval"
+          if [ "$RUNNER_OS" = Windows ]; then clap=$(cygpath -m "$clap"); pluginval=$(cygpath -m "$pluginval"); fi
+          echo "CLAP_VALIDATOR=$clap" >> "$GITHUB_ENV"
+          echo "PLUGINVAL=$pluginval" >> "$GITHUB_ENV"
+      - run: ${{ runner.os == 'Linux' && 'xvfb-run -a' || '' }} make validate-plugins

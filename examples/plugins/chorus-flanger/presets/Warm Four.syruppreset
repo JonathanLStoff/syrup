@@ -1,0 +1,1 @@
+{"format":"syrup-preset","version":1,"plugin":"com.syrup.example.chorus_flanger","name":"Warm Four","category":"Guitar","params":{"mode":0,"voices":1,"through_zero":0,"sync":0,"rate":0.5,"length":2,"delay":12,"depth":25,"stereo":180,"feedback":0,"low_cut":80,"mix":50}}

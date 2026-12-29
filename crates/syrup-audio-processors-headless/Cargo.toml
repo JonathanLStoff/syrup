@@ -1,0 +1,29 @@
+[package]
+name = "syrup-audio-processors-headless"
+description = "Audio processors, parameters and plugin state for SYRUP, without any GUI dependency."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+default = ["derive"]
+derive = ["dep:syrup-macros"]
+# Runs other plugins. This needs Rust 1.97.
+hosting-clap = ["dep:atome", "atome/clap"]
+hosting-lv2 = ["dep:atome", "atome/lv2"]
+hosting-vst3 = ["dep:atome", "atome/vst3"]
+
+[dependencies]
+atome = { workspace = true, optional = true }
+raw-window-handle.workspace = true
+syrup-audio-basics.workspace = true
+syrup-core.workspace = true
+syrup-data-structures.workspace = true
+syrup-macros = { workspace = true, optional = true }
+syrup-rt.workspace = true
+thiserror.workspace = true

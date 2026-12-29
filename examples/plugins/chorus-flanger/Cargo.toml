@@ -1,0 +1,31 @@
+[package]
+name = "example-chorus-flanger"
+description = "A chorus with 2 to 6 voices and a flanger that can sweep through zero."
+publish = false
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+repository.workspace = true
+
+[package.metadata.syrup]
+name = "SYRUP Chorus Flanger"
+id = "com.syrup.example.chorus_flanger"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "example-chorus-flanger-app"
+path = "src/main.rs"
+required-features = ["standalone"]
+
+[features]
+aax = ["syrup/aax"]
+standalone = ["syrup/standalone"]
+
+[dependencies]
+syrup = { workspace = true, features = ["webview"] }
+
+[build-dependencies]
+syrup-build.workspace = true

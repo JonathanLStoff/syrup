@@ -1,0 +1,1 @@
+{"format":"syrup-preset","version":1,"plugin":"com.syrup.example.tape_saturator","name":"Warm Mix","category":"Bus","params":{"curve":0,"drive":5,"bias":0,"tone":1,"auto_gain":1,"output":0,"mix":100,"oversampling":2}}

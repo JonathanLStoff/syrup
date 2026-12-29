@@ -1,0 +1,36 @@
+[package]
+name = "syrup-core"
+description = "Foundation types for SYRUP: real-time primitives, files, threads and diagnostics."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+default = ["data"]
+archive = ["dep:zip", "dep:flate2"]
+data = ["dep:serde_json", "dep:quick-xml"]
+http = ["dep:ureq"]
+
+[dependencies]
+dirs.workspace = true
+flate2 = { workspace = true, optional = true }
+quick-xml = { workspace = true, optional = true }
+serde_json = { workspace = true, optional = true }
+sha2.workspace = true
+syrup-rt.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+ureq = { workspace = true, optional = true }
+zip = { workspace = true, optional = true }
+
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+thread-priority.workspace = true
+
+[target.'cfg(not(any(target_os = "android", target_os = "ios", target_family = "wasm")))'.dependencies]
+machine-uid.workspace = true

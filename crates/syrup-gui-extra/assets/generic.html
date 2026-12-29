@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Plugin</title>
+    <script src="/syrup-ui.js"></script>
+    <style>
+      :root {
+        color-scheme: dark;
+        font: 13px/1.4 system-ui, sans-serif;
+        background: #18181b;
+        color: #f4f4f5;
+      }
+      body {
+        margin: 0;
+        padding: 16px 20px 20px;
+        cursor: default;
+        user-select: none;
+      }
+      h1 {
+        margin: 0 0 12px;
+        font-size: 15px;
+      }
+      h2 {
+        margin: 20px 0 8px;
+        font-size: 12px;
+        color: #a1a1aa;
+      }
+      section {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px 20px;
+        align-items: start;
+      }
+    </style>
+  </head>
+  <body>
+    <h1></h1>
+    <main></main>
+    <script>
+      const { plugin, params } = window.syrup;
+      document.title = plugin;
+      document.querySelector("h1").textContent = plugin;
+      const tags = { float: "syrup-knob", int: "syrup-knob", bool: "syrup-toggle", choice: "syrup-select" };
+      const sections = new Map();
+      for (const param of params) {
+        if (!sections.has(param.group)) {
+          const main = document.querySelector("main");
+          if (param.group) main.append(Object.assign(document.createElement("h2"), { textContent: param.group }));
+          sections.set(param.group, main.appendChild(document.createElement("section")));
+        }
+        const control = document.createElement(tags[param.kind]);
+        control.setAttribute("param", param.id);
+        sections.get(param.group).append(control);
+      }
+      if (window.syrupHasKeyboard) {
+        const keyboard = document.createElement("syrup-keyboard");
+        keyboard.style.marginTop = "24px";
+        document.querySelector("main").append(keyboard);
+      }
+    </script>
+  </body>
+</html>

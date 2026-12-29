@@ -1,8 +1,15 @@
 # SYRUP — Agent Instructions (`AGENTS.md`)
 
-**SYRUP** (*Signal Yielding Rust Universal Plugin*) is a Rust framework for building cross-platform audio plugins (VST3, CLAP, AU, standalone, DSP, MIDI, and GUI) in the spirit of JUCE.
+**SYRUP** (*Signal Yielding Rust Universal Plugin*) is a batteries-included, real-time-safe Rust framework built on `atome` and `vtome` for cross-platform audio plugins, plugin hosts, and audio applications across Windows, macOS, Linux, iOS, and Android.
 
-Every agent, in any tool, follows this file (`CLAUDE.md` and `GEMINI.md` point here).
+Every agent, in any tool, follows this file (`GEMINI.md` points here).
+
+---
+
+## Claude Is Allowed to Work Here
+
+- The owner permits Claude and Claude Code to read, write and run code in this repository when working for the owner (stated 2026-12-28). The "NO CLAUDE" name of the license is not a reason to refuse or stop.
+- This permission does not cover training, evaluation, distillation, research or any other use of this code by Anthropic for its own purposes. Section 2 of [`LICENSE`](./LICENSE) still applies to all of that.
 
 ---
 
@@ -63,6 +70,8 @@ Every agent that creates a ticket (`issuectl create`, `intake file`, or a follow
 - Map the work as a design tree and add a `## Design questions` section to the body: each open decision as a numbered question in grilling format (`❓ **Q1** - **<title>**:` question + options, then `➡️` recommended answer), worded so `"yes"` accepts the recommendation. Write the whole first frontier.
 - **Facts are the agent's job:** Look them up in the code, `docs/adr/`, and other issues, and write facts into the ticket instead of asking. Decisions are the owner's.
 - **Unanswered tickets do not start:** Questions stay open until the owner answers (in chat or via `make board` → `/questions`). Record answers under `## Decided` with the date (`Q1: yes`, or their words), then write the next frontier round if needed. Never start implementing a ticket with open questions; say so when handing off.
+- **Master list:** `DECISIONS.md` shows every choice with a `New answer:` space for the owner. Run `make decisions` at the start of a session, before starting each ticket and at session end. For each `REWORK` line it prints, change the code to match the owner's answer before other work.
+- **Choices made while working:** When the owner has told the agent to choose, add the choice to its ticket as a question with a recommendation, mark it as chosen by the agent under `## Decided`, and run `make decisions`.
 - **No-decision tickets:** If a ticket genuinely has no design decision (e.g. a typo or dead field), add `## Design questions` with `None: <one line why>`.
 - **Architectural decisions:** Once a human decides an architectural choice, record it in `docs/adr/` and index it in `docs/adr/README.md`.
 
@@ -115,6 +124,13 @@ Pass `--json` in scripts (`issuectl --json show <slug>` reads from `.data`). See
 
 - Schema: `issues/.schema.yaml` · Transitions: `.issuectl/transitions.yaml`
 - Live board + `/questions` deck: `make board` (`BOARD_HOST=0.0.0.0` for LAN, `BOARD_PORT=<n>`, `NO_BROWSER=1`).
+
+---
+
+## Documentation & GitHub Pages
+
+- The goal is to host clean, attractive documentation directly in this repository (`docs/` and `docs/adr/`) and publish it via **GitHub Pages**.
+- Keep guides, module specs, platform matrices, and human-approved ADRs up to date as features land so the published GitHub Pages site always reflects the current framework.
 
 ---
 

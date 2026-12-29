@@ -1,0 +1,18 @@
+[package]
+name = "syrup-audio-processors"
+description = "Plugin windows made of native components, connected to the parameters."
+version.workspace = true
+edition.workspace = true
+rust-version = "1.96"
+license-file.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+syrup-audio-basics.workspace = true
+syrup-audio-processors-headless.workspace = true
+syrup-events.workspace = true
+syrup-gui-basics.workspace = true
+tracing.workspace = true

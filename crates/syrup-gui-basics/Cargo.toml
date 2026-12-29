@@ -1,0 +1,74 @@
+[package]
+name = "syrup-gui-basics"
+description = "Native interfaces: components, input, focus and repainting."
+version.workspace = true
+edition.workspace = true
+rust-version = "1.96"
+license-file.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+glsl = ["syrup-graphics/glsl"]
+default = ["window"]
+window = [
+    "dep:accesskit",
+    "dep:accesskit_macos",
+    "dep:accesskit_unix",
+    "dep:accesskit_windows",
+    "dep:arboard",
+    "dep:baseview",
+    "dep:muda",
+    "dep:objc2-app-kit",
+    "dep:raw-window-handle",
+    "dep:syrup-events",
+    "dep:windows-sys",
+    "dep:x11rb",
+]
+
+[dependencies]
+unicode-segmentation.workspace = true
+cursor-icon.workspace = true
+keyboard-types.workspace = true
+slotmap.workspace = true
+raw-window-handle = { workspace = true, optional = true }
+syrup-events = { workspace = true, optional = true }
+syrup-animation.workspace = true
+syrup-graphics.workspace = true
+taffy.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[target.'cfg(any(windows, target_os = "macos", target_os = "linux"))'.dependencies]
+accesskit = { workspace = true, optional = true }
+arboard = { workspace = true, optional = true }
+baseview = { workspace = true, optional = true }
+
+[target.'cfg(any(windows, target_os = "macos"))'.dependencies]
+muda = { workspace = true, optional = true }
+
+[target.'cfg(windows)'.dependencies]
+accesskit_windows = { workspace = true, optional = true }
+windows-sys = { workspace = true, optional = true, features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Gdi",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+accesskit_macos = { workspace = true, optional = true }
+objc2-app-kit = { workspace = true, optional = true, features = [
+    "objc2-core-foundation",
+    "NSGraphics",
+    "NSResponder",
+    "NSScreen",
+    "NSView",
+    "NSWindow",
+] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+accesskit_unix = { workspace = true, optional = true }
+x11rb = { workspace = true, optional = true, features = ["randr"] }

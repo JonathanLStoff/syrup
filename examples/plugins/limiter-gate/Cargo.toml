@@ -1,0 +1,31 @@
+[package]
+name = "example-limiter-gate"
+description = "A true-peak limiter with a noise gate in front."
+publish = false
+version.workspace = true
+edition.workspace = true
+rust-version = "1.96"
+license-file.workspace = true
+repository.workspace = true
+
+[package.metadata.syrup]
+name = "SYRUP Limiter Gate"
+id = "com.syrup.example.limiter_gate"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "example-limiter-gate-app"
+path = "src/main.rs"
+required-features = ["standalone"]
+
+[features]
+aax = ["syrup/aax"]
+standalone = ["syrup/standalone"]
+
+[dependencies]
+syrup = { workspace = true, features = ["gui"] }
+
+[build-dependencies]
+syrup-build.workspace = true

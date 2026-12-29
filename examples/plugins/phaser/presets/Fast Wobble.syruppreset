@@ -1,0 +1,1 @@
+{"format":"syrup-preset","version":1,"plugin":"com.syrup.example.phaser","name":"Fast Wobble","category":"Special","params":{"stages":1,"shape":1,"rate":6,"centre":900,"range":0.7,"stereo":90,"feedback":30,"mix":50}}

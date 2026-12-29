@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>SYRUP Chorus Flanger</title>
+    <script src="/syrup-ui.js"></script>
+    <style>
+      :root {
+        color-scheme: dark;
+        font: 13px/1.4 system-ui, sans-serif;
+        background: #10201f;
+        color: #e4f3ee;
+      }
+      * { box-sizing: border-box; }
+      body {
+        --syrup-accent: #4fd1b5;
+        --syrup-track: #28413e;
+        --syrup-surface: #182c2a;
+        --syrup-text: #e4f3ee;
+        --syrup-muted: #8fb0a8;
+        --syrup-knob-size: 56px;
+        display: grid;
+        grid-template: auto 1fr auto auto / 3fr 2fr;
+        gap: 14px 16px;
+        height: 100vh;
+        margin: 0;
+        padding: 14px 18px 16px;
+        cursor: default;
+        user-select: none;
+      }
+      header, .row { grid-column: 1 / -1; display: flex; align-items: center; gap: 16px; }
+      header { justify-content: space-between; }
+      h1 { margin: 0; font-size: 15px; }
+      canvas {
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        border-radius: 6px;
+        background: var(--syrup-surface);
+      }
+      #scopes { display: grid; gap: 6px; min-height: 0; }
+      syrup-scope { width: 100%; height: 100%; min-height: 0; }
+      .row { justify-content: space-between; align-items: end; }
+      .modes { justify-content: flex-start; gap: 36px; }
+      [hidden] { display: none; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Chorus &amp; Flanger</h1>
+      <syrup-preset-bar></syrup-preset-bar>
+      <syrup-toggle param="bypass"></syrup-toggle>
+    </header>
+    <canvas role="img" aria-label="The delay of each voice during one sweep"></canvas>
+    <section id="scopes">
+      <syrup-scope source="left" aria-label="Left output"></syrup-scope>
+      <syrup-scope source="right" aria-label="Right output"></syrup-scope>
+    </section>
+    <section class="row modes">
+      <syrup-select param="mode"></syrup-select>
+      <syrup-select param="voices" id="voices"></syrup-select>
+      <syrup-toggle param="through_zero" id="zero"></syrup-toggle>
+      <syrup-toggle param="sync"></syrup-toggle>
+      <syrup-select param="length" id="length"></syrup-select>
+    </section>
+    <section class="row">
+      <syrup-knob param="rate" id="rate"></syrup-knob>
+      <syrup-knob param="delay"></syrup-knob>
+      <syrup-knob param="depth"></syrup-knob>
+      <syrup-knob param="stereo"></syrup-knob>
+      <syrup-knob param="feedback"></syrup-knob>
+      <syrup-knob param="low_cut"></syrup-knob>
+      <syrup-knob param="mix"></syrup-knob>
+    </section>
+    <script src="sweep.js"></script>
+  </body>
+</html>

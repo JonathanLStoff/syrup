@@ -1,0 +1,29 @@
+[package]
+name = "{{package}}"
+version = "0.1.0"
+edition = "2024"
+
+[package.metadata.syrup]
+name = "{{name}}"
+vendor = "{{vendor}}"
+id = "{{id}}"
+frontend = { folder = "ui", build = "npm run build" }
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "{{package}}-app"
+path = "src/main.rs"
+required-features = ["standalone"]
+
+[features]
+standalone = ["syrup/standalone"]
+
+[dependencies]
+syrup = { {{syrup}}, features = ["webview"] }
+
+[build-dependencies]
+syrup-build = { {{syrup-build}} }
+
+[workspace]

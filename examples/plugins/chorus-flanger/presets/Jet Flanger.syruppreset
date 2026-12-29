@@ -1,0 +1,1 @@
+{"format":"syrup-preset","version":1,"plugin":"com.syrup.example.chorus_flanger","name":"Jet Flanger","category":"Guitar","params":{"mode":1,"voices":1,"through_zero":0,"sync":0,"rate":0.12,"length":2,"delay":3,"depth":90,"stereo":60,"feedback":70,"low_cut":80,"mix":50}}

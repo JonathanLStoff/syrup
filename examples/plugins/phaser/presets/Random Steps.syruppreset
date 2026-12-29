@@ -1,0 +1,1 @@
+{"format":"syrup-preset","version":1,"plugin":"com.syrup.example.phaser","name":"Random Steps","category":"Special","params":{"stages":2,"shape":2,"rate":5,"centre":900,"range":2.2,"stereo":90,"feedback":65,"mix":50}}

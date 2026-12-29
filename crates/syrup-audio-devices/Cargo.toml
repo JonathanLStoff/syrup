@@ -1,0 +1,41 @@
+[package]
+name = "syrup-audio-devices"
+description = "Audio and MIDI hardware: choose, remember and recover devices."
+version.workspace = true
+edition.workspace = true
+rust-version = "1.97"
+license-file.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+asio = ["atome/asio", "cpal/asio"]
+jack = ["cpal/jack"]
+winrt-midi = ["midir/winrt"]
+
+[dependencies]
+atome.workspace = true
+cpal.workspace = true
+midir.workspace = true
+syrup-audio-basics.workspace = true
+syrup-core.workspace = true
+syrup-dsp.workspace = true
+syrup-events.workspace = true
+syrup-rt.workspace = true
+thiserror.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows = { workspace = true, features = [
+    "Win32_Foundation",
+    "Win32_Media_Audio",
+    "Win32_Media_Audio_Endpoints",
+    "Win32_System_Com",
+] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2-core-audio = { workspace = true, features = ["std", "AudioHardware", "AudioHardwareDeprecated"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+alsa.workspace = true

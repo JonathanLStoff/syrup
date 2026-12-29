@@ -1,0 +1,1 @@
+{"format":"syrup-preset","version":1,"plugin":"com.syrup.example.limiter_gate","name":"Tight Drums","category":"Drums","params":{"gate":1,"threshold":-32,"hysteresis":6,"range":40,"attack":0.1,"hold":30,"gate_release":80,"drive":3,"ceiling":-1,"release":40,"live":0}}

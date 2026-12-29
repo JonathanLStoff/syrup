@@ -1,0 +1,14 @@
+[package]
+name = "syrup-build"
+description = "Build script helpers that put files into SYRUP plugins."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+flate2.workspace = true

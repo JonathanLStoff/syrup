@@ -1,0 +1,31 @@
+[package]
+name = "example-tape-saturator"
+description = "A saturator with tape, triode and pentode curves and oversampling."
+publish = false
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+repository.workspace = true
+
+[package.metadata.syrup]
+name = "SYRUP Tape Saturator"
+id = "com.syrup.example.tape_saturator"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "example-tape-saturator-app"
+path = "src/main.rs"
+required-features = ["standalone"]
+
+[features]
+aax = ["syrup/aax"]
+standalone = ["syrup/standalone"]
+
+[dependencies]
+syrup = { workspace = true, features = ["webview"] }
+
+[build-dependencies]
+syrup-build.workspace = true

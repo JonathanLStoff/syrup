@@ -1,0 +1,1 @@
+{"format":"syrup-preset","version":1,"plugin":"com.syrup.example.limiter_gate","name":"Safe Ceiling","category":"Mastering","params":{"gate":0,"threshold":-45,"hysteresis":6,"range":60,"attack":0.5,"hold":40,"gate_release":120,"drive":0,"ceiling":-1,"release":80,"live":0}}

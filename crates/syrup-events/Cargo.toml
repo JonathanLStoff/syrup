@@ -1,0 +1,29 @@
+[package]
+name = "syrup-events"
+description = "The message thread, timers and application commands for SYRUP."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+# File choosers and message boxes. Needs Rust 1.92.
+dialogs = ["dep:raw-window-handle", "dep:rfd"]
+
+[dependencies]
+syrup-core.workspace = true
+thiserror.workspace = true
+
+[target.'cfg(any(windows, target_os = "macos", target_os = "linux"))'.dependencies]
+raw-window-handle = { workspace = true, optional = true }
+rfd = { workspace = true, optional = true }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { workspace = true, features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_System_LibraryLoader", "Win32_UI_WindowsAndMessaging"] }
+
+[target.'cfg(target_vendor = "apple")'.dependencies]
+objc2-core-foundation = { workspace = true, features = ["CFRunLoop", "CFDate"] }
