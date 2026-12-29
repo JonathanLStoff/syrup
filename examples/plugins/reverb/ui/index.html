@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>SYRUP Reverb</title>
+    <script src="/syrup-ui.js"></script>
+    <style>
+      :root {
+        color-scheme: dark;
+        font: 13px/1.4 system-ui, sans-serif;
+        background: #17141f;
+        color: #efeaf7;
+      }
+      * { box-sizing: border-box; }
+      body {
+        --syrup-accent: #b79cff;
+        --syrup-track: #383150;
+        --syrup-surface: #221d2f;
+        --syrup-text: #efeaf7;
+        --syrup-muted: #a89fbd;
+        --syrup-knob-size: 54px;
+        --room: #ffb07a;
+        display: grid;
+        grid-template-rows: auto 1fr auto auto;
+        gap: 14px;
+        height: 100vh;
+        overflow: hidden;
+        margin: 0;
+        padding: 14px 18px 16px;
+        cursor: default;
+        user-select: none;
+      }
+      header, .row { display: flex; align-items: end; justify-content: space-between; gap: 14px; }
+      header { align-items: center; }
+      h1 { margin: 0; font-size: 15px; }
+      #picture { position: relative; min-height: 0; border-radius: 6px; background: var(--syrup-surface); }
+      #picture.drop { outline: 2px dashed var(--room); outline-offset: -4px; }
+      canvas { position: absolute; width: 100%; height: 100%; }
+      .knobs { gap: 4px; }
+      .modes { justify-content: flex-start; gap: 24px; min-height: 50px; }
+      #file { display: flex; align-items: center; gap: 10px; min-width: 0; padding-bottom: 5px; }
+      #name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--syrup-muted); }
+      #name.problem { color: #ff9d9d; }
+      button {
+        padding: 5px 12px;
+        border: 1px solid var(--syrup-track);
+        border-radius: 4px;
+        background: var(--syrup-surface);
+        color: inherit;
+        font: inherit;
+        white-space: nowrap;
+      }
+      button:hover { border-color: var(--syrup-accent); }
+      button:focus-visible { outline: 2px solid var(--syrup-accent); outline-offset: 1px; }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Reverb</h1>
+      <syrup-preset-bar></syrup-preset-bar>
+      <syrup-toggle param="bypass"></syrup-toggle>
+    </header>
+    <section id="picture"><canvas role="img" aria-label="How the reverb fades"></canvas></section>
+    <section class="row modes">
+      <syrup-select param="mode"></syrup-select>
+      <syrup-select param="room" id="room"></syrup-select>
+      <div id="file">
+        <button id="load">Load a file…</button>
+        <span id="name" role="status"></span>
+        <input id="input" type="file" accept="audio/*" hidden />
+      </div>
+    </section>
+    <section class="row knobs">
+      <syrup-knob param="blend" id="blend"></syrup-knob>
+      <syrup-knob param="predelay"></syrup-knob>
+      <syrup-knob param="size" class="hall"></syrup-knob>
+      <syrup-knob param="decay" class="hall"></syrup-knob>
+      <syrup-knob param="damping" class="hall"></syrup-knob>
+      <syrup-knob param="movement" class="hall"></syrup-knob>
+      <syrup-knob param="width"></syrup-knob>
+      <syrup-knob param="low_cut"></syrup-knob>
+      <syrup-knob param="high_cut"></syrup-knob>
+      <syrup-knob param="mix"></syrup-knob>
+    </section>
+    <script src="reverb.js"></script>
+  </body>
+</html>

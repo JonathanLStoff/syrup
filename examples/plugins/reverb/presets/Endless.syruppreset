@@ -1,0 +1,1 @@
+{"format":"syrup-preset","version":1,"plugin":"com.syrup.example.reverb","name":"Endless","category":"Effects","params":{"mode":0,"blend":50,"room":1,"predelay":15,"size":100,"decay":18,"damping":3500,"movement":80,"width":130,"low_cut":150,"high_cut":14000,"mix":55}}

@@ -2,7 +2,7 @@
 created: 2026-12-28
 updated: 2026-12-28
 type: feature
-status: open
+status: in-progress
 priority: normal
 epic: example-plugins-showcase
 labels: [gui]
@@ -34,3 +34,9 @@ Part of `example-poly-synth`, which holds the full goal and references.
 ## Decided
 
 - 2026-12-28, Q1: yes, the recommended answer.
+
+## Comments
+
+### 2026-12-29T03:14:43Z · @claude
+
+The window opens in the standalone app with all controls, both envelopes and the keyboard. Left: checking the window with sound, the presets, the validators and the bundles.

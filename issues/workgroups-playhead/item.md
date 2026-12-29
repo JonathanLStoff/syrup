@@ -35,3 +35,9 @@ Part of `midi2-ump-plugins-ci`, which holds the full goal and references.
 ## Decided
 
 - 2026-12-28, Q1: yes, the recommended answer.
+
+## Comments
+
+### 2026-12-29T03:10:43Z · @claude
+
+The tempo, position, time signature and loop are already in ProcessBlock::transport, each as an Option. Examples no longer wait for this ticket.

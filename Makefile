@@ -84,7 +84,7 @@ build-linux:
 	$(call bundle,--target $(if $(filter aarch64,$(shell uname -m)),aarch64,x86_64)-unknown-linux-gnu)
 
 check-oldest-rust:
-	$(CARGO) check --workspace $(addprefix --exclude ,syrup-audio-formats syrup-audio-devices syrup-audio-utils $(NATIVE)) --all-targets
+	$(CARGO) check --workspace $(addprefix --exclude ,syrup-audio-formats syrup-audio-devices syrup-audio-utils example-reverb $(NATIVE)) --all-targets
 
 lint:
 	$(CARGO) clippy --workspace --exclude syrup-audio-devices $(if $(SYRUP_AAX_SDK_PATH),,--exclude "example-*") --all-features --all-targets -- -D warnings

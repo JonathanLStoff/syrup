@@ -1,0 +1,1 @@
+{"format":"syrup-preset","version":1,"plugin":"com.syrup.example.reverb","name":"Small Room","category":"Rooms","params":{"mode":1,"blend":50,"room":0,"predelay":0,"size":60,"decay":2.5,"damping":6000,"movement":30,"width":100,"low_cut":80,"high_cut":14000,"mix":25}}

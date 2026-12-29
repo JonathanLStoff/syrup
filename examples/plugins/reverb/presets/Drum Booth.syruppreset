@@ -1,0 +1,1 @@
+{"format":"syrup-preset","version":1,"plugin":"com.syrup.example.reverb","name":"Drum Booth","category":"Drums","params":{"mode":0,"blend":50,"room":1,"predelay":0,"size":15,"decay":0.6,"damping":9000,"movement":10,"width":100,"low_cut":120,"high_cut":14000,"mix":28}}

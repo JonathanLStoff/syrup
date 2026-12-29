@@ -1,0 +1,32 @@
+[package]
+name = "example-reverb"
+description = "A reverb with an algorithmic hall, convolution with your own rooms, and a blend of both."
+publish = false
+version.workspace = true
+edition.workspace = true
+rust-version = "1.97"
+license-file.workspace = true
+repository.workspace = true
+
+[package.metadata.syrup]
+name = "SYRUP Reverb"
+id = "com.syrup.example.reverb"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "example-reverb-app"
+path = "src/main.rs"
+required-features = ["standalone"]
+
+[features]
+aax = ["syrup/aax"]
+standalone = ["syrup/standalone"]
+
+[dependencies]
+base64 = "0.23"
+syrup = { workspace = true, features = ["dialogs", "formats", "webview"] }
+
+[build-dependencies]
+syrup-build.workspace = true

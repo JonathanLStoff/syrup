@@ -7,7 +7,7 @@ priority: normal
 epic: example-plugins-showcase
 labels: [dsp, rt-safety]
 parent: example-stereo-delay
-blocked_by: ['@example-workspace-scaffold', '@dsp-dynamics-delay', '@dsp-filters', '@workgroups-playhead']
+blocked_by: ['@example-workspace-scaffold', '@dsp-dynamics-delay', '@dsp-filters']
 ---
 
 # Build the Stereo Tape & Ping-Pong Delay audio engine

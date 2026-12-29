@@ -7,7 +7,7 @@ priority: normal
 epic: example-plugins-showcase
 labels: [midi, rt-safety]
 parent: example-midi-arpeggiator
-blocked_by: ['@example-workspace-scaffold', '@midi-event-buffer', '@workgroups-playhead']
+blocked_by: ['@example-workspace-scaffold', '@midi-event-buffer']
 ---
 
 # Build the MIDI Arpeggiator & Chord Generator audio engine

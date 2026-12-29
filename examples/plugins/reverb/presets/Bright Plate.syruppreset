@@ -1,0 +1,1 @@
+{"format":"syrup-preset","version":1,"plugin":"com.syrup.example.reverb","name":"Bright Plate","category":"Vocals","params":{"mode":1,"blend":50,"room":2,"predelay":20,"size":60,"decay":2.5,"damping":6000,"movement":30,"width":100,"low_cut":250,"high_cut":14000,"mix":25}}

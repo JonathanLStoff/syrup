@@ -1,0 +1,1 @@
+{"format":"syrup-preset","version":1,"plugin":"com.syrup.example.reverb","name":"Vocal Hall","category":"Vocals","params":{"mode":0,"blend":50,"room":1,"predelay":35,"size":70,"decay":2.2,"damping":7000,"movement":30,"width":100,"low_cut":200,"high_cut":10000,"mix":22}}

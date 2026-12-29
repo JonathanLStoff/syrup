@@ -7,7 +7,7 @@ priority: normal
 epic: example-plugins-showcase
 labels: [dsp, rt-safety]
 parent: example-multimode-filter
-blocked_by: ['@example-workspace-scaffold', '@tpt-ladder-utilities', '@dsp-oversampling', '@workgroups-playhead']
+blocked_by: ['@example-workspace-scaffold', '@tpt-ladder-utilities', '@dsp-oversampling']
 ---
 
 # Build the Analog-Modeled Multimode Filter audio engine

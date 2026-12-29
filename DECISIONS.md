@@ -1345,7 +1345,7 @@ The window and installable files of the Multi-Stage All-Pass Phaser example plug
 
 ## Build the Polyphonic MPE Subtractive Synth audio engine
 
-The sound part of the Polyphonic MPE Subtractive Synth example plugin. *(syrup/example-poly-synth-dsp, open)*
+The sound part of the Polyphonic MPE Subtractive Synth example plugin. *(syrup/example-poly-synth-dsp, in-progress)*
 
 - **Polyphonic modulation in CLAP:** Should the synth wire per-voice filter cutoff and pitch directly to CLAP polyphonic modulation in addition to MPE and MIDI 2.0 per-note controllers?
   - Rec: Yes — support CLAP polyphonic modulation alongside MPE and MIDI 2.0 UMP so all modern expressive note protocols work out of the box.
@@ -1359,9 +1359,27 @@ The sound part of the Polyphonic MPE Subtractive Synth example plugin. *(syrup/e
   - **New answer:** 
 <!-- end -->
 
+- **MPE switch:** Should MPE be off at first, with a switch, while controllers can also turn it on themselves?
+  - Rec: Yes. Ordinary keyboards then work without setup.
+<!-- syrup/example-poly-synth-dsp Q3 -->
+  - **New answer:** 
+<!-- end -->
+
+- **Echo time:** Should the echo always follow the song tempo, with note lengths instead of milliseconds?
+  - Rec: Yes. It keeps the synth simple. The delay example has free times.
+<!-- syrup/example-poly-synth-dsp Q4 -->
+  - **New answer:** 
+<!-- end -->
+
+- **Touch:** Should finger pressure and slide move the filter together, with one depth knob?
+  - Rec: Yes. One knob is enough for an example.
+<!-- syrup/example-poly-synth-dsp Q5 -->
+  - **New answer:** 
+<!-- end -->
+
 ## Build the Polyphonic MPE Subtractive Synth interface and bundles
 
-The window and installable files of the Polyphonic MPE Subtractive Synth example plugin. *(syrup/example-poly-synth-ui, open)*
+The window and installable files of the Polyphonic MPE Subtractive Synth example plugin. *(syrup/example-poly-synth-ui, in-progress)*
 
 - **Panel layout:** Should the whole synth fit on one page with no tabs?
   - Rec: Yes. It shows every component at once.
@@ -1371,7 +1389,7 @@ The window and installable files of the Polyphonic MPE Subtractive Synth example
 
 ## Build the Algorithmic & Convolution Reverb audio engine
 
-The sound part of the Algorithmic & Convolution Reverb example plugin. *(syrup/example-reverb-dsp, open)*
+The sound part of the Algorithmic & Convolution Reverb example plugin. *(syrup/example-reverb-dsp, testing)*
 
 - **Bundled factory impulse responses:** Should the plugin embed 3 small royalty-free synthesized IRs (Room, Hall, Plate) via `syrup-build` `BinaryData` so convolution works immediately out of the box?
   - Rec: Yes — embed 3 compact procedural/royalty-free IRs via `BinaryData` plus custom user IR file loading.
@@ -1382,6 +1400,28 @@ The sound part of the Algorithmic & Convolution Reverb example plugin. *(syrup/e
 - **IR in sessions:** Should a loaded impulse response be stored inside the session when it is under 5 MB, and as a path otherwise?
   - Rec: Yes. Most sessions then move between computers without missing files.
 <!-- syrup/example-reverb-dsp Q2 -->
+  - **New answer:** 
+<!-- end -->
+
+- **No file loaded:** If "Your file" is chosen and no file is loaded, should the convolution be silent?
+  - Rec: Yes. The window says so. Playing the hall would hide the missing file.
+<!-- syrup/example-reverb-dsp Q3 -->
+  - **New answer:** 
+<!-- end -->
+
+- **Longest impulse:** Should impulse responses be limited to 30 seconds?
+  - Rec: Yes. That covers the largest halls and keeps the processor load low.
+<!-- syrup/example-reverb-dsp Q4 -->
+  - **New answer:** 
+<!-- end -->
+
+## Build the Algorithmic & Convolution Reverb interface and bundles
+
+*(syrup/example-reverb-ui, in-progress)*
+
+- **Dropped files:** Should files dropped on the window be limited to 3 MB, with the button for larger ones?
+  - Rec: Yes. The page has to send dropped files as text, and most impulse responses are smaller.
+<!-- syrup/example-reverb-ui Q1 -->
   - **New answer:** 
 <!-- end -->
 
